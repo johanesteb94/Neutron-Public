@@ -1,0 +1,12 @@
+checks:
+  - nombre: "Las pruebas pasan"
+    tipo: comando
+    comando: "python -m pytest -q"
+    critico: true
+  - nombre: "El juego carga sin errores"
+    tipo: navegador
+    url: "${ENTORNO_URL}"
+    espera: "#juego"
+    sin_errores_consola: true
+    critico: true
+protegidos: [tests/, checks.yaml, neutron.yaml]

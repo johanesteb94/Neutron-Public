@@ -1,0 +1,208 @@
+"""Bitácora de llamados (tablero #113): cada vez que algo invoca a una IA queda un renglón.
+
+Quién llamó (claude por el MCP, opencode por el MCP, el panel, o neutron solo), a quién (el agente del
+directorio: OpenCode, Revisor de criterios, Cuaderno de lecciones, un vigilante, Investigador, Asesores web,
+Ollama, NVIDIA…), con qué modelo, para qué (tarea N o herramienta), cuándo empezó, cuánto duró y cómo
+terminó. La oficina del panel (`/oficina`) la lee por `/api/llamados` para mostrar quién convoca a quién, y
+sirve de materia prima al centro de conocimiento (#95, etapa 3).
+
+Un llamado es un TRABAJO, no cada mensaje al modelo: «revisar los criterios de la tarea 12» es uno aunque
+el revisor hable con gemma cuatro veces. La bitácora nunca tumba el trabajo que anota: si SQLite falla, se
+sigue sin anotar.
+
+Quién llama se resuelve así: lo que se pasa explícito (`quien=`) > el contexto (`como("neutron")`, que
+también viaja a los hilos con `con_quien`) > el origen del proceso (`fijar_origen`: el MCP pone claude u
+opencode al arrancar, el panel pone panel). Lo automático (lecciones, criterios, vigilantes con reloj) va
+como «neutron».
+"""
+
+import contextlib
+import contextvars
+import logging
+import os
+from datetime import datetime, timedelta
+
+from . import registro
+
+log = logging.getLogger(__name__)
+
+QUIENES = ("claude", "opencode", "panel", "neutron")
+ESTADOS = ("en_curso", "ok", "fallo", "sin_cierre")
+# Un llamado abierto hace más de esto se da por perdido (el proceso que lo anotó se cerró sin cerrarlo).
+SIN_CIERRE_H = 3
+CONSERVAR = 5000   # renglones; los más viejos se borran de vez en cuando
+TEXTO_MAX = 300
+RUTA = None   # None: la base de tareas (datos/tareas.db). Las pruebas la cambian por una temporal.
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS llamados (
+  id INTEGER PRIMARY KEY, inicio TEXT, fin TEXT, segundos REAL,
+  quien TEXT, a_quien TEXT, modelo TEXT, para TEXT, tarea_id INTEGER, proyecto TEXT,
+  estado TEXT DEFAULT 'en_curso', resultado TEXT DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS llamados_inicio ON llamados (inicio);
+"""
+
+_origen = "neutron"
+_quien: contextvars.ContextVar[str | None] = contextvars.ContextVar("neutron_quien_llama", default=None)
+_abierto: contextvars.ContextVar[str | None] = contextvars.ContextVar("neutron_llamado_abierto", default=None)
+
+
+def fijar_origen(quien: str) -> None:
+    """Quién llama por omisión en este proceso (servidor_mcp: claude u opencode; panel: panel)."""
+    global _origen
+    _origen = _normal(quien)
+
+
+def _normal(quien: str | None) -> str:
+    q = (quien or "").strip().lower()
+    return q if q in QUIENES else "neutron"
+
+
+def quien_llama() -> str:
+    return _quien.get() or _origen
+
+
+@contextlib.contextmanager
+def como(quien: str):
+    """Todo lo que se llame dentro de este bloque (en este hilo) cuenta como llamado por 'quien'."""
+    marca = _quien.set(_normal(quien))
+    try:
+        yield
+    finally:
+        _quien.reset(marca)
+
+
+def con_quien(quien: str, funcion, *args, **kwargs):
+    """Corre funcion(*args) como 'quien': para pasar el que llama a un hilo (los hilos no heredan el contexto)."""
+    with como(quien):
+        return funcion(*args, **kwargs)
+
+
+def quien_de_tarea(t: dict) -> str:
+    """El origen guardado en una tarea: claude, opencode o dueno (pedida desde el panel)."""
+    return {"claude": "claude", "opencode": "opencode", "dueno": "panel"}.get((t or {}).get("origen") or "", "neutron")
+
+
+def _conectar(con=None):
+    con = con or registro.conectar(RUTA)
+    con.executescript(ESQUEMA)
+    # 2026-11-19: el proceso que abrió el llamado. Si ya no existe (se cerró la sesión de Claude con un hilo dentro),
+    # el llamado no puede seguir «trabajando»: el panel mostró la guía en curso 56 min con la GPU en 0 %.
+    if "pid" not in {c[1] for c in con.execute("PRAGMA table_info(llamados)")}:
+        con.execute("ALTER TABLE llamados ADD COLUMN pid INTEGER")
+        con.commit()
+    return con
+
+
+def _vivo(pid) -> bool:
+    if not pid:
+        return True   # los de antes de la columna: se juzgan solo por el tiempo
+    try:
+        import psutil
+        return psutil.pid_exists(int(pid))
+    except Exception:  # noqa: BLE001 — sin saberlo, no se da por muerto
+        return True
+
+
+def _corto(texto, tope: int = TEXTO_MAX) -> str:
+    texto = " ".join(str(texto or "").split())
+    return texto if len(texto) <= tope else texto[:tope - 1] + "…"
+
+
+def abrir(a_quien: str, para: str, modelo: str = "", tarea_id: int | None = None, proyecto: str = "",
+          quien: str | None = None, con=None) -> int:
+    """Anota que empezó un llamado y devuelve su número (0 si no se pudo anotar: el trabajo sigue igual)."""
+    try:
+        con = _conectar(con)
+        cur = con.execute(
+            "INSERT INTO llamados (inicio, quien, a_quien, modelo, para, tarea_id, proyecto, estado, pid)"
+            " VALUES (?,?,?,?,?,?,?, 'en_curso', ?)",
+            (registro.ahora(), _normal(quien) if quien else quien_llama(), _corto(a_quien, 80), _corto(modelo, 80),
+             _corto(para), tarea_id, _corto(proyecto, 80), os.getpid()))
+        con.commit()
+        nid = cur.lastrowid
+        if nid % 200 == 0:
+            con.execute("DELETE FROM llamados WHERE id <= ?", (nid - CONSERVAR,))
+            con.commit()
+        return nid
+    except Exception as e:  # noqa: BLE001 — la bitácora nunca tumba el trabajo
+        log.warning("bitácora de llamados: no se pudo anotar (%s)", e)
+        return 0
+
+
+def cerrar(nid: int, estado: str = "ok", resultado: str = "", con=None) -> None:
+    if not nid:
+        return
+    try:
+        con = _conectar(con)
+        fila = con.execute("SELECT inicio FROM llamados WHERE id = ?", (nid,)).fetchone()
+        if not fila:
+            return
+        fin = datetime.now()
+        segundos = round((fin - datetime.fromisoformat(fila["inicio"])).total_seconds(), 1)
+        con.execute("UPDATE llamados SET fin = ?, segundos = ?, estado = ?, resultado = ? WHERE id = ?",
+                    (fin.isoformat(timespec="seconds"), segundos, estado if estado in ESTADOS else "ok",
+                     _corto(resultado), nid))
+        con.commit()
+    except Exception as e:  # noqa: BLE001
+        log.warning("bitácora de llamados: no se pudo cerrar %s (%s)", nid, e)
+
+
+@contextlib.contextmanager
+def llamado(a_quien: str, para: str, modelo: str = "", tarea_id: int | None = None, proyecto: str = "",
+            quien: str | None = None):
+    """Anota el llamado mientras dura el bloque. El bloque puede poner nota["resultado"] y nota["estado"]
+    ("ok" o "fallo"); si lanza un error, queda «fallo» con el tipo de error y el error sigue su camino."""
+    nota = {"estado": "ok", "resultado": ""}
+    if _abierto.get() == a_quien:
+        # Ya se anota un llamado a este mismo agente (p. ej. una tarea web/chatgpt que por dentro le pregunta a
+        # Asesores web): el de adentro es parte del de afuera, no otro llamado.
+        yield nota
+        return
+    nid = abrir(a_quien, para, modelo, tarea_id, proyecto, quien)
+    marca = _abierto.set(a_quien)
+    try:
+        yield nota
+    except BaseException as e:
+        cerrar(nid, "fallo", f"{type(e).__name__}: {e}")
+        raise
+    finally:
+        _abierto.reset(marca)
+    cerrar(nid, nota.get("estado") or "ok", nota.get("resultado") or "")
+
+
+def recientes(limite: int = 40, desde_id: int = 0, con=None) -> list[dict]:
+    """Los últimos llamados, del más nuevo al más viejo. Los abiertos traen 'segundos' contados hasta ahora;
+    uno abierto hace más de SIN_CIERRE_H horas sale como «sin_cierre» (se cerró el proceso que lo anotó)."""
+    limite = max(1, min(int(limite or 40), 500))
+    con = _conectar(con)
+    filas = con.execute("SELECT * FROM llamados WHERE id > ? ORDER BY id DESC LIMIT ?",
+                        (int(desde_id or 0), limite)).fetchall()
+    ahora = datetime.now()
+    salida = []
+    for f in filas:
+        d = dict(f)
+        try:
+            inicio = datetime.fromisoformat(d["inicio"])
+        except (TypeError, ValueError):
+            inicio = ahora
+        if d["estado"] == "en_curso":
+            if ahora - inicio > timedelta(hours=SIN_CIERRE_H) or not _vivo(d.get("pid")):
+                d["estado"] = "sin_cierre"
+            else:
+                d["segundos"] = round((ahora - inicio).total_seconds(), 1)
+        d["hace_s"] = max(0, round((ahora - inicio).total_seconds()))
+        salida.append(d)
+    return salida
+
+
+def texto(lista: list[dict] | None = None) -> str:
+    """Para el MCP o un registro: una línea por llamado."""
+    lista = recientes(20) if lista is None else lista
+    marcas = {"en_curso": "⏳", "ok": "✓", "fallo": "✗", "sin_cierre": "?"}
+    return "\n".join(
+        f"{marcas.get(d['estado'], '·')} {d['inicio'][11:16]} {d['quien']} → {d['a_quien']}"
+        + (f" ({d['modelo']})" if d["modelo"] else "") + f": {d['para']}"
+        + (f" · {d['segundos']:.0f} s" if d.get("segundos") is not None else "")
+        + (f" · {d['resultado']}" if d.get("resultado") else "") for d in lista) or "Aún no hay llamados."

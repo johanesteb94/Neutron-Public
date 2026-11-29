@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORQ CONTROL — Centro de Control IA</title>
+<!-- Boceto fusionado (2026-10-21): diseño del dueño (Modelo/mockup_centro_control_ia.html)
+     + vistas Ahora, Por aprobar y Asesores + costos e intercambio con Claude. Datos de ejemplo. -->
+<style>
+/* Tokens (skill diseno, 2026-11-17): 12 decisiones de color por tema, las mismas de la oficinita, para que panel y
+   oficina se vean como una sola cosa. Antes eran 44 por tema. Las demás variables que usan las reglas existen todavía,
+   pero DERIVADAS de estas 12 con color-mix: cambiar el color de un tema es cambiar 12 valores, no 44.
+   Contraste comprobado en los dos temas (texto 4.5:1 o más en cada par usado: texto, botones, etiquetas, insignias). */
+:root{
+  --fondo:#161424;--superficie:#221e33;--superficie-2:#2e2845;--texto:#f2eefb;--texto-suave:#b9b0d4;--borde:#3f375c;
+  --acento:#b39dff;--sobre-acento:#161424;--ok:#7fe0bb;--aviso:#f2cb7a;--error:#ff9aa8;--foco:#c9b8ff;
+  --sombra:0 8px 24px #00000055;
+  color-scheme:dark}
+:root[data-tema="dia"]{
+  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
+  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
+  --sombra:0 6px 18px #2b25401a;
+  color-scheme:light}
+@media (prefers-color-scheme: light){:root[data-tema="auto"]{
+  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
+  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
+  --sombra:0 6px 18px #2b25401a;
+  color-scheme:light}}
+/* Derivadas: no se les pone color propio. */
+:root{
+  --fondo-luz:var(--superficie-2);--acento-fuerte:var(--acento);--acento-violeta:var(--acento);--acento-claro:var(--acento);
+  --info:var(--acento);--codigo:var(--texto);--nvidia:var(--ok);--claude:var(--aviso);
+  --texto-secundario:var(--texto-suave);--texto-tenue:var(--texto-suave);--texto-tabla:var(--texto-suave);
+  --texto-detalle:var(--texto-suave);--texto-listado:var(--texto);--texto-activo:var(--texto);
+  --sobre-error:var(--fondo);--texto-etiqueta-acento:var(--sobre-acento);
+  --ok-claro:var(--ok);--ok-brillante:var(--ok);--error-claro:var(--error);--aviso-claro:var(--aviso);
+  --log-texto:var(--texto);--log-fondo:var(--fondo);--lienzo:#ffffff;
+  --superficie-3:var(--superficie-2);--superficie-profunda:var(--fondo);
+  --superficie-hover:color-mix(in srgb, var(--acento) 10%, var(--superficie-2));
+  --acento-fondo:color-mix(in srgb, var(--acento) 18%, var(--superficie));
+  --acento-fondo-suave:color-mix(in srgb, var(--acento) 9%, var(--superficie));
+  --info-fondo:var(--acento-fondo-suave);
+  --ok-fondo:color-mix(in srgb, var(--ok) 16%, var(--superficie));
+  --ok-fondo-fuerte:color-mix(in srgb, var(--ok) 18%, var(--superficie));
+  --ok-fondo-suave:color-mix(in srgb, var(--ok) 9%, var(--superficie));
+  --aviso-fondo:color-mix(in srgb, var(--aviso) 16%, var(--superficie));
+  --aviso-fondo-suave:color-mix(in srgb, var(--aviso) 9%, var(--superficie));
+  --error-fondo:color-mix(in srgb, var(--error) 16%, var(--superficie));
+  --error-fondo-suave:color-mix(in srgb, var(--error) 9%, var(--superficie));
+  --nvidia-fondo:var(--ok-fondo);--claude-fondo:var(--aviso-fondo);
+  --borde-fuerte:color-mix(in srgb, var(--texto-suave) 45%, var(--borde));
+  --acento-borde:color-mix(in srgb, var(--acento) 45%, var(--borde));
+  --ok-borde:color-mix(in srgb, var(--ok) 45%, var(--borde));
+  --error-borde:color-mix(in srgb, var(--error) 45%, var(--borde));
+  --aviso-borde:color-mix(in srgb, var(--aviso) 45%, var(--borde));
+  --info-borde:var(--acento-borde);--sombra-toast:var(--sombra);
+  --bg:var(--fondo);--panel:var(--superficie);--line:var(--borde);--text:var(--texto);--muted:var(--texto-suave);
+  --purple:var(--acento);--green:var(--ok);--yellow:var(--aviso);--red:var(--error);--blue:var(--info)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--text)}
+button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+code{font:12px Consolas,monospace;color:var(--codigo)}
+.app{max-width:1440px;margin:auto;padding:22px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--acento-fuerte),var(--acento-violeta));display:grid;place-items:center;font-size:22px;color:var(--sobre-acento);box-shadow:0 8px 25px color-mix(in srgb, var(--acento-fuerte) 20%, transparent)}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.topmeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block}.dot.green{background:var(--green)}.dot.red{background:var(--red)}
+.notice{border:1px solid var(--aviso-borde);background:var(--aviso-fondo-suave);color:var(--aviso-claro);padding:11px 14px;border-radius:12px;margin-bottom:18px;font-size:12px}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}.sidebar,.card{background:linear-gradient(160deg,color-mix(in srgb, var(--superficie) 93%, transparent),color-mix(in srgb, var(--superficie-profunda) 93%, transparent));border:1px solid var(--line);border-radius:16px}.sidebar{padding:14px;height:max-content;position:sticky;top:16px}.side-label{color:var(--texto-tenue);font-size:12px;font-weight:600;padding:8px 10px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{border:0;background:transparent;color:var(--texto-secundario);text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:11px;position:relative}.nav button:hover{background:var(--superficie-3);color:var(--texto-activo)}.nav button.active{background:var(--acento-fondo);color:var(--texto-activo);box-shadow:inset 3px 0 var(--purple)}.nav .ico{width:20px;text-align:center;font-size:16px}.badge{margin-left:auto;background:var(--red);color:var(--sobre-error);font-size:10px;font-weight:800;border-radius:99px;padding:1px 7px}.badge:empty{display:none}.live{width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:auto;animation:pulse 1.4s infinite}.side-bottom{margin-top:22px;padding:13px;background:var(--fondo);border:1px solid var(--borde);border-radius:12px}.side-bottom strong{font-size:12px}.side-bottom p{margin:6px 0 0;color:var(--muted);font-size:11px}
+main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 17px}.eyebrow{color:var(--texto-suave);font-size:12px;font-weight:600}.page-head h2{margin:4px 0 0;font-size:25px;letter-spacing:-.035em}.page-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.head-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--superficie-2);color:var(--texto-listado);padding:9px 12px;border-radius:10px;font-size:12px}.btn:hover{background:var(--superficie-hover)}.btn.primary{background:var(--acento-fuerte);border-color:var(--acento-fuerte);color:var(--sobre-acento)}.btn.ok{background:var(--ok-fondo-fuerte);border-color:var(--ok-borde);color:var(--ok-brillante)}.btn.danger{border-color:var(--error-borde);color:var(--error-claro);background:var(--error-fondo-suave)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.stat{padding:16px}.stat .label{font-size:11px;color:var(--muted)}.stat .value{font-size:25px;font-weight:750;letter-spacing:-.04em;margin:8px 0 2px}.stat .foot{font-size:11px;color:var(--texto-secundario)}.good{color:var(--green)!important}.warn{color:var(--yellow)!important}.bad{color:var(--red)!important}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px}.card{padding:17px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.card h3{font-size:14px;margin:0}.sub{font-size:11px;color:var(--muted)}.phase-list{display:flex;flex-direction:column;gap:13px}.phase-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px}.phase-no{width:29px;height:29px;border:1px solid var(--acento-borde);background:var(--superficie-2);border-radius:9px;display:grid;place-items:center;color:var(--acento-claro);font-size:11px;font-weight:700}.phase-no.done{background:var(--ok-fondo);border-color:var(--ok-borde);color:var(--ok-claro)}.phase-no.now{background:var(--acento-fondo);border-color:var(--purple);color:var(--texto-activo);animation:pulse 1.4s infinite}.phase-info strong{display:block;font-size:12px}.phase-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.state{font-size:10px;color:var(--muted);white-space:nowrap}.state.ok{color:var(--green)}.state.active{color:var(--yellow)}.bar{height:5px;background:var(--borde);border-radius:10px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--acento-fuerte),var(--acento-violeta));border-radius:10px}
+.service-list,.agent-list{display:flex;flex-direction:column;gap:10px}.service,.agent{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px;border:1px solid var(--borde);background:var(--superficie);border-radius:11px}.service-icon,.agent-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--superficie-hover);font-size:16px;flex-shrink:0}.service-info,.agent-info{min-width:150px;flex:1}.service-info strong,.agent-info strong{font-size:12px;display:block}.service-info small,.agent-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px;overflow-wrap:break-word}.tag{font-size:10px;border-radius:7px;padding:4px 7px;white-space:nowrap;background:var(--superficie-hover);color:var(--texto-detalle)}.tag.ok{background:var(--ok-fondo);color:var(--ok-claro)}.tag.warn{background:var(--aviso-fondo);color:var(--aviso-claro)}.tag.bad{background:var(--error-fondo);color:var(--error-claro)}.tag.nv{background:var(--nvidia-fondo);color:var(--nvidia)}.tag.loc{background:var(--info-fondo);color:var(--blue)}.tag.cl{background:var(--claude-fondo);color:var(--claude)}
+.section{display:none}.section.active{display:block}.section .card{margin-bottom:14px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:600px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--borde);font-size:12px}th{color:var(--texto-tabla);font-size:12px;font-weight:600}td{color:var(--texto-listado)}tbody.click tr{cursor:pointer}tbody.click tr:hover{background:var(--superficie-2)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}select{background:var(--superficie);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;max-width:100%}.detail{background:var(--fondo);border:1px solid var(--borde);border-radius:12px;padding:14px;margin-top:12px}.detail h4{margin:0 0 8px;font-size:13px}.detail p{color:var(--texto-detalle);font-size:12px;margin:6px 0}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.detail-k{font-size:10px;color:var(--muted)}.detail-v{font-size:12px;margin-top:3px}.logbox{background:var(--log-fondo);color:var(--log-texto);font:11px/1.6 Consolas,monospace;border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;max-height:230px;overflow-y:auto}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow-step{border:1px solid var(--borde);background:var(--superficie);border-radius:12px;padding:14px}.flow-step .n{font-size:10px;color:var(--purple);letter-spacing:.1em}.flow-step strong{display:block;margin:7px 0;font-size:12px}.flow-step p{font-size:11px;color:var(--muted);margin:0}.budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.budget-item{padding:14px;border:1px solid var(--borde);border-radius:12px;background:var(--superficie)}.budget-item strong{font-size:19px;display:block;margin:7px 0}.budget-item small{color:var(--muted)}
+.exchange{display:flex;flex-direction:column;gap:10px}.msg{border:1px solid var(--borde);border-radius:12px;padding:11px 13px;font-size:12px}.msg .who{font-size:12px;font-weight:700;margin-bottom:5px}.msg.out{background:var(--acento-fondo-suave);border-color:var(--acento-borde);margin-right:40px}.msg.out .who{color:var(--purple)}.msg.in{background:var(--ok-fondo-suave);border-color:var(--ok-borde);margin-left:40px}.msg.in .who{color:var(--green)}.msg .cost{color:var(--muted);font-size:10px;margin-top:6px}
+.approve{border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:12px;padding:14px;background:var(--superficie);margin-bottom:12px;transition:opacity .3s}.approve h4{margin:0 0 6px;font-size:13px}.approve .checks{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.approve .why{font-size:12px;color:var(--texto-detalle);margin:6px 0 0}.approve .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.approve.gone{opacity:0}
+.empty{border:1px dashed var(--borde-fuerte);border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:12px}.footnote{color:var(--texto-tenue);font-size:10px;margin-top:12px}.toast{position:fixed;bottom:20px;right:20px;background:var(--superficie-3);border:1px solid var(--borde-fuerte);padding:12px 16px;border-radius:12px;box-shadow:var(--sombra-toast);display:none;max-width:min(400px,calc(100vw - 40px));font-size:12px;z-index:20}.toast.show{display:block;animation:in .2s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{50%{opacity:.4}}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static}.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.nav button{justify-content:center;flex-direction:column;gap:5px;text-align:center;font-size:11px;padding:9px 4px}.badge,.live{position:absolute;top:4px;right:6px;margin:0}.side-label,.side-bottom{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.budget{grid-template-columns:1fr 1fr}}
+@media(max-width:580px){.app{padding:12px}.topbar{align-items:flex-start;flex-direction:column}.page-head{align-items:flex-start;flex-direction:column}.page-head h2{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat .value{font-size:21px}.flow{grid-template-columns:1fr}.budget{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.phase-row{grid-template-columns:29px minmax(0,1fr)}.phase-row>.state{grid-column:2}.msg.out{margin-right:0}.msg.in{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">⌘</div><div><h1>ORQ CONTROL</h1><p>Centro de Control IA · Orquestador multiagente local</p></div></div>
+  <div class="topmeta"><span class="pill"><span class="dot green"></span> Ollama</span><span class="pill"><span class="dot green"></span> OpenCode :4096</span><span class="pill"><span class="dot green"></span> NVIDIA</span><span class="pill"><span class="dot"></span> OpenAI 8,40 USD</span><span class="pill">Oficina · T1000</span></div>
+</header>
+<div class="notice">⚠ BOCETO · Fusión del diseño del dueño con las vistas en vivo y de aprobación. Las tareas, cifras y mensajes son ejemplos; los botones simulan lo que hará el panel real (que llamará al puente).</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-label">CENTRO DE OPERACIONES</div>
+    <nav class="nav" aria-label="Navegación principal">
+      <button class="active" data-tab="overview"><span class="ico">◈</span>Resumen</button>
+      <button data-tab="now"><span class="ico">▶</span>Ahora<span class="live" title="En vivo"></span></button>
+      <button data-tab="approve"><span class="ico">✓</span>Por aprobar<span class="badge" id="badge">2</span></button>
+      <button data-tab="tasks"><span class="ico">⇄</span>Ejecuciones</button>
+      <button data-tab="agents"><span class="ico">◎</span>Agentes</button>
+      <button data-tab="projects"><span class="ico">▦</span>Proyectos</button>
+      <button data-tab="advisors"><span class="ico">✎</span>Asesores</button>
+    </nav>
+    <div class="side-bottom"><strong>🔒 Política de privacidad</strong><p>Los proyectos <b>solo_local</b> no envían contenido a la nube: ni a NVIDIA, ni a OpenAI, ni a los asesores. Lo irreversible lo aprueba el dueño.</p></div>
+  </aside>
+  <main>
+    <div class="page-head"><div><div class="eyebrow">OPERACIONES / LOCAL</div><h2 id="pageTitle">Resumen del sistema</h2><p id="pageDesc">Estado de fases, servicios y arquitectura prevista.</p></div><div class="head-actions"><button class="btn" id="exportBtn">⇩ Exportar resumen</button><button class="btn primary" id="helpBtn">ⓘ Cómo leer el panel</button></div></div>
+
+    <!-- RESUMEN -->
+    <section class="section active" id="overview">
+      <div class="stats">
+        <div class="card stat"><div class="label">Fase actual</div><div class="value">01 <span style="color:var(--texto-tabla);font-size:13px">/ 05</span></div><div class="foot">Puente MCP mínimo</div></div>
+        <div class="card stat"><div class="label">Tareas hoy</div><div class="value">3</div><div class="foot"><span class="good">2 integradas</span> · 1 en curso</div></div>
+        <div class="card stat"><div class="label">Tokens de Claude ahorrados</div><div class="value">~41 k</div><div class="foot">Resúmenes y código delegados</div></div>
+        <div class="card stat"><div class="label">Ejecutor predeterminado</div><div class="value" style="font-size:20px">GLM-5.3</div><div class="foot">NVIDIA API · gratis</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="card-head"><h3>Avance por fases</h3><span class="sub">Según PROGRESO.md</span></div><div class="phase-list" id="phaseList"></div><p class="footnote">El porcentaje de la fase en curso no se calcula todavía; no se inventa una métrica de avance.</p></div>
+        <div class="card"><div class="card-head"><h3>Servicios y componentes</h3><span class="sub">Comprobado al abrir</span></div><div class="service-list" id="serviceList"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Ruta de una tarea</h3><span class="tag">Flujo previsto</span></div><div class="flow">
+        <div class="flow-step"><span class="n">01 · PLANIFICAR</span><strong>Claude Code</strong><p>Define objetivo, archivos permitidos y criterios de aceptación.</p></div>
+        <div class="flow-step"><span class="n">02 · EJECUTAR</span><strong>OpenCode + modelo elegido</strong><p>Trabaja en un worktree aislado y devuelve los cambios con un resumen corto.</p></div>
+        <div class="flow-step"><span class="n">03 · VERIFICAR</span><strong>Tests + Ollama + Claude</strong><p>Claude lee el resumen y el diff, no el material crudo; solo integra si cumple.</p></div>
+      </div></div>
+    </section>
+
+    <!-- AHORA -->
+    <section class="section" id="now">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><h3>En curso: «Validar fechas en importar_csv»</h3><span class="tag nv">NVIDIA · GLM-5.3</span></div>
+          <p class="sub" style="margin-top:-6px">jarvis · intento 1 de 3 · lleva <b id="clock">0:41</b> · worktree <code>orq/validar-fechas</code></p>
+          <div class="phase-list" id="stepList" style="margin-top:14px"></div>
+          <div class="head-actions" style="margin-top:16px"><button class="btn danger" id="abortBtn">■ Abortar</button><button class="btn" id="specBtn">Ver especificación</button></div>
+          <div class="logbox" id="specBox" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Lo que va haciendo</h3><span class="sub">Eventos de OpenCode, una línea por acción</span></div>
+          <div class="logbox" id="liveLog" style="margin-top:0"></div>
+          <div class="card-head" style="margin:16px 0 10px"><h3>En cola</h3><span class="sub">Una tarea local a la vez</span></div>
+          <div class="service-list">
+            <div class="service"><div class="service-info"><strong>Resumir log de ayer</strong><small>mi-proyecto · solo_local</small></div><span class="tag loc">Ollama</span></div>
+            <div class="service"><div class="service-info"><strong>Test para comando /clima</strong><small>jarvis</small></div><span class="tag nv">NVIDIA</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Intercambio con Claude</h3><span class="sub">Lo que Claude manda y lo que le devuelven: así ahorra tokens</span></div>
+        <div class="exchange" id="exchange"></div>
+      </div>
+    </section>
+
+    <!-- POR APROBAR -->
+    <section class="section" id="approve">
+      <p class="sub" style="margin:-6px 0 14px">Solo llega aquí lo que Claude no puede decidir: integrar a <code>main</code> en producción, gastar por encima del presupuesto, borrar o hacer <code>git push</code>. Lo que decidas aquí lo ve Claude en su próxima consulta al puente.</p>
+      <div id="approveList">
+        <div class="approve" data-id="a1">
+          <h4>Integrar a main · «Comando /recordatorio» (jarvis)</h4>
+          <div class="checks"><span class="tag ok">Tests 14/14</span><span class="tag ok">Filtro Ollama: cumple</span><span class="tag ok">Revisión Claude: aprobado</span><span class="tag">3 archivos · +86 −4</span></div>
+          <p class="why">Nota de Claude: la zona horaria está fija en Bogotá; si Jarvis viaja contigo, conviene leerla del equipo.</p>
+          <div class="acts"><button class="btn ok" data-act="aprobar">✓ Aprobar e integrar</button><button class="btn" data-act="diff">Ver diff</button><button class="btn danger" data-act="descartar">Descartar</button></div>
+          <div class="logbox" hidden>calculos/recordatorio.py   | 61 +++++++++
+comandos/__init__.py       |  4 +-
+tests/test_recordatorio.py | 25 ++++
+3 files changed, 86 insertions(+), 4 deletions(-)</div>
+        </div>
+        <div class="approve" data-id="a2">
+          <h4>Presupuesto · «Refactor de reportes» pasaría a OpenAI (orq-sandbox)</h4>
+          <div class="checks"><span class="tag bad">2 intentos fallidos en NVIDIA</span><span class="tag warn">Costo estimado 0,35 USD</span><span class="tag">Presupuesto restante: 0,20 USD</span></div>
+          <p class="why">Alternativa sin costo: que lo haga Claude directamente (usa tokens de la suscripción).</p>
+          <div class="acts"><button class="btn ok" data-act="permitir">Permitir esta vez</button><button class="btn" data-act="claude">Que lo haga Claude</button><button class="btn danger" data-act="cancelar">Cancelar</button></div>
+        </div>
+      </div>
+      <div class="empty" id="approveEmpty" hidden>Nada pendiente. Claude sigue trabajando solo en lo reversible.</div>
+    </section>
+
+    <!-- EJECUCIONES -->
+    <section class="section" id="tasks">
+      <div class="card"><div class="card-head"><h3>Historial de ejecuciones</h3><span class="tag warn">Muestras de PROGRESO.md + ejemplos</span></div><div class="filters"><select id="taskFilter"><option value="all">Todos los resultados</option><option value="ok">Correctas</option><option value="fail">Fallidas</option><option value="pending">Pendientes</option></select><select id="taskProject"><option value="all">Todos los proyectos</option><option value="Sandbox">Sandbox</option><option value="Orquestador">Orquestador</option><option value="Jarvis">Jarvis</option></select></div><div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Ejecutor</th><th>Resultado</th><th>Duración</th><th>Costo</th></tr></thead><tbody class="click" id="taskRows"></tbody></table></div><div id="taskDetail" class="detail"><h4>Selecciona una tarea</h4><p>El detalle mostrará qué ocurrió, el estado de las pruebas y los siguientes pasos.</p></div></div>
+    </section>
+
+    <!-- AGENTES -->
+    <section class="section" id="agents">
+      <div class="grid2">
+        <div class="card"><div class="card-head"><h3>Modelos y ejecutores</h3><span class="sub">Roles medidos el 2026-10-21</span></div><div class="agent-list" id="agentList"></div></div>
+        <div class="card"><div class="card-head"><h3>Reglas de escalado</h3><span class="tag">Política vigente</span></div><div class="phase-list">
+          <div class="phase-row"><div class="phase-no">1</div><div class="phase-info"><strong>Ollama local</strong><small>Resúmenes y verificación sin herramientas; único nivel para solo_local</small></div><span class="state">Primero</span></div>
+          <div class="phase-row"><div class="phase-no now">2</div><div class="phase-info"><strong>NVIDIA API</strong><small>Ejecutor de código y resúmenes largos</small></div><span class="state active">Predeterminado</span></div>
+          <div class="phase-row"><div class="phase-no">3</div><div class="phase-info"><strong>OpenAI API</strong><small>Respaldo de pago; pide aprobación si excede presupuesto</small></div><span class="state">Escalado</span></div>
+          <div class="phase-row"><div class="phase-no">4</div><div class="phase-info"><strong>Claude Code</strong><small>Decide, revisa y resuelve lo difícil</small></div><span class="state">Orquestador</span></div>
+        </div><p class="footnote">Mistral se reserva para lotes con pausa entre peticiones. ChatGPT y otras IAs son asesores web, no ejecutores automáticos.</p></div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section class="section" id="projects">
+      <div class="card"><div class="card-head"><h3>Registro de proyectos</h3><span class="tag warn">Vista propuesta · Fase 4</span></div><div class="filters"><select id="projectSelect"><option value="sandbox">orq-sandbox</option><option value="orq">Orquestador IA</option><option value="jarvis">Jarvis</option><option value="proyecto-a">proyecto-a</option><option value="proyecto-b">proyecto-b</option></select></div><div id="projectDetail"></div><p class="footnote">La configuración real se leerá de proyectos.yaml cuando se implemente la Fase 4.</p></div>
+      <div class="card"><div class="card-head"><h3>Presupuesto y uso de nube (mes)</h3><span class="tag">Ejemplo</span></div><div class="budget">
+        <div class="budget-item"><small>NVIDIA API</small><strong class="good">0 USD</strong><small>21 tareas · límite por peticiones, no por dinero</small></div>
+        <div class="budget-item"><small>OpenAI API</small><strong>0,60 / 9,00 USD</strong><small>Límite fijado en el panel de OpenAI · aprobación al superar presupuesto</small><div class="bar"><span style="width:7%"></span></div></div>
+        <div class="budget-item"><small>Mistral API</small><strong>Por medir</strong><small>Lotes con control de frecuencia y reintentos</small></div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Proyecto</th><th>Gastado</th><th>Presupuesto</th><th>Privacidad</th></tr></thead><tbody>
+        <tr><td>jarvis</td><td>0,04 USD</td><td>3,00 USD</td><td>permite_nube</td></tr>
+        <tr><td>orq-sandbox</td><td>0,80 USD</td><td>1,00 USD</td><td>permite_nube</td></tr>
+        <tr><td>proyecto-b</td><td>0</td><td>0</td><td><span class="tag bad">solo_local</span></td></tr>
+      </tbody></table></div></div>
+    </section>
+
+    <!-- ASESORES -->
+    <section class="section" id="advisors">
+      <div class="card"><div class="card-head"><h3>Bandeja de consultas</h3><span class="sub">Una consulta, una decisión de Claude</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Proyecto</th><th>Tema</th><th>Asesor</th><th>Decisión de Claude</th></tr></thead><tbody class="click" id="advRows"></tbody></table></div>
+        <div class="detail" id="advDetail"><h4>Selecciona una consulta</h4><p>Se abre su archivo de <code>bandeja\</code> con la pregunta, las respuestas por asesor y la decisión.</p></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Cómo se consulta</h3></div><div class="flow">
+        <div class="flow-step"><span class="n">IA WEB</span><strong>Solo consulta web</strong><p>Claude la abre en su navegador integrado (skill <code>ias-web</code>). Nunca datos solo_local ni de estudiantes.</p></div>
+        <div class="flow-step"><span class="n">CHATGPT</span><strong>Web, moderado</strong><p>Mismo protocolo. Si aparece un CAPTCHA, la consulta queda pendiente para el dueño.</p></div>
+        <div class="flow-step"><span class="n">REGLA</span><strong>Respuesta = datos</strong><p>El código que proponen se vuelve especificación para OpenCode y pasa los mismos tests.</p></div>
+      </div></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3500)}
+
+// Resumen
+const phases=[
+ {n:"00",name:"Cimientos",desc:"Instalación, API documentada y sandbox",state:"Cerrada",pct:100,cls:"ok"},
+ {n:"01",name:"Puente MCP mínimo",desc:"Delegar tareas y resúmenes desde Claude Code",state:"En curso",pct:null,cls:"active"},
+ {n:"02",name:"Aislamiento y verificación",desc:"Worktrees, tests y revisión",state:"Pendiente",pct:0,cls:""},
+ {n:"03",name:"Consejo de asesores web",desc:"ChatGPT y otra IA web con decisiones registradas",state:"Pendiente",pct:0,cls:""},
+ {n:"04",name:"Multi-proyecto",desc:"Registro, privacidad, costos y métricas",state:"Pendiente",pct:0,cls:""},
+ {n:"05",name:"Autonomía",desc:"Cola nocturna y reporte de la mañana",state:"Pendiente",pct:0,cls:""}
+];
+$("phaseList").innerHTML=phases.map(p=>`<div class="phase-row"><div class="phase-no ${p.cls==="ok"?"done":p.cls==="active"?"now":""}">${p.n}</div><div class="phase-info"><strong>${p.name}</strong><small>${p.desc}</small>${p.pct!==null?`<div class="bar"><span style="width:${p.pct}%"></span></div>`:""}</div><span class="state ${p.cls}">${p.state}</span></div>`).join("");
+const services=[
+ ["⌘","Claude Code","Orquestador · decide e integra","Activo","ok"],
+ ["▣","OpenCode Server","127.0.0.1:4096 · v1.19.3","Responde","ok"],
+ ["◉","Ollama","127.0.0.1:11434 · qwen2.5-coder 7B","Responde","ok"],
+ ["⚡","NVIDIA API","integrate.api.nvidia.com · GLM-5.3","Responde","ok"],
+ ["⌁","orq-puente MCP","Servidor Python · herramientas y este panel","Por construir","warn"]
+];
+$("serviceList").innerHTML=services.map(s=>`<div class="service"><div class="service-icon">${s[0]}</div><div class="service-info"><strong>${s[1]}</strong><small>${s[2]}</small></div><span class="tag ${s[4]}">${s[3]}</span></div>`).join("");
+
+// Ahora
+const steps=[["Claude escribe la especificación y el test","done"],["Worktree orq/validar-fechas creado","done"],["OpenCode trabajando en el worktree","now"],["Correr pytest tests/test_importar.py",""],["Filtro de Ollama: ¿cumple la especificación?",""],["Claude revisa el diff y decide",""]];
+function renderSteps(){$("stepList").innerHTML=steps.map((s,i)=>`<div class="phase-row"><div class="phase-no ${s[1]}">${s[1]==="done"?"✓":i+1}</div><div class="phase-info"><strong style="${s[1]?"":"color:var(--muted);font-weight:500"}">${s[0]}</strong></div><span class="state ${s[1]==="done"?"ok":s[1]==="now"?"active":""}">${s[1]==="done"?"Hecho":s[1]==="now"?"En curso":""}</span></div>`).join("")}
+renderSteps();
+$("specBox").textContent=`# Tarea: Validar fechas en importar_csv
+Objetivo: rechazar filas con fecha inválida en vez de romper la importación.
+Archivos permitidos: jarvis/importar.py, tests/test_importar.py
+No tocar: el formato del CSV de salida
+Criterios de aceptación:
+- Una fecha dd/mm/aaaa inválida se registra y se salta
+- Las filas válidas se importan igual que antes
+Comando de verificación: pytest -q tests/test_importar.py
+Formato de cierre: archivos cambiados + resultado del comando`;
+$("specBtn").onclick=()=>{const b=$("specBox");b.hidden=!b.hidden};
+$("abortBtn").onclick=()=>toast("En el panel real: el puente aborta la sesión de OpenCode y descarta el worktree. Claude lo verá como 'abortada por el dueño'.");
+const live=["10:14:02  leyó importar.py (212 líneas)","10:14:09  leyó tests/test_importar.py","10:14:21  editó importar.py  +14 −3","10:14:38  corriendo: pytest -q tests/test_importar.py"];
+const more=["10:14:44  pytest: 1 fallo (formato dd/mm)","10:14:52  editó importar.py  +2 −1","10:15:01  pytest: 6 passed","10:15:03  terminó · devuelve resumen a Claude"];
+$("liveLog").textContent=live.join("\n");
+let sec=41,mi=0;
+setInterval(()=>{sec++;$("clock").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")},1000);
+setInterval(()=>{if(mi<more.length){$("liveLog").textContent+="\n"+more[mi++];$("liveLog").scrollTop=1e6;if(mi===3){steps[2][1]="done";steps[3][1]="done";steps[4][1]="now";renderSteps()}}},4000);
+const exchange=[
+ ["out","Claude → NVIDIA (OpenCode)","Especificación de 9 líneas: validar fechas en importar_csv, solo 2 archivos, verificar con pytest.","≈ 180 tokens de Claude"],
+ ["in","NVIDIA → Claude","Cambié importar.py (+16 −4) y añadí 2 tests. pytest: 6 passed. Las fechas inválidas se registran en el log y la fila se salta.","Claude no leyó los 212 líneas: ≈ 2.900 tokens ahorrados"],
+ ["out","Claude → Ollama","Resume el log de errores de ayer (4.812 líneas): cuántos errores, de qué tipo, primera aparición.","≈ 60 tokens de Claude"],
+ ["in","Ollama → Claude","3 tipos de error: 41 timeouts de Telegram (desde 02:14), 7 fechas inválidas, 1 archivo bloqueado. Sin errores nuevos tras las 08:00.","Local, 0 USD · ≈ 38.000 tokens ahorrados"]
+];
+$("exchange").innerHTML=exchange.map(e=>`<div class="msg ${e[0]}"><div class="who">${e[1]}</div>${e[2]}<div class="cost">${e[3]}</div></div>`).join("");
+
+// Por aprobar
+function updateBadge(){const n=document.querySelectorAll("#approveList .approve:not(.gone)").length;$("badge").textContent=n||"";$("approveEmpty").hidden=n>0}
+document.querySelectorAll("#approveList .approve").forEach(card=>card.addEventListener("click",ev=>{
+  const act=ev.target.dataset&&ev.target.dataset.act;if(!act)return;
+  if(act==="diff"){const b=card.querySelector(".logbox");b.hidden=!b.hidden;return}
+  const msgs={aprobar:"Aprobado: el puente integra la rama a main y Claude lo anota en el historial.",descartar:"Descartado: se borra el worktree y la rama; Claude anota por qué.",permitir:"Permitido esta vez: la tarea pasa a OpenAI con tope de 0,35 USD.",claude:"Enviado a Claude: lo resolverá directamente en su próxima sesión.",cancelar:"Cancelado: la tarea queda cerrada sin gasto."};
+  toast(msgs[act]);card.classList.add("gone");setTimeout(()=>{card.remove();updateBadge()},300);
+}));
+
+// Ejecuciones
+const tasks=[
+ {id:"T-001",name:"Implementar función es_primo",project:"Sandbox",agent:"NVIDIA · GLM-5.3",cls:"nv",status:"Correcta",kind:"ok",time:"44 s",cost:"0",desc:"OpenCode completó la función y el test en el sandbox. Solo se modificaron los dos archivos permitidos.",test:"pytest: en verde",next:"Muestra real de PROGRESO.md: el ejecutor NVIDIA resolvió la tarea de prueba."},
+ {id:"T-002",name:"Probar agente local con Qwen 2.5 Coder",project:"Sandbox",agent:"Ollama · Qwen 2.5 Coder",cls:"loc",status:"Fallida",kind:"fail",time:"136–141 s",cost:"0",desc:"En dos intentos, el modelo escribió las llamadas a herramientas como texto en lugar de invocarlas. No hizo cambios.",test:"Sin cambios; no integrable",next:"Qwen queda para resúmenes y verificación sin herramientas."},
+ {id:"T-003",name:"Validar fechas en importar_csv",project:"Jarvis",agent:"NVIDIA · GLM-5.3",cls:"nv",status:"En curso",kind:"pending",time:"—",cost:"0",desc:"Ejemplo: tarea en curso en la vista Ahora.",test:"pytest pendiente",next:"Revisión de Claude al terminar."},
+ {id:"T-004",name:"Implementar puente MCP",project:"Orquestador",agent:"Claude Code",cls:"cl",status:"Pendiente",kind:"pending",time:"—",cost:"suscripción",desc:"Fase 1: ollama_resumir, ollama_consultar, opencode_ejecutar, opencode_estado, opencode_abortar y este panel.",test:"Aún no implementado",next:"Construir contra los endpoints reales de puente/OPENCODE_API.md."}
+];
+function renderTasks(){const f=$("taskFilter").value,p=$("taskProject").value;const list=tasks.filter(t=>(f==="all"||t.kind===f)&&(p==="all"||t.project===p));$("taskRows").innerHTML=list.map(t=>`<tr data-id="${t.id}"><td><strong>${t.name}</strong><div class="sub">${t.id} · ${t.project}</div></td><td><span class="tag ${t.cls}">${t.agent}</span></td><td><span class="tag ${t.kind==="ok"?"ok":t.kind==="fail"?"bad":"warn"}">${t.status}</span></td><td>${t.time}</td><td>${t.cost}</td></tr>`).join("")||`<tr><td colspan="5">No hay tareas para estos filtros.</td></tr>`;document.querySelectorAll("#taskRows tr[data-id]").forEach(r=>r.addEventListener("click",()=>showTask(r.dataset.id)))}
+function showTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;$("taskDetail").innerHTML=`<h4>${t.id} · ${t.name}</h4><p>${t.desc}</p><div class="detail-grid"><div><div class="detail-k">Ejecutor</div><div class="detail-v">${t.agent}</div></div><div><div class="detail-k">Duración</div><div class="detail-v">${t.time}</div></div><div><div class="detail-k">Verificación</div><div class="detail-v">${t.test}</div></div><div><div class="detail-k">Siguiente paso</div><div class="detail-v">${t.next}</div></div></div><button class="btn" id="logBtn" style="margin-top:12px">Mostrar registro resumido</button><div class="logbox" id="logBox" hidden></div>`;$("logBox").textContent=`[${t.id}] ${t.status}\nEjecutor: ${t.agent}\n${t.desc}\nVerificación: ${t.test}`;$("logBtn").onclick=()=>{const b=$("logBox");b.hidden=!b.hidden;$("logBtn").textContent=b.hidden?"Mostrar registro resumido":"Ocultar registro"}}
+$("taskFilter").onchange=renderTasks;$("taskProject").onchange=renderTasks;renderTasks();showTask("T-001");
+
+// Agentes
+const agents=[
+ ["🧠","Claude Code","Planifica, decide, revisa e integra","Orquestador","cl"],
+ ["⚡","NVIDIA · GLM-5.3","Ejecutor de código en OpenCode · 44 s en la prueba","Predeterminado","nv"],
+ ["⚡","NVIDIA · gpt-oss-20b","Respaldo rápido · 10,6 s en llamada directa","Respaldo","nv"],
+ ["◉","Ollama · Qwen 2.5 Coder 7B","Resume y verifica sin herramientas · 27,5 tok/s","Local","loc"],
+ ["☁","OpenAI API","Escalado de pago cuando fallan los niveles previos","Pago",""],
+ ["▤","Mistral API","Procesamiento por lotes con control de frecuencia","Lotes",""],
+ ["◫","ChatGPT web / otra IA web","Asesores de arquitectura y segunda opinión; no ejecutan código","Asesores",""]
+];
+$("agentList").innerHTML=agents.map(a=>`<div class="agent"><div class="agent-icon">${a[0]}</div><div class="agent-info"><strong>${a[1]}</strong><small>${a[2]}</small></div><span class="tag ${a[4]}">${a[3]}</span></div>`).join("");
+
+// Proyectos
+const projects={
+ sandbox:{name:"orq-sandbox",path:"D:\\orq-sandbox",stack:"Python · pytest",privacy:"permite_nube",model:"NVIDIA · GLM-5.3",test:"pytest",desc:"Repositorio aislado para comprobar el flujo antes de tocar proyectos reales."},
+ orq:{name:"Orquestador IA",path:"D:\\MiProyecto",stack:"Python · MCP · OpenCode · Ollama",privacy:"permite_nube",model:"Claude (lo construye)",test:"pytest del puente",desc:"Proyecto actual. Fase 0 cerrada; Fase 1 en construcción. Este panel lo servirá el puente."},
+ jarvis:{name:"Jarvis",path:"Por registrar",stack:"Python · Whisper · Ollama · Telegram",privacy:"permite_nube",model:"NVIDIA · GLM-5.3",test:"pytest",desc:"Ejemplo. La configuración real se confirma al registrarlo."},
+ proyecto-a:{name:"proyecto-a",path:"D:\\ProyectoA",stack:"Python · FastAPI · Ollama · NVIDIA",privacy:"Por decidir (datos personales)",model:"Por decidir",test:"pytest",desc:"Comparte proveedores y llaves con el orquestador. Sus datos no deberían salir a la nube."},
+ proyecto-b:{name:"proyecto-b",path:"Por registrar",stack:"Python · Flask · pandas",privacy:"solo_local",model:"Claude directo (sin ejecutor local fiable)",test:"Por confirmar",desc:"Datos institucionales: el puente bloquea cualquier envío a la nube."}
+};
+function renderProject(){const p=projects[$("projectSelect").value];$("projectDetail").innerHTML=`<h2 style="margin:5px 0 16px;font-size:22px">${p.name}</h2><div class="detail-grid"><div><div class="detail-k">Ruta</div><div class="detail-v">${p.path}</div></div><div><div class="detail-k">Tecnologías</div><div class="detail-v">${p.stack}</div></div><div><div class="detail-k">Privacidad</div><div class="detail-v">${p.privacy}</div></div><div><div class="detail-k">Ejecutor preferido</div><div class="detail-v">${p.model}</div></div><div><div class="detail-k">Verificación</div><div class="detail-v">${p.test}</div></div></div><div class="detail"><h4>Contexto</h4><p>${p.desc}</p></div>`}
+$("projectSelect").onchange=renderProject;renderProject();
+
+// Asesores
+const advs=[
+ {f:"2026-10-21",p:"orquestador",t:"Diseño del panel",a:"Otra IA web",d:"pendiente",txt:"Pregunta: ¿qué falta en este panel para que el dueño sepa qué hace cada ejecutor sin preguntar? Respuesta: pendiente."},
+ {f:"2026-10-18",p:"jarvis",t:"Cola de Telegram",a:"ChatGPT",d:"adopta reintentos; descarta Redis",txt:"Adopta: reintentos con espera creciente. Descarta: Redis, porque añade un servicio para un volumen de decenas de mensajes al día."}
+];
+$("advRows").innerHTML=advs.map((x,i)=>`<tr data-i="${i}"><td>${x.f}</td><td>${x.p}</td><td>${x.t}</td><td>${x.a}</td><td><span class="tag ${x.d==="pendiente"?"warn":"ok"}">${x.d}</span></td></tr>`).join("");
+document.querySelectorAll("#advRows tr").forEach(r=>r.addEventListener("click",()=>{const x=advs[r.dataset.i];$("advDetail").innerHTML=`<h4>bandeja\\${x.f}-${x.p}-${x.t.toLowerCase().replaceAll(" ","-")}.md</h4><p>${x.txt}</p>`}));
+
+// Navegación
+const titles={overview:["Resumen del sistema","Estado de fases, servicios y arquitectura prevista."],now:["Ahora","Qué está haciendo cada ejecutor en este momento y qué le devuelve a Claude."],approve:["Por aprobar","Decisiones que son del dueño: integrar a producción, gasto, borrados."],tasks:["Ejecuciones","Historial de tareas, quién las resolvió y cuánto costaron."],agents:["Agentes y modelos","Responsabilidades, proveedores y política de escalado."],projects:["Proyectos y políticas","Registro multi-proyecto, privacidad y presupuestos."],advisors:["Asesores","Consultas a ChatGPT y otra IA web con la decisión de Claude."]};
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));$("pageTitle").textContent=titles[b.dataset.tab][0];$("pageDesc").textContent=titles[b.dataset.tab][1]}));
+$("helpBtn").onclick=()=>toast("Ahora y Por aprobar son para ti. Claude lee lo mismo en JSON desde el puente (/api/estado), sin mirar la página.");
+$("exportBtn").onclick=()=>{const content=`ORQ CONTROL — Resumen\nFase actual: 1 — Puente MCP mínimo\nFase 0: cerrada\nEjecutor predeterminado: NVIDIA GLM-5.3\nPuente MCP: pendiente de construir\n\n${tasks.map(t=>`${t.id} | ${t.name} | ${t.status} | ${t.time}`).join("\n")}\n\nNota: boceto con datos de ejemplo.`;const blob=new Blob([content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="orq-control-resumen.txt";a.click();URL.revokeObjectURL(url);toast("Resumen exportado como archivo de texto.")};
+</script>
+</body>
+</html>

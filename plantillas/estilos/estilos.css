@@ -1,0 +1,149 @@
+/* Kit de estilos de Neutron (skill estilos-visuales). Uso: <link rel="stylesheet" href="estilos.css"> y
+   <body data-estilo="plano-tecnico">. Cada estilo define los MISMOS tokens; la pieza usa solo var(--…).
+   Fuentes del sistema de Windows (sin red). Nada de @keyframes ni transition: todo movimiento sale de neutronSeek(t).
+
+   Tokens: --fondo --fondo-2 (segunda capa del fondo) --tinta --tenue --acento --acento-2 --linea
+           --letra-titular --letra-texto --letra-etiqueta --peso-titular --interletra --interlinea
+           --radio --borde --sombra --sub-fondo --sub-tinta --sub-letra
+   Clases: .fondo-estilo (fondo en capas con la textura) · .titular · .etiqueta · .caja · .subtitulos
+           [data-nv="subtitulo"] · .textura (capa de grano/rejilla encima del fondo) */
+
+:root {
+  --fondo: #111; --fondo-2: #1b1b1b; --tinta: #f2f2f2; --tenue: #8a8a8a; --acento: #e8401c; --acento-2: #4c7cf0;
+  --linea: rgba(255, 255, 255, .15);
+  --letra-titular: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --letra-texto: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --letra-etiqueta: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --peso-titular: 700; --interletra: -0.01em; --interlinea: 0.95;
+  --radio: 16px; --borde: 0 solid transparent; --sombra: none;
+  --sub-fondo: rgba(0, 0, 0, .72); --sub-tinta: #fff; --sub-letra: var(--letra-texto);
+  --textura: none;
+}
+
+/* Editorial suizo: la tipografía es la imagen; retícula y un solo acento. */
+[data-estilo="editorial-suizo"] {
+  --fondo: #F2F0EB; --fondo-2: #E9E6DE; --tinta: #111111; --tenue: #8A8A85; --acento: #E8401C; --acento-2: #111111;
+  --linea: rgba(138, 138, 133, .30);
+  --letra-titular: "Bahnschrift", "Segoe UI", sans-serif; --letra-texto: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --letra-etiqueta: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --peso-titular: 700; --interletra: -0.02em; --interlinea: 0.9; --radio: 0; --sombra: none;
+  --sub-fondo: rgba(242, 240, 235, .92); --sub-tinta: #111111; --sub-letra: "Bahnschrift", sans-serif;
+  --textura: repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px calc(100% / 12));
+}
+[data-estilo="editorial-suizo"] .titular { font-stretch: 75%; }
+
+/* Terminal brutalista: negro, monoespaciada, bloques invertidos. */
+[data-estilo="terminal-brutalista"] {
+  --fondo: #000000; --fondo-2: #0A0A0A; --tinta: #E6E6E6; --tenue: #5C5C5C; --acento: #39FF88; --acento-2: #FFB000;
+  --linea: rgba(230, 230, 230, .25);
+  --letra-titular: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --letra-texto: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  --letra-etiqueta: "Cascadia Mono", Consolas, monospace;
+  --peso-titular: 700; --interletra: 0; --interlinea: 1.05; --radio: 0; --borde: 2px solid var(--tinta); --sombra: none;
+  --sub-fondo: #000000; --sub-tinta: #E6E6E6; --sub-letra: "Cascadia Code", Consolas, monospace;
+  --textura: repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 4px);
+}
+
+/* Papel táctil: recortes cálidos con sombra dura y grano. */
+[data-estilo="papel-tactil"] {
+  --fondo: #F4F1EA; --fondo-2: #ECE6D8; --tinta: #2B2A28; --tenue: #6E6A62; --acento: #D9764A; --acento-2: #8FA98A;
+  --linea: rgba(43, 42, 40, .18);
+  --letra-titular: "Sitka Heading", "Sitka Banner", Georgia, serif;
+  --letra-texto: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --letra-etiqueta: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --peso-titular: 600; --interletra: -0.01em; --interlinea: 1.0; --radio: 22px;
+  --sombra: 10px 10px 0 rgba(43, 42, 40, .25);
+  --sub-fondo: #F4F1EA; --sub-tinta: #2B2A28;
+  --textura: radial-gradient(rgba(43, 42, 40, .05) 1px, transparent 1.2px) 0 0 / 6px 6px;
+}
+
+/* Bento kinético: cajas muy redondeadas, premium. */
+[data-estilo="bento-kinetico"] {
+  --fondo: #0E0F12; --fondo-2: #16181D; --tinta: #F5F5F7; --tenue: #9A9DA6; --acento: #5E8BFF; --acento-2: #23262E;
+  --linea: rgba(255, 255, 255, .08);
+  --letra-titular: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --peso-titular: 600; --interletra: -0.01em; --interlinea: 1.0; --radio: 48px;
+  --borde: 1px solid rgba(255, 255, 255, .08); --sombra: 0 30px 60px rgba(0, 0, 0, .35);
+  --sub-fondo: rgba(35, 38, 46, .9); --sub-tinta: #F5F5F7;
+  --textura: radial-gradient(60% 40% at 50% 35%, rgba(94, 139, 255, .14), transparent 70%);
+}
+[data-estilo="bento-kinetico"] .caja { background: #1A1C22; }
+
+/* Plano técnico: trazos sobre azul, rejilla y cotas. */
+[data-estilo="plano-tecnico"] {
+  --fondo: #13305C; --fondo-2: #102847; --tinta: #EAF2FF; --tenue: #7FA2D6; --acento: #FFD166; --acento-2: #7FA2D6;
+  --linea: rgba(127, 162, 214, .15);
+  --letra-titular: "Bahnschrift", "Segoe UI", sans-serif; --letra-texto: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --letra-etiqueta: "Cascadia Mono", Consolas, monospace;
+  --peso-titular: 600; --interletra: 0; --interlinea: 1.0; --radio: 0; --borde: 3px solid var(--tinta); --sombra: none;
+  --sub-fondo: rgba(19, 48, 92, .97); --sub-tinta: #EAF2FF; --sub-letra: "Cascadia Mono", Consolas, monospace;
+  --textura: linear-gradient(var(--linea) 1px, transparent 1px) 0 0 / 40px 40px,
+             linear-gradient(90deg, var(--linea) 1px, transparent 1px) 0 0 / 40px 40px;
+}
+[data-estilo="plano-tecnico"] .caja { background: transparent; }
+
+/* Neo-brutalismo pop: colores saturados, borde negro y sombra sólida. */
+[data-estilo="neo-brutalismo-pop"] {
+  --fondo: #FFF4D6; --fondo-2: #FFE9B0; --tinta: #111111; --tenue: #4A4A4A; --acento: #FFD23F; --acento-2: #FF6FB5;
+  --linea: rgba(17, 17, 17, .12);
+  --letra-titular: "Arial Black", "Segoe UI Black", sans-serif;
+  --letra-texto: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --peso-titular: 900; --interletra: -0.01em; --interlinea: 0.95; --radio: 18px;
+  --borde: 6px solid #111111; --sombra: 10px 10px 0 #111111;
+  --sub-fondo: #FFD23F; --sub-tinta: #111111;
+  --textura: radial-gradient(rgba(17, 17, 17, .10) 2px, transparent 2.5px) 0 0 / 22px 22px;
+}
+
+/* Isométrico: maqueta en miniatura con tres caras por volumen. */
+[data-estilo="isometrico"] {
+  --fondo: #EEF1F7; --fondo-2: #DCE3EF; --tinta: #23304A; --tenue: #6B7A96; --acento: #FF7A59; --acento-2: #4C7CF0;
+  --linea: rgba(35, 48, 74, .10);
+  --cara-a: #FFFFFF; --cara-b: #C9D3E6; --cara-c: #A9B7D0;
+  --letra-titular: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --peso-titular: 700; --interletra: -0.01em; --interlinea: 1.0; --radio: 999px;
+  --sombra: 0 6px 0 rgba(35, 48, 74, .12);
+  --sub-fondo: #FFFFFF; --sub-tinta: #23304A;
+  --textura: radial-gradient(70% 50% at 50% 60%, #F7F9FC, transparent 75%);
+}
+
+/* Dibujo a mano: pizarra (por omisión) o cuaderno (data-variante="cuaderno"). */
+[data-estilo="dibujo-a-mano"] {
+  --fondo: #22302B; --fondo-2: #1C2824; --tinta: #F1F1E8; --tenue: #A7C4A0; --acento: #F2C94C; --acento-2: #A7C4A0;
+  --linea: rgba(241, 241, 232, .08);
+  --letra-titular: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  --letra-texto: "Segoe Print", "Segoe UI Variable Text", cursive;
+  --letra-etiqueta: "Segoe Print", "Segoe UI Variable Text", cursive;
+  --peso-titular: 700; --interletra: 0; --interlinea: 1.05; --radio: 0;
+  --sub-fondo: rgba(34, 48, 43, .9); --sub-tinta: #F1F1E8;
+  --textura: radial-gradient(rgba(241, 241, 232, .05) 1px, transparent 1.4px) 0 0 / 5px 5px;
+}
+[data-estilo="dibujo-a-mano"][data-variante="cuaderno"] {
+  --fondo: #FBFAF5; --fondo-2: #F3F1E8; --tinta: #1F2A44; --tenue: #5A6580; --acento: #E4572E; --acento-2: #1F2A44;
+  --linea: #D8E3F0; --sub-fondo: rgba(251, 250, 245, .92); --sub-tinta: #1F2A44;
+  --textura: repeating-linear-gradient(0deg, transparent 0 47px, var(--linea) 47px 48px);
+}
+
+/* ---- Piezas comunes: usan solo tokens ---- */
+html, body { margin: 0; height: 100%; }
+body { background: var(--fondo); color: var(--tinta); font-family: var(--letra-texto); overflow: hidden; }
+.fondo-estilo { position: absolute; inset: 0; background: linear-gradient(180deg, var(--fondo) 0%, var(--fondo-2) 100%); }
+.textura { position: absolute; inset: -10%; background: var(--textura); pointer-events: none; }
+.titular { font-family: var(--letra-titular); font-weight: var(--peso-titular); letter-spacing: var(--interletra);
+           line-height: var(--interlinea); color: var(--tinta); margin: 0; }
+.titular .acento, .acento { color: var(--acento); }
+.etiqueta { font-family: var(--letra-etiqueta); color: var(--tenue); font-size: 30px; margin: 0; }
+.caja { border: var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); background: var(--fondo-2); }
+.subtitulos, [data-nv="subtitulo"] {
+  position: absolute; left: 65px; right: 65px; bottom: 90px; text-align: center;
+  font-family: var(--sub-letra); font-size: 44px; line-height: 1.2; color: var(--sub-tinta);
+}
+.subtitulos > span, [data-nv="subtitulo"] > span {
+  display: inline; padding: 6px 16px; background: var(--sub-fondo); border-radius: min(var(--radio), 14px);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+[data-estilo="terminal-brutalista"] .subtitulos > span::before { content: "> "; color: var(--acento); }
+[data-estilo="neo-brutalismo-pop"] .subtitulos > span { border: 4px solid #111; box-shadow: 6px 6px 0 #111; }
+[data-estilo="papel-tactil"] .subtitulos > span { box-shadow: 6px 6px 0 rgba(43, 42, 40, .25); }
+/* Un solo bloque: la línea superior va una vez (en línea, cada renglón la repetía y parecía un subrayado). */
+[data-estilo="plano-tecnico"] .subtitulos > span { border-top: 2px solid var(--tinta); border-radius: 0;
+  display: inline-block; }

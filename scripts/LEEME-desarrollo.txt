@@ -1,0 +1,19 @@
+CÓDIGO DE NEUTRON (desarrollo) — para seguir mejorando Neutron en otro equipo
+=============================================================================
+
+El archivo Neutron-codigo-<fecha>-<commit>.zip es la carpeta del código de Neutron, lista para usar.
+No es el programa: el programa se instala con la carpeta «1 - Instalar Neutron».
+Úsalo solo si vas a seguir mejorando Neutron en ese equipo (con Claude Code u OpenCode).
+
+En el otro equipo:
+  1. Descomprime el .zip en un disco que no sea C:, por ejemplo E:\Orquestador\
+     Queda la carpeta E:\Orquestador\Orquestador Ia
+  2. Abre Neutron.bat de esa carpeta: la primera vez arma su propio Python; tarda unos minutos.
+  3. Abre Claude Code en esa carpeta y sigue trabajando como siempre.
+  Tus llaves, memorias, tablero y lecciones llegan por OneDrive: no van en este zip a propósito.
+
+Cuidado: no trabajes en los dos equipos a la vez. Cuando vuelvas, pídele a Claude que traiga
+lo que hiciste allá (el zip lleva el historial adentro, así que se puede juntar sin perder nada).
+
+Si el equipo no tiene git, el Doctor de Neutron lo avisa: Neutron lo usa por dentro para trabajar
+en copias aparte; tú no tienes que usarlo.

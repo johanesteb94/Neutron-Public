@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0">
+  <title>Neutron Movimiento — Demo Determinista</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #090a0c;
+      color: #f2efe9;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #lienzo {
+      width: 1080px;
+      height: 1920px;
+      background: #13151a;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    /* Cabecera superior */
+    .cabecera {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 140px;
+      padding: 0 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #363d4d;
+      background: rgba(28, 32, 40, 0.95);
+      z-index: 1000;
+    }
+    .titulo-app {
+      font-size: 32px;
+      font-weight: 700;
+      color: #f08a4b;
+      letter-spacing: 2px;
+    }
+    .subtitulo-app {
+      font-size: 20px;
+      color: #79b8ff;
+      margin-top: 4px;
+    }
+    .badge-tiempo {
+      font-family: monospace;
+      font-size: 28px;
+      background: #13151a;
+      border: 1px solid #363d4d;
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: #f5b942;
+    }
+    /* Pie de página */
+    .pie {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 100px;
+      padding: 0 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 2px solid #363d4d;
+      background: rgba(28, 32, 40, 0.95);
+      z-index: 1000;
+      font-size: 22px;
+      color: #8c9ba5;
+    }
+    .fase-nombre {
+      color: #4cd48b;
+      font-weight: 600;
+    }
+    /* Área principal de escenas */
+    .escenario {
+      position: absolute;
+      top: 140px;
+      bottom: 100px;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+    }
+    .escena {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      padding: 60px 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    .seccion-titulo {
+      font-size: 40px;
+      font-weight: 700;
+      color: #f2efe9;
+      margin-bottom: 10px;
+      border-left: 6px solid #f08a4b;
+      padding-left: 20px;
+    }
+    /* Tarjetas y contenedores */
+    .tarjeta {
+      background: #1c2028;
+      border: 1px solid #363d4d;
+      border-radius: 16px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .etiqueta-efecto {
+      font-size: 22px;
+      font-weight: 600;
+      color: #f5b942;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .caja-texto {
+      font-size: 34px;
+      line-height: 1.4;
+      color: #f2efe9;
+      min-height: 90px;
+    }
+    /* Fila de easing */
+    .fila-easing {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #13151a;
+      padding: 18px 24px;
+      border-radius: 12px;
+      border: 1px solid #2a303d;
+    }
+    .nombre-easing {
+      width: 220px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #79b8ff;
+    }
+    .pista-easing {
+      flex: 1;
+      height: 24px;
+      background: #1c2028;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #363d4d;
+    }
+    .bola-easing {
+      position: absolute;
+      top: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f08a4b;
+      box-shadow: 0 0 10px #f08a4b;
+    }
+    .valor-easing {
+      width: 80px;
+      text-align: right;
+      font-family: monospace;
+      font-size: 20px;
+      color: #4cd48b;
+    }
+    /* Pistas timeline */
+    .item-escalon {
+      background: #1c2028;
+      border: 1px solid #363d4d;
+      padding: 20px 24px;
+      border-radius: 12px;
+      font-size: 26px;
+      color: #f2efe9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    /* Parallax y Cámara */
+    .contenedor-camara {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .capa-parallax {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Bloques de la rejilla */
+    .capa-rejilla {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 900;
+    }
+    .bloque-rejilla {
+      position: absolute;
+      background: #f08a4b;
+      border: 1px solid #13151a;
+    }
+  </style>
+</head>
+<body>
+  <div id="lienzo">
+    <div class="cabecera">
+      <div>
+        <div class="titulo-app">NEUTRON MOVIMIENTO</div>
+        <div class="subtitulo-app">Librería Determinista v1.0.0</div>
+      </div>
+      <div class="badge-tiempo" id="reloj">00.00 s</div>
+    </div>
+
+    <div class="escenario" id="escenario">
+      <!-- El contenido se genera de forma pura en neutronSeek(t) -->
+    </div>
+
+    <div class="pie">
+      <div>Demostración de efectos sin timers ni CSS animations</div>
+      <div class="fase-nombre" id="faseNombre">Fase 1 / 5</div>
+    </div>
+  </div>
+
+  <script src="movimiento.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var DURACION = 24.0;
+      window.neutronDuracion = DURACION;
+
+      var escenario = document.getElementById("escenario");
+      var reloj = document.getElementById("reloj");
+      var faseNombre = document.getElementById("faseNombre");
+
+      /**
+       * Renderiza el estado determinista del lienzo para cualquier t in [0, 24].
+       */
+      function render(t) {
+        reloj.textContent = (t < 10 ? "0" : "") + t.toFixed(2) + " s";
+
+        // Determinar fase actual
+        var html = "";
+        if (t < 5.0) {
+          faseNombre.textContent = "1. Tipografía Cinética";
+          html = renderTipografia(t);
+        } else if (t < 10.0) {
+          faseNombre.textContent = "2. Easings & Spring Analítico";
+          html = renderEasings(t - 5.0);
+        } else if (t < 15.0) {
+          faseNombre.textContent = "3. Interpolar, Escalonar & Timeline";
+          html = renderTimeline(t - 10.0);
+        } else if (t < 19.0) {
+          faseNombre.textContent = "4. Cámara & Parallax por Capas";
+          html = renderCamara(t - 15.0);
+        } else {
+          faseNombre.textContent = "5. Transiciones de Escena";
+          html = renderTransiciones(t - 19.0);
+        }
+
+        escenario.innerHTML = html;
+      }
+
+      /* --- FASE 1: Tipografía Cinética --- */
+      function renderTipografia(t) {
+        var t1 = Mov.texto.subirFondo("Neutron crea animaciones puras", t, { inicio: 0.2, paso: 0.08, duracion: 0.8 });
+        var t2 = Mov.texto.desenfocar("Tipografía cinética con desenfoque nítido", t, { inicio: 1.2, paso: 0.06, desenfoque: 16 });
+        var t3 = Mov.texto.mascara("Revelado con máscara en ventana recortada", t, { inicio: 2.2, paso: 0.08, direccion: "arriba" });
+        var t4 = Mov.texto.maquina("Máquina de escribir determinista con cursor parpadeante sin CSS...", t, { inicio: 3.2, cps: 22, colorCursor: "#f08a4b" });
+
+        return '<div class="escena">' +
+          '<div class="seccion-titulo">Tipografía Cinética</div>' +
+          '<div class="tarjeta"><div class="etiqueta-efecto">1. Subir + Fundido (subirFondo)</div><div class="caja-texto">' + t1 + '</div></div>' +
+          '<div class="tarjeta"><div class="etiqueta-efecto">2. Desenfoque a Nítido (desenfocar)</div><div class="caja-texto">' + t2 + '</div></div>' +
+          '<div class="tarjeta"><div class="etiqueta-efecto">3. Máscara que Revela (mascara)</div><div class="caja-texto">' + t3 + '</div></div>' +
+          '<div class="tarjeta"><div class="etiqueta-efecto">4. Máquina de Escribir (maquina)</div><div class="caja-texto" style="font-family:monospace;color:#f5b942;">' + t4 + '</div></div>' +
+          '</div>';
+      }
+
+      /* --- FASE 2: Easings --- */
+      function renderEasings(localT) {
+        // Ciclo continuo de 0 a 1 cada 2.5s
+        var ciclo = (localT % 2.5) / 2.5;
+
+        var lista = [
+          { nombre: "lineal", f: "lineal" },
+          { nombre: "cubicInOut", f: "cubicInOut" },
+          { nombre: "quartInOut", f: "quartInOut" },
+          { nombre: "expoInOut", f: "expoInOut" },
+          { nombre: "backOut", f: "backOut" },
+          { nombre: "elasticSuave", f: "elasticSuave" },
+          { nombre: "spring", f: "spring" }
+        ];
+
+        var filasHtml = lista.map(function (item) {
+          var val = Mov.easing(item.f)(ciclo);
+          var pos = Mov.limitar(val * 100, 0, 100);
+          return '<div class="fila-easing">' +
+            '<div class="nombre-easing">' + item.nombre + '</div>' +
+            '<div class="pista-easing"><div class="bola-easing" style="left:calc(' + pos.toFixed(2) + '% - 10px);"></div></div>' +
+            '<div class="valor-easing">' + val.toFixed(2) + '</div>' +
+            '</div>';
+        }).join("");
+
+        return '<div class="escena">' +
+          '<div class="seccion-titulo">Easings & Resorte Analítico</div>' +
+          '<div class="tarjeta" style="gap:20px;">' +
+          '<div class="etiqueta-efecto">Evaluación en tiempo real (t_ciclo = ' + ciclo.toFixed(2) + ')</div>' +
+          filasHtml +
+          '</div>' +
+          '</div>';
+      }
+
+      /* --- FASE 3: Interpolar, Escalonar & Timeline --- */
+      function renderTimeline(localT) {
+        // Escalonamiento (stagger)
+        var elementos = ["Módulo de Voz", "Red Neuronal", "Orquestador MCP", "Panel Visual", "Servidor Local"];
+        var escalonHtml = elementos.map(function (nombre, idx) {
+          var inicio = Mov.escalonar(idx, 0.15, 0.3);
+          var prog = Mov.avance(localT, inicio, 0.6);
+          var p = Mov.easing("cubicOut")(prog);
+          var x = Mov.interpolar(localT, inicio, inicio + 0.6, -60, 0, "cubicOut");
+          var op = Mov.interpolar(localT, inicio, inicio + 0.6, 0, 1, "lineal");
+          return '<div class="item-escalon" style="opacity:' + op.toFixed(2) + ';transform:translateX(' + x.toFixed(1) + 'px);">' +
+            '<span>' + (idx + 1) + '. ' + nombre + '</span>' +
+            '<span style="color:#f08a4b;font-size:20px;">inicio: ' + inicio.toFixed(2) + 's</span>' +
+            '</div>';
+        }).join("");
+
+        // Secuencia / Timeline declarativa
+        var pistas = [
+          { inicio: 1.5, fin: 2.5, propiedad: "ancho", desde: 10, hasta: 100, easing: "cubicInOut" },
+          { inicio: 2.5, fin: 3.5, propiedad: "ancho", desde: 100, hasta: 50, easing: "backOut" },
+          { inicio: 1.5, fin: 3.5, propiedad: "rotacion", desde: 0, hasta: 360, easing: "cubicInOut" }
+        ];
+        var tl = Mov.timeline(pistas, localT);
+        var ancho = tl.ancho || 10;
+        var rot = tl.rotacion || 0;
+
+        return '<div class="escena">' +
+          '<div class="seccion-titulo">Interpolar, Escalonar & Timeline</div>' +
+          '<div class="tarjeta">' +
+          '<div class="etiqueta-efecto">1. Escalonamiento por índice (escalonar)</div>' +
+          '<div style="display:flex;flex-direction:column;gap:12px;">' + escalonHtml + '</div>' +
+          '</div>' +
+          '<div class="tarjeta">' +
+          '<div class="etiqueta-efecto">2. Timeline Declarativo Multipista</div>' +
+          '<div style="font-size:22px;color:#8c9ba5;">Propiedades: ancho=' + ancho.toFixed(1) + '%, rotación=' + rot.toFixed(0) + '°</div>' +
+          '<div style="height:40px;background:#13151a;border-radius:10px;border:1px solid #363d4d;overflow:hidden;margin-top:10px;">' +
+          '<div style="height:100%;width:' + ancho.toFixed(2) + '%;background:linear-gradient(90deg,#f08a4b,#f5b942);transform:rotate(' + (rot * 0.02).toFixed(1) + 'deg);"></div>' +
+          '</div>' +
+          '</div>' +
+          '</div>';
+      }
+
+      /* --- FASE 4: Cámara & Parallax --- */
+      function renderCamara(localT) {
+        var estadoCamara = {
+          zoom: Mov.interpolar(localT, 0, 3.5, 1.0, 1.35, "cubicInOut"),
+          x: Math.sin(localT * 1.5) * 40,
+          y: Math.cos(localT * 1.2) * 25,
+          rotacion: Math.sin(localT * 1.0) * 3
+        };
+
+        var estiloCam = Mov.camara.estilo(estadoCamara);
+
+        var capaFondo = Mov.camara.capa(0.2, estadoCamara, { t: localT, deriva: 15 });
+        var capaMedio = Mov.camara.capa(0.6, estadoCamara, { t: localT, deriva: 30 });
+        var capaFrente = Mov.camara.capa(1.0, estadoCamara, { t: localT, deriva: 50 });
+
+        return '<div class="escena">' +
+          '<div class="seccion-titulo">Cámara & Parallax Multi-capa</div>' +
+          '<div class="tarjeta" style="height:1200px;position:relative;overflow:hidden;">' +
+          '<div class="etiqueta-efecto" style="position:absolute;top:20px;left:20px;z-index:200;">Cámara 3D (Zoom, Paneo, Rotación)</div>' +
+          '<div class="contenedor-camara" style="' + estiloCam + '">' +
+
+          '<div class="capa-parallax" style="' + Mov.css(capaFondo) + '">' +
+          '<div style="font-size:180px;opacity:0.12;color:#79b8ff;font-weight:900;">FONDO</div>' +
+          '</div>' +
+
+          '<div class="capa-parallax" style="' + Mov.css(capaMedio) + '">' +
+          '<div style="background:#13151a;border:2px solid #363d4d;padding:40px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,0.5);text-align:center;">' +
+          '<div style="font-size:36px;color:#f08a4b;font-weight:700;">CAPA INTERMEDIA</div>' +
+          '<div style="font-size:24px;color:#8c9ba5;margin-top:10px;">Profundidad 0.6</div>' +
+          '</div>' +
+          '</div>' +
+
+          '<div class="capa-parallax" style="' + Mov.css(capaFrente) + '">' +
+          '<div style="background:#f08a4b;color:#13151a;padding:20px 40px;border-radius:12px;font-weight:800;font-size:32px;box-shadow:0 30px 60px rgba(240,138,75,0.4);">' +
+          'PRIMER PLANO (z=1.0)' +
+          '</div>' +
+          '</div>' +
+
+          '</div>' +
+          '</div>' +
+          '</div>';
+      }
+
+      /* --- FASE 5: Transiciones --- */
+      function renderTransiciones(localT) {
+        // Alterna entre 5 transiciones cada 1.0s (de 0 a 5s)
+        var subT = localT % 5.0;
+        var pasoIdx = Math.floor(subT);
+        var tTransicion = subT - pasoIdx;
+
+        var nombres = [
+          "1. Barrido con clip-path (barrer)",
+          "2. Zoom a través (zoomATraves)",
+          "3. Deslizamiento Apilado (deslizarApilado)",
+          "4. Rejilla de Bloques (rejilla)",
+          "5. Fundido con Desenfoque (fundidoDesenfoque)"
+        ];
+
+        var nombreActual = nombres[pasoIdx % nombres.length];
+
+        // Definir contenido de Escena A y Escena B
+        var escenaA = '<div style="width:100%;height:100%;background:#1c2028;border:2px solid #f08a4b;border-radius:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px;">' +
+          '<div style="font-size:48px;font-weight:800;color:#f08a4b;">ESCENA A</div>' +
+          '<div style="font-size:24px;color:#8c9ba5;margin-top:15px;">Estado inicial</div>' +
+          '</div>';
+
+        var escenaB = '<div style="width:100%;height:100%;background:#202836;border:2px solid #4cd48b;border-radius:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px;">' +
+          '<div style="font-size:48px;font-weight:800;color:#4cd48b;">ESCENA B</div>' +
+          '<div style="font-size:24px;color:#79b8ff;margin-top:15px;">Nueva escena entrante</div>' +
+          '</div>';
+
+        var resultado;
+        var idx = pasoIdx % 5;
+        if (idx === 0) resultado = Mov.transiciones.barrer(tTransicion, { duracion: 0.85, direccion: "izquierda" });
+        else if (idx === 1) resultado = Mov.transiciones.zoomATraves(tTransicion, { duracion: 0.85 });
+        else if (idx === 2) resultado = Mov.transiciones.deslizarApilado(tTransicion, { duracion: 0.85 });
+        else if (idx === 3) resultado = Mov.transiciones.rejilla(tTransicion, { duracion: 0.85, filas: 8, columnas: 5 });
+        else resultado = Mov.transiciones.fundidoDesenfoque(tTransicion, { duracion: 0.85 });
+
+        var estiloSaliente = Mov.css(resultado.saliente);
+        var estiloEntrante = Mov.css(resultado.entrante);
+
+        var bloquesHtml = "";
+        if (resultado.bloques) {
+          bloquesHtml = '<div class="capa-rejilla">' +
+            resultado.bloques.map(function (b) {
+              return '<div class="bloque-rejilla" style="left:' + b.x + '%;top:' + b.y + '%;width:' + b.ancho + '%;height:' + b.alto + '%;opacity:' + b.opacidad + ';"></div>';
+            }).join("") +
+            '</div>';
+        }
+
+        return '<div class="escena">' +
+          '<div class="seccion-titulo">Transición entre Escenas</div>' +
+          '<div class="tarjeta">' +
+          '<div class="etiqueta-efecto">' + nombreActual + '</div>' +
+          '<div style="font-size:20px;color:#8c9ba5;">Progreso de transición: ' + (resultado.progreso * 100).toFixed(0) + '%</div>' +
+          '</div>' +
+          '<div class="tarjeta" style="height:950px;position:relative;overflow:hidden;padding:0;">' +
+          '<div style="position:absolute;top:0;left:0;width:100%;height:100%;' + estiloSaliente + '">' + escenaA + '</div>' +
+          '<div style="position:absolute;top:0;left:0;width:100%;height:100%;' + estiloEntrante + '">' + escenaB + '</div>' +
+          bloquesHtml +
+          '</div>' +
+          '</div>';
+      }
+
+      /* --- CONTRATO DE ANIMACIÓN --- */
+      window.neutronSeek = function (t) {
+        var tiempo = typeof t === "number" ? t : 0;
+        if (tiempo < 0) tiempo = 0;
+        if (tiempo > DURACION) tiempo = DURACION;
+        render(tiempo);
+      };
+
+      window.neutronListo = true;
+
+      // Estado inicial a t = 0
+      window.neutronSeek(0);
+
+      // Reproducción opcional con ?play
+      if (window.location.search.indexOf("play") !== -1) {
+        var tInicio = null;
+        function animar(timestamp) {
+          if (!tInicio) tInicio = timestamp;
+          var seg = (timestamp - tInicio) / 1000;
+          window.neutronSeek(seg % DURACION);
+          requestAnimationFrame(animar);
+        }
+        requestAnimationFrame(animar);
+      }
+    })();
+  </script>
+</body>
+</html>

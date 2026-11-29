@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentación</title>
+<style>
+  :root {
+    --fondo: #13151a;
+    --superficie: #1c2028;
+    --borde: #363d4d;
+    --acento: #f08a4b;
+    --ambar: #f5b942;
+    --verde: #4cd48b;
+    --azul: #79b8ff;
+    --texto: #f2efe9;
+    --texto-suave: #b8b3a8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: #0a0c10;
+    color: var(--texto);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  #escenario {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 12% -8%, rgba(240, 138, 75, 0.14), transparent 60%),
+      radial-gradient(1000px 720px at 100% 112%, rgba(121, 184, 255, 0.12), transparent 60%),
+      var(--fondo);
+  }
+
+  /* ---- diapositivas ---- */
+  .diapositiva {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 92px 120px;
+    opacity: 0;
+    transform: translateY(28px);
+    visibility: hidden;
+  }
+  .diapositiva.activa { opacity: 1; transform: none; visibility: visible; }
+
+  html:not(.sin-transiciones) .diapositiva {
+    transition: opacity 420ms ease, transform 420ms ease, visibility 0s linear 420ms;
+  }
+  html:not(.sin-transiciones) .diapositiva.activa {
+    transition: opacity 420ms ease, transform 420ms ease, visibility 0s linear 0s;
+  }
+
+  .eyebrow {
+    font-size: 24px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--acento);
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .titulo {
+    font-size: 78px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    max-width: 1300px;
+  }
+
+  /* ---- portada ---- */
+  .portada, .cierre {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .titulo-portada, .titulo-cierre {
+    font-size: 150px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, var(--acento), var(--ambar));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 32px;
+  }
+  .subtitulo-portada { font-size: 48px; font-weight: 400; max-width: 1200px; }
+  .pie { margin-top: 64px; font-size: 26px; color: var(--texto-suave); }
+  .subtitulo-cierre { font-size: 44px; margin-top: 32px; max-width: 1200px; }
+  .contacto { margin-top: 48px; font-size: 30px; color: var(--texto-suave); }
+
+  /* ---- sección ---- */
+  .seccion { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .titulo-seccion { font-size: 110px; font-weight: 800; line-height: 1.05; max-width: 1500px; }
+  .subtitulo-seccion { font-size: 40px; color: var(--texto-suave); margin-top: 28px; max-width: 1200px; }
+
+  /* ---- puntos ---- */
+  .puntos {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    margin-top: 48px;
+    max-width: 1150px;
+  }
+  .punto {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    font-size: 42px;
+    line-height: 1.25;
+    opacity: 0;
+    transform: translateX(28px);
+    visibility: hidden;
+  }
+  .punto.visible { opacity: 1; transform: none; visibility: visible; }
+  html:not(.sin-transiciones) .punto {
+    transition: opacity 360ms ease, transform 360ms ease, visibility 0s linear 360ms;
+  }
+  html:not(.sin-transiciones) .punto.visible {
+    transition: opacity 360ms ease, transform 360ms ease, visibility 0s linear 0s;
+  }
+  .marca {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--acento);
+    box-shadow: 0 0 0 6px rgba(240, 138, 75, 0.18);
+    flex: 0 0 auto;
+  }
+
+  /* ---- cifra ---- */
+  .cifra { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .numero {
+    font-size: 240px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(120deg, var(--acento), var(--ambar));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .etiqueta { font-size: 56px; font-weight: 600; margin-top: 24px; max-width: 1200px; }
+  .contexto { font-size: 32px; color: var(--texto-suave); margin-top: 24px; max-width: 1100px; line-height: 1.4; }
+
+  /* ---- comparación ---- */
+  .dos-columnas { display: flex; gap: 40px; margin-top: 48px; }
+  .columna {
+    flex: 1;
+    border: 1px solid var(--borde);
+    border-radius: 24px;
+    background: var(--superficie);
+    padding: 48px 44px;
+  }
+  .etiqueta-columna {
+    font-size: 26px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .columna.antes .etiqueta-columna { color: var(--texto-suave); }
+  .columna.despues {
+    border-color: rgba(76, 212, 139, 0.4);
+    background: linear-gradient(180deg, rgba(76, 212, 139, 0.08), transparent);
+  }
+  .columna.despues .etiqueta-columna { color: var(--verde); }
+  .columna ul { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+  .columna li { font-size: 34px; line-height: 1.3; padding-left: 44px; position: relative; }
+  .columna.antes li::before { content: "—"; position: absolute; left: 0; color: var(--texto-suave); }
+  .columna.despues li::before { content: "✓"; position: absolute; left: 0; color: var(--verde); font-weight: 700; }
+
+  /* ---- cita ---- */
+  .cita { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1400px; }
+  .comillas { font-size: 160px; color: var(--acento); line-height: 0.55; font-family: Georgia, serif; }
+  .cita blockquote { font-size: 64px; font-weight: 600; line-height: 1.25; margin: 36px 0; }
+  .autor { font-size: 34px; font-weight: 600; }
+  .cargo { color: var(--texto-suave); font-weight: 400; margin-left: 12px; }
+
+  /* ---- código ---- */
+  .ventana-codigo {
+    margin-top: 40px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background: #0e1016;
+    overflow: hidden;
+    max-width: 1350px;
+  }
+  .barra-codigo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--borde);
+    background: var(--superficie);
+  }
+  .dot { width: 14px; height: 14px; border-radius: 50%; }
+  .dot:nth-child(1) { background: #e06c75; }
+  .dot:nth-child(2) { background: #f5b942; }
+  .dot:nth-child(3) { background: #4cd48b; }
+  .lenguaje {
+    margin-left: auto;
+    font-size: 22px;
+    color: var(--texto-suave);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .codigo {
+    padding: 28px 0;
+    font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+    font-size: 30px;
+    line-height: 1.55;
+  }
+  .linea { display: flex; padding: 2px 28px; }
+  .linea .ln {
+    width: 60px;
+    color: #5a6272;
+    text-align: right;
+    margin-right: 24px;
+    user-select: none;
+    flex: 0 0 auto;
+  }
+  .linea code { white-space: pre; color: #d7e0ea; }
+  .linea.resaltada { background: rgba(240, 138, 75, 0.14); border-left: 4px solid var(--acento); }
+  .linea.resaltada code { color: #ffffff; }
+
+  /* ---- pasos ---- */
+  .pasos { display: flex; align-items: stretch; gap: 20px; margin-top: 56px; }
+  .paso {
+    flex: 1;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    padding: 36px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .num-paso {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--acento), var(--ambar));
+    color: #13151a;
+    font-weight: 700;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .titulo-paso { font-size: 32px; font-weight: 700; }
+  .detalle-paso { font-size: 26px; color: var(--texto-suave); line-height: 1.35; }
+  .flecha { align-self: center; font-size: 40px; color: var(--acento); flex: 0 0 auto; }
+
+  /* ---- HUD (solo en vivo) ---- */
+  #hud {
+    position: fixed;
+    right: 40px;
+    bottom: 32px;
+    font-size: 26px;
+    color: var(--texto-suave);
+    background: rgba(19, 21, 26, 0.72);
+    border: 1px solid var(--borde);
+    padding: 10px 22px;
+    border-radius: 999px;
+    z-index: 20;
+  }
+
+  /* ---- impresión: una diapositiva por página, todo visible ---- */
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { width: auto; height: auto; overflow: visible; background: var(--fondo); }
+    #escenario {
+      position: static !important;
+      width: auto !important;
+      height: auto !important;
+      transform: none !important;
+      overflow: visible !important;
+      background: var(--fondo);
+    }
+    .diapositiva {
+      position: relative !important;
+      inset: auto !important;
+      width: 1920px !important;
+      height: 1080px !important;
+      opacity: 1 !important;
+      transform: none !important;
+      visibility: visible !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .diapositiva:last-child { page-break-after: auto; break-after: auto; }
+    .punto { opacity: 1 !important; transform: none !important; visibility: visible !important; }
+    #hud { display: none !important; }
+    .titulo-portada, .numero, .titulo-cierre {
+      background: none !important;
+      -webkit-text-fill-color: var(--acento) !important;
+      color: var(--acento) !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div id="escenario"></div>
+  <div id="hud" style="display:none"></div>
+
+  <script>
+  /* ============================================================
+     Presentación de ejemplo. Sustituye este objeto por el tuyo:
+     cada diapositiva tiene `tipo` y, opcionalmente, `duracion`
+     en segundos para el modo video (por defecto 4).
+     ============================================================ */
+  const PRESENTACION = {
+    titulo: "Neutron",
+    tema: "Tu orquestador de proyectos",
+    diapositivas: [
+      { tipo: "portada", titulo: "Neutron",
+        subtitulo: "El orquestador que trabaja mientras tú revisas",
+        pie: "Motor de presentaciones · ejemplo", duracion: 4 },
+      { tipo: "seccion", titulo: "El problema",
+        subtitulo: "Programar sin saber programar", duracion: 3 },
+      { tipo: "puntos", titulo: "Lo que cuesta hoy",
+        puntos: [
+          "Escribir y entender código",
+          "Probar cada cambio a mano",
+          "Instalar entornos y dependencias",
+          "Publicar sin romper lo que ya funciona",
+          "Saber qué se hizo y por qué"
+        ], duracion: 6 },
+      { tipo: "cifra", numero: "85%", etiqueta: "del tiempo se va en tareas repetitivas",
+        contexto: "Medido en proyectos reales de una sola persona, antes de automatizar.", duracion: 4 },
+      { tipo: "comparacion", titulo: "Antes y después",
+        antes: { etiqueta: "Antes", puntos: [
+          "Copiar y pegar entre archivos",
+          "Pruebas a mano, una por una",
+          "Errores que aparecen en producción"
+        ] },
+        despues: { etiqueta: "Con Neutron", puntos: [
+          "Una orden y Neutron lo arma",
+          "Las pruebas corren solas",
+          "Se revisa y se aprueba antes de publicar"
+        ] }, duracion: 6 },
+      { tipo: "cita", texto: "Lo importante no es escribir más rápido: es saber qué se cambió y que nada se rompa.",
+        autor: "El dueño del proyecto", cargo: "sin saber programar", duracion: 4 },
+      { tipo: "codigo", titulo: "Una verificación en una línea", lenguaje: "bash",
+        lineas: [
+          ".venv\\Scripts\\python.exe -m pytest -q",
+          ".venv\\Scripts\\python.exe -m pyflakes puente scripts tests"
+        ], resaltar: 1, duracion: 5 },
+      { tipo: "pasos", titulo: "Cómo se trabaja",
+        pasos: [
+          { titulo: "Pedir", detalle: "Una orden en español" },
+          { titulo: "Armar", detalle: "Neutron planifica y construye" },
+          { titulo: "Probar", detalle: "Las pruebas corren solas" },
+          { titulo: "Revisar", detalle: "Tú apruebas cada cambio" },
+          { titulo: "Publicar", detalle: "A tu carpeta, con tu clic" }
+        ], duracion: 6 },
+      { tipo: "cierre", titulo: "Gracias", subtitulo: "Neutron trabaja y te muestra; tú decides.",
+        contacto: "neutron.local", duracion: 4 }
+    ]
+  };
+  </script>
+
+  <script>
+  (function () {
+    const ANCHO = 1920;
+    const ALTO = 1080;
+    const DURACION = 4;
+
+    const escenario = document.getElementById("escenario");
+    const hud = document.getElementById("hud");
+
+    const esPreview = location.search.indexOf("play") !== -1;
+    let slides = [];
+    let duraciones = [];
+    let indice = 0;
+    let revelados = 0;
+
+    function esc(valor) {
+      return String(valor == null ? "" : valor)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function marca() { return esc(PRESENTACION.titulo || ""); }
+
+    function plantilla(d) {
+      switch (d.tipo) {
+        case "portada":
+          return '<div class="portada">' +
+            '<div class="eyebrow">' + esc(PRESENTACION.tema || "") + '</div>' +
+            '<h1 class="titulo-portada">' + esc(d.titulo) + '</h1>' +
+            '<p class="subtitulo-portada">' + esc(d.subtitulo || "") + '</p>' +
+            '<p class="pie">' + esc(d.pie || "") + '</p></div>';
+        case "seccion":
+          return '<div class="seccion">' +
+            '<div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo-seccion">' + esc(d.titulo) + '</h2>' +
+            '<p class="subtitulo-seccion">' + esc(d.subtitulo || "") + '</p></div>';
+        case "puntos": {
+          const pts = (d.puntos || []).slice(0, 5).map(function (p, k) {
+            return '<li class="punto" data-k="' + k + '">' +
+              '<span class="marca"></span><span>' + esc(p) + '</span></li>';
+          }).join("");
+          return '<div><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo">' + esc(d.titulo) + '</h2>' +
+            '<ul class="puntos">' + pts + '</ul></div>';
+        }
+        case "cifra":
+          return '<div class="cifra"><div class="eyebrow">' + marca() + '</div>' +
+            '<div class="numero">' + esc(d.numero) + '</div>' +
+            '<div class="etiqueta">' + esc(d.etiqueta || "") + '</div>' +
+            '<div class="contexto">' + esc(d.contexto || "") + '</div></div>';
+        case "comparacion": {
+          function col(c, tono) {
+            const items = (c && c.puntos ? c.puntos : []).map(function (p) {
+              return "<li>" + esc(p) + "</li>";
+            }).join("");
+            return '<div class="columna ' + tono + '">' +
+              '<div class="etiqueta-columna">' + esc(c && c.etiqueta || "") + '</div>' +
+              '<ul>' + items + '</ul></div>';
+          }
+          return '<div><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo">' + esc(d.titulo) + '</h2>' +
+            '<div class="dos-columnas">' + col(d.antes, "antes") + col(d.despues, "despues") +
+            '</div></div>';
+        }
+        case "cita":
+          return '<div class="cita"><div class="comillas">“</div>' +
+            '<blockquote>' + esc(d.texto) + '</blockquote>' +
+            '<div class="autor">' + esc(d.autor || "") +
+            (d.cargo ? '<span class="cargo">' + esc(d.cargo) + '</span>' : "") + '</div></div>';
+        case "codigo": {
+          const lineas = d.lineas || [];
+          const n = Number(d.resaltar) || 0;
+          const cuerpo = lineas.map(function (l, k) {
+            return '<div class="linea' + (k + 1 === n ? " resaltada" : "") + '">' +
+              '<span class="ln">' + (k + 1) + '</span><code>' + esc(l) + '</code></div>';
+          }).join("");
+          return '<div><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo">' + esc(d.titulo) + '</h2>' +
+            '<div class="ventana-codigo"><div class="barra-codigo">' +
+            '<span class="dot"></span><span class="dot"></span><span class="dot"></span>' +
+            '<span class="lenguaje">' + esc(d.lenguaje || "") + '</span></div>' +
+            '<div class="codigo">' + cuerpo + '</div></div></div>';
+        }
+        case "pasos": {
+          const pasos = (d.pasos || []).slice(0, 5);
+          const cajas = pasos.map(function (p, k) {
+            return '<div class="paso"><div class="num-paso">' + (k + 1) + '</div>' +
+              '<div class="titulo-paso">' + esc(p.titulo) + '</div>' +
+              '<div class="detalle-paso">' + esc(p.detalle || "") + '</div></div>';
+          }).join('<div class="flecha">→</div>');
+          return '<div><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo">' + esc(d.titulo) + '</h2>' +
+            '<div class="pasos">' + cajas + '</div></div>';
+        }
+        case "cierre":
+          return '<div class="cierre"><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo-cierre">' + esc(d.titulo) + '</h2>' +
+            '<p class="subtitulo-cierre">' + esc(d.subtitulo || "") + '</p>' +
+            '<p class="contacto">' + esc(d.contacto || "") + '</p></div>';
+        default:
+          return '<div><div class="eyebrow">' + marca() + '</div>' +
+            '<h2 class="titulo">' + esc(d.titulo || "") + '</h2></div>';
+      }
+    }
+
+    function construir() {
+      (PRESENTACION.diapositivas || []).forEach(function (d, i) {
+        const seccion = document.createElement("section");
+        seccion.className = "diapositiva";
+        seccion.dataset.tipo = d.tipo;
+        seccion.dataset.indice = String(i);
+        seccion.innerHTML = plantilla(d);
+        escenario.appendChild(seccion);
+      });
+    }
+
+    function puntosDe(s) {
+      return Array.prototype.slice.call(s.querySelectorAll(".punto"));
+    }
+
+    function revelarVivo(s, n) {
+      puntosDe(s).forEach(function (p, k) { p.classList.toggle("visible", k < n); });
+    }
+
+    function revelarVideo(s, n) {
+      puntosDe(s).forEach(function (p, k) {
+        const v = k < n;
+        p.style.opacity = v ? "1" : "0";
+        p.style.transform = v ? "none" : "translateX(24px)";
+        p.style.visibility = v ? "visible" : "hidden";
+      });
+    }
+
+    function actualizarHud(i) {
+      hud.textContent = (i + 1) + " / " + slides.length;
+      hud.style.display = "block";
+    }
+
+    function ocultarHud() { hud.style.display = "none"; }
+
+    function mostrarVivo(i, visibles) {
+      slides.forEach(function (s, j) {
+        s.classList.toggle("activa", j === i);
+        s.style.opacity = "";
+        s.style.transform = "";
+        s.style.visibility = "";
+      });
+      const s = slides[i];
+      if (s && s.dataset.tipo === "puntos") { revelarVivo(s, visibles); }
+      actualizarHud(i);
+    }
+
+    function fundido(p) {
+      const borde = 0.10;
+      const entrada = Math.min(1, p / borde);
+      const salida = Math.min(1, (1 - p) / borde);
+      return Math.max(0, Math.min(1, Math.min(entrada, salida)));
+    }
+
+    function visiblesDe(p, s) {
+      const n = puntosDe(s).length;
+      if (n === 0) { return 0; }
+      const borde = 0.12;
+      const pr = Math.max(0, Math.min(1, (p - borde) / (1 - 2 * borde)));
+      return Math.round(pr * n);
+    }
+
+    function mostrarVideo(i, p) {
+      document.documentElement.classList.add("sin-transiciones");
+      slides.forEach(function (s, j) {
+        if (j === i) {
+          const fade = fundido(p);
+          s.style.opacity = String(fade);
+          s.style.transform = "translateY(" + Math.round((1 - fade) * 28) + "px)";
+          s.style.visibility = fade > 0.001 ? "visible" : "hidden";
+          if (s.dataset.tipo === "puntos") { revelarVideo(s, visiblesDe(p, s)); }
+        } else {
+          s.style.opacity = "0";
+          s.style.transform = "translateY(28px)";
+          s.style.visibility = "hidden";
+        }
+      });
+      ocultarHud();
+    }
+
+    function indiceYTiempoLocal(t) {
+      let acc = 0;
+      for (let i = 0; i < duraciones.length; i++) {
+        if (t < acc + duraciones[i] || i === duraciones.length - 1) {
+          return [i, Math.max(0, t - acc)];
+        }
+        acc += duraciones[i];
+      }
+      return [duraciones.length - 1, 0];
+    }
+
+    function escalar() {
+      const escala = Math.min(window.innerWidth / ANCHO, window.innerHeight / ALTO);
+      const ox = (window.innerWidth - ANCHO * escala) / 2;
+      const oy = (window.innerHeight - ALTO * escala) / 2;
+      escenario.style.transform = "translate(" + ox + "px, " + oy + "px) scale(" + escala + ")";
+    }
+
+    function avanzar() {
+      const s = slides[indice];
+      if (s && s.dataset.tipo === "puntos" && revelados < puntosDe(s).length) {
+        revelados += 1;
+        mostrarVivo(indice, revelados);
+      } else if (indice < slides.length - 1) {
+        indice += 1;
+        revelados = 0;
+        mostrarVivo(indice, revelados);
+      }
+    }
+
+    function retroceder() {
+      const s = slides[indice];
+      if (s && s.dataset.tipo === "puntos" && revelados > 0) {
+        revelados -= 1;
+        mostrarVivo(indice, revelados);
+      } else if (indice > 0) {
+        indice -= 1;
+        const prev = slides[indice];
+        revelados = prev && prev.dataset.tipo === "puntos" ? puntosDe(prev).length : 0;
+        mostrarVivo(indice, revelados);
+      }
+    }
+
+    function irA(i) {
+      indice = Math.max(0, Math.min(slides.length - 1, i));
+      const s = slides[indice];
+      revelados = s && s.dataset.tipo === "puntos" ? puntosDe(s).length : 0;
+      mostrarVivo(indice, revelados);
+    }
+
+    function alternarPantallaCompleta() {
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) { document.exitFullscreen(); }
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (esPreview) { return; }
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault(); avanzar();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Backspace") {
+        e.preventDefault(); retroceder();
+      } else if (e.key === "Home") {
+        e.preventDefault(); irA(0);
+      } else if (e.key === "End") {
+        e.preventDefault(); irA(slides.length - 1);
+      } else if (e.key === "f" || e.key === "F") {
+        alternarPantallaCompleta();
+      }
+    });
+
+    document.addEventListener("click", function () {
+      if (esPreview) { return; }
+      avanzar();
+    });
+
+    window.addEventListener("resize", escalar);
+
+    function iniciarPreview() {
+      const inicio = performance.now();
+      function bucle(ahora) {
+        const t = ((ahora - inicio) / 1000) % window.neutronDuracion;
+        window.neutronSeek(t);
+        requestAnimationFrame(bucle);
+      }
+      requestAnimationFrame(bucle);
+    }
+
+    construir();
+    slides = Array.prototype.slice.call(escenario.querySelectorAll(".diapositiva"));
+    duraciones = (PRESENTACION.diapositivas || []).map(function (d) {
+      const v = Number(d.duracion);
+      return (v && v > 0) ? v : DURACION;
+    });
+
+    window.neutronDuracion = duraciones.reduce(function (a, b) { return a + b; }, 0);
+    window.neutronSeek = function (t) {
+      const par = indiceYTiempoLocal(t);
+      const p = Math.max(0, Math.min(1, par[1] / duraciones[par[0]]));
+      mostrarVideo(par[0], p);
+    };
+    window.neutronListo = true;
+
+    escalar();
+    if (!esPreview) { mostrarVivo(0, 0); }
+    if (esPreview) { iniciarPreview(); }
+  })();
+  </script>
+</body>
+</html>

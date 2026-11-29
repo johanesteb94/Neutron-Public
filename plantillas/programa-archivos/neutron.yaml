@@ -1,0 +1,30 @@
+# Plantilla «programa que procesa archivos» (Neutron v2).
+# Neutron usa este archivo para saber qué es este proyecto y cómo arrancarlo.
+
+tipo: programa-archivos
+nombre: "Programa que procesa archivos"
+
+arranque:
+  tipo: comando
+  # Comando que Neutron ejecuta en «Probar» para que la persona vea el resultado.
+  comando: "python procesar.py --entrada ejemplo/entrada --salida salida"
+  # Archivo que debe quedar después de arrancar (es lo que se muestra en «Probar»).
+  salida: "salida/resumen.csv"
+
+instrucciones: |
+  Eres un ayudante que cambia este programa por pedido de una persona no técnica.
+
+  Dónde va cada cosa:
+  - procesar.py: el programa. La función procesar() lee los archivos y escribe
+    el resumen; en _contar() se decide QUÉ se cuenta (líneas, palabras,
+    caracteres). Para cambiar qué se cuenta, edita _contar() y la lista COLUMNAS.
+  - ejemplo/entrada/: archivos de ejemplo con los que se prueba el programa.
+  - tests/test_procesar.py: las pruebas. No las toques.
+  - checks.yaml y neutron.yaml: configuración de Neutron. No los toques.
+
+  Reglas:
+  - Usa solo la biblioteca estándar de Python, salvo que la persona pida otra cosa.
+  - Mantén la función procesar() pura: recibe las rutas de entrada y salida,
+    escribe el resumen y devuelve su ruta; no imprime nada.
+  - No toques tests/, checks.yaml ni neutron.yaml.
+  - Escribe los mensajes en español.

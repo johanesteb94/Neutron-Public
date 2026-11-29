@@ -1,0 +1,10 @@
+# Proyectos que conoce Neutron (ejemplo). El de cada equipo es proyectos.yaml, que NO va a git (2026-11-17): lleva
+# los proyectos del dueño y viaja entre equipos por OneDrive, sin rutas (puente/nube.py). Si no existe, Neutron copia
+# este al arrancar. Agrega los tuyos desde el panel (Proyectos).
+# privacidad: solo_local  -> nada de su contenido sale a la nube (NVIDIA, OpenAI, asesores)
+#             permite_nube
+
+orquestador:
+  ruta: .
+  privacidad: permite_nube
+  verificacion: .venv\Scripts\python.exe -m pytest -q && .venv\Scripts\python.exe -m pyflakes servidor_mcp.py puente scripts tests

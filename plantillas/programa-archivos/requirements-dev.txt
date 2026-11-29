@@ -1,0 +1,4 @@
+# Lo que necesitan las comprobaciones de esta plantilla. Neutron arma con esto el entorno
+# propio de cada tarea (uv), así la verificación corre igual en cualquier equipo.
+pytest
+pyyaml

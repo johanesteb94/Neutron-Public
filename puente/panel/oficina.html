@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="es" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La oficinita de Neutron — Diorama 16-bit</title>
+<style>
+:root{
+  --fondo:#efeaf7; --superficie:#fbf9fe; --superficie-2:#e4dcf1; --texto:#2b2540; --texto-suave:#5e5675;
+  --borde:#d3c8e6; --acento:#6a4fc7; --sobre-acento:#ffffff; --ok:#1f7a5a; --aviso:#8a5a00; --error:#b3263c;
+  --foco:#6a4fc7; --r-chico:8px; --r-grande:18px; --sombra:0 12px 32px #2b254026;
+  --letra:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+:root[data-tema="oscuro"]{
+  --fondo:#161424; --superficie:#221e33; --superficie-2:#2e2845; --texto:#f2eefb; --texto-suave:#b9b0d4;
+  --borde:#3f375c; --acento:#b39dff; --sobre-acento:#161424; --ok:#7fe0bb; --aviso:#f2cb7a; --error:#ff9aa8;
+  --foco:#c9b8ff; --sombra:0 12px 32px #00000077;
+}
+@media (prefers-color-scheme: dark){:root[data-tema="auto"]{
+  --fondo:#161424; --superficie:#221e33; --superficie-2:#2e2845; --texto:#f2eefb; --texto-suave:#b9b0d4;
+  --borde:#3f375c; --acento:#b39dff; --sobre-acento:#161424; --ok:#7fe0bb; --aviso:#f2cb7a; --error:#ff9aa8;
+  --foco:#c9b8ff; --sombra:0 12px 32px #00000077;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 var(--letra)}
+.marco{max-width:1280px;margin:0 auto;padding:20px 16px 32px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}
+h1{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.1;margin:0}
+header p{margin:4px 0 0;color:var(--texto-suave);max-width:60ch}
+.resumen{display:flex;gap:8px;flex-wrap:wrap}
+.pastilla{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--superficie);
+  border:1px solid var(--borde);font-size:.9rem}
+.punto{width:10px;height:10px;border-radius:50%;flex:none}
+.punto.trabajando{background:var(--ok)} .punto.descansando{background:var(--texto-suave)} .punto.necesita{background:var(--aviso)} .punto.motor{background:var(--acento)}
+.tema{font:inherit;color:inherit;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-chico);padding:6px 10px;cursor:pointer}
+.tema:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.sala{border-radius:var(--r-grande);overflow:hidden;box-shadow:var(--sombra);background:#10111c;line-height:0;border:2px solid var(--borde);position:relative}
+canvas{width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;display:block}
+.equipo{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.equipo>.grupo{min-width:0;padding:10px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-chico)}
+.grupo-titulo{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:.95rem}
+.grupo-total{color:var(--texto-suave);font-size:.82rem;font-weight:400}
+.grupo ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.equipo button{width:100%;text-align:left;font:inherit;font-size:.9rem;color:var(--texto);background:transparent;border:1px solid transparent;
+  border-radius:var(--r-chico);padding:6px 8px;display:flex;gap:8px;align-items:center;cursor:pointer;min-height:40px}
+.equipo button:hover{background:var(--superficie-2);border-color:var(--acento)}
+.equipo button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.pie{color:var(--texto-suave);font-size:.85rem;margin:10px 0 0}
+.incrustada,.incrustada body{background:transparent;overflow:hidden;color-scheme:normal}
+.incrustada .marco{padding:0;max-width:none}
+.incrustada header,.incrustada .equipo,.incrustada .pie{display:none}
+.incrustada .sala{border-radius:0;box-shadow:none;background:transparent;height:100vh;display:flex;align-items:center;justify-content:center;border:none}
+.incrustada canvas{width:min(100vw,calc(100vh * 16 / 9));border-radius:12px}
+dialog{border:none;border-radius:var(--r-grande);padding:0;max-width:min(520px,calc(100vw - 32px));
+  background:var(--superficie);color:var(--texto);box-shadow:var(--sombra)}
+dialog::backdrop{background:#1b182866}
+.ficha{padding:20px 20px 16px}
+.ficha h2{margin:0 0 4px;font-size:1.3rem}
+.ficha .bio{margin:0 0 12px;color:var(--texto-suave)}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}
+.ficha dt{color:var(--texto-suave)} .ficha dd{margin:0}
+.aviso{background:var(--superficie-2);border-left:4px solid var(--aviso);padding:10px 12px;border-radius:var(--r-chico);margin:0 0 12px}
+.cerrar{font:inherit;font-weight:600;background:var(--acento);color:var(--sobre-acento);border:none;border-radius:var(--r-chico);
+  padding:10px 16px;cursor:pointer;min-height:40px}
+.cerrar:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+/* La tira de llamados (tablero #113): quién le pidió trabajo a qué IA, en frases. */
+.ticker{position:absolute;left:12px;right:12px;bottom:10px;margin:0;line-height:1.35;font-size:.85rem;color:#f4f1ff;
+  background:#10111cd9;border:1px solid #ffffff2e;border-radius:var(--r-chico);padding:6px 10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.llamados{margin:16px 0 0;padding:14px 16px;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-chico)}
+.llamados h2{margin:0;font-size:1.05rem}
+.llamados>.pie{margin:2px 0 10px}
+.lista-llamados{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.llamado{display:grid;grid-template-columns:3.2rem 1fr;gap:2px 12px;padding:8px 10px;border-radius:var(--r-chico);
+  background:var(--fondo);border-left:4px solid var(--borde)}
+.llamado.en_curso{border-left-color:var(--acento)} .llamado.ok{border-left-color:var(--ok)}
+.llamado.fallo,.llamado.sin_cierre{border-left-color:var(--error)}
+.llamado .hora{grid-row:span 2;color:var(--texto-suave);font-variant-numeric:tabular-nums;font-size:.9rem}
+.llamado .frase{min-width:0;overflow-wrap:anywhere}
+.llamado .fin{font-size:.88rem;color:var(--texto-suave);min-width:0;overflow-wrap:anywhere}
+.llamado.en_curso .fin{color:var(--acento)} .llamado.ok .fin{color:var(--ok)} .llamado.fallo .fin,.llamado.sin_cierre .fin{color:var(--error)}
+.vacio{color:var(--texto-suave);padding:8px 0}
+.ficha .sus{margin:0;padding-left:18px;font-size:.92rem}
+.incrustada .llamados{display:none}
+.incrustada .ticker{font-size:12px;bottom:6px;left:8px;right:8px}
+</style>
+</head>
+<body>
+<div class="marco">
+  <header>
+    <div>
+      <h1>La oficinita</h1>
+      <p>Aquí trabajan los ayudantes pequeños de Neutron, en tu propio equipo. Pasa el cursor o toca a uno para ver qué hace.</p>
+    </div>
+    <div class="resumen" aria-live="polite">
+      <span class="pastilla"><span class="punto trabajando"></span><span id="nTrabajando">0 trabajando</span></span>
+      <span class="pastilla"><span class="punto descansando"></span><span id="nDescansando">0 descansando</span></span>
+      <span class="pastilla"><span class="punto necesita"></span><span id="nNecesita">0 necesitan algo</span></span>
+      <button class="tema" id="tema" type="button">Tema: automático</button>
+    </div>
+  </header>
+  <div class="sala"><canvas id="lienzo" width="480" height="270" role="img"
+    aria-label="Oficina diorama en pixel art de 16 bits con área de desarrollo, sala de juntas colaborativa, lockers y zona de descanso"></canvas>
+    <p class="ticker" id="ticker" aria-live="polite" hidden></p></div>
+  <section class="llamados" aria-labelledby="llamadosTitulo">
+    <h2 id="llamadosTitulo">Quién llamó a quién</h2>
+    <p class="pie">Cada vez que alguien le pide trabajo a una IA queda aquí: quién la llamó, para qué, cuánto tardó y cómo le fue.</p>
+    <ol class="lista-llamados" id="llamados"><li class="vacio">Todavía no hay llamados. Cuando Claude, OpenCode o tú le pidan algo a una IA, lo verás aquí y en la oficina.</li></ol>
+  </section>
+  <ul class="equipo" id="equipo" aria-label="El equipo"></ul>
+  <p class="pie">Trabajando: alguien la llamó y está en eso, o hizo algo en los últimos minutos. Descansando: sin trabajo ahora. Necesita algo: el directorio avisa de un problema.</p>
+</div>
+
+<dialog id="ficha" aria-labelledby="fichaNombre">
+  <div class="ficha">
+    <h2 id="fichaNombre"></h2>
+    <p class="bio" id="fichaBio"></p>
+    <p class="aviso" id="fichaAviso" hidden></p>
+    <dl>
+      <dt>Ahora</dt><dd id="fichaEstado"></dd>
+      <dt>Trabaja con</dt><dd id="fichaModelo"></dd>
+      <dt>Cuándo actúa</dt><dd id="fichaCuando"></dd>
+      <dt>Lo último</dt><dd id="fichaUltimo"></dd>
+      <dt>Sus llamados</dt><dd id="fichaLlamados"></dd>
+    </dl>
+    <button class="cerrar" id="cerrar" type="button">Listo</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const INCRUSTADA = new URLSearchParams(location.search).has("incrustada");
+if (INCRUSTADA) document.documentElement.classList.add("incrustada");
+// Incrustada en el panel: el mismo esquema de color que la página de afuera. Si no coinciden, el navegador pinta un
+// fondo blanco detrás del marco (se veía en modo oscuro).
+function igualarEsquema() {
+  try {
+    document.documentElement.style.colorScheme = parent.getComputedStyle(parent.document.documentElement).colorScheme || "normal";
+    // y el mismo fondo que la tarjeta que la contiene: así no queda nada blanco alrededor del dibujo
+    const tarjeta = parent.document.getElementById("oficinaCard");
+    const fondo = tarjeta ? parent.getComputedStyle(tarjeta).backgroundColor : "";
+    if (fondo && fondo !== "rgba(0, 0, 0, 0)") document.documentElement.style.background = document.body.style.background = fondo;
+  } catch (_) {}
+}
+if (INCRUSTADA) {
+  igualarEsquema(); setInterval(igualarEsquema, 2000);
+  // al cambiar de tema en el panel, de inmediato (data-tema en el <html> de afuera)
+  try { new parent.MutationObserver(() => setTimeout(igualarEsquema, 50)).observe(parent.document.documentElement, {attributes: true}); } catch (_) {}
+}
+
+const EJEMPLO = [
+  {nombre:"Pruebas de Neutron", emoji:"👁", bio:"Soy un vigilante: reviso que el código no tenga errores de nombres ni importaciones rotas.", modelo:"bonsai-2:4b", donde:"este equipo", cuando:"a pedido", ultimo:"aún no ha revisado", cifras:"", estado:"ok", hace_min:null, activo:false},
+  {nombre:"Novedades de OpenCode", emoji:"👁", bio:"Soy un vigilante: estoy al tanto de las versiones de OpenCode.", modelo:"bonsai-2:4b", donde:"este equipo", cuando:"cada 12 horas", ultimo:"hoy 15:11: la página no cambió", cifras:"", estado:"ok", hace_min:4, activo:true},
+  {nombre:"Cuaderno de lecciones", emoji:"📚", bio:"Cuando una prueba falla, escribo una lección para no tropezar dos veces.", modelo:"gemma4:e4b", donde:"este equipo", cuando:"cuando falla una prueba", ultimo:"2026-11-12: Asegúrate de que el archivo de prueba exista.", cifras:"3 lecciones", estado:"ok", hace_min:5000, activo:false},
+  {nombre:"Preparador de encargos", emoji:"🧩", bio:"Parto un pedido en encargos precisos. Soy un borrador: tú los revisas y los lanzas.", modelo:"gemma4:e4b", donde:"este equipo", cuando:"a pedido", ultimo:"aún no ha preparado nada", cifras:"", estado:"ok", hace_min:null, activo:false},
+  {nombre:"Revisor de criterios", emoji:"📋", bio:"Reviso cada criterio del encargo contra lo que de verdad cambió, citando el código.", modelo:"gemma4:e4b", donde:"este equipo", cuando:"al pasar la verificación", ultimo:"hoy 17:29 (tarea 236): 4 de 4 criterios con evidencia", cifras:"", estado:"ok", hace_min:2, activo:true},
+  {nombre:"Investigador", emoji:"🔎", bio:"Busco un dato en es.stackoverflow.com y solo devuelvo las citas que están en la página.", modelo:"bonsai-2:4b", donde:"este equipo (lee internet)", cuando:"a pedido", ultimo:"hoy 17:25: «database is locked» (2 de 3 fuentes con cita)", cifras:"", estado:"ok", hace_min:40, activo:false},
+  {nombre:"Asesores web", emoji:"💬", bio:"Pregunto a ChatGPT, DeepSeek, Gemini y Mistral con tu sesión, sin gastar cupo.", modelo:"tu sesión en cada página", donde:"la nube (gratis)", cuando:"a pedido", ultimo:"hoy 17:34: resumí cuatro propuestas", cifras:"", estado:"ok", hace_min:7, activo:true},
+  {nombre:"Revisor de páginas", emoji:"🖼", bio:"Miro cómo se ve una página de día, de noche y en el celular.", modelo:"bonsai-2:4b", donde:"este equipo", cuando:"al terminar una tarea con página", ultimo:"", cifras:"", estado:"ok", hace_min:null, activo:false},
+  {nombre:"Auditor de seguridad", emoji:"🛡", bio:"Busco llaves pegadas y fallos de seguridad; cada hallazgo lo confirmo contra la línea real.", modelo:"qwen2.5-coder:7b", donde:"este equipo", cuando:"a pedido", ultimo:"", cifras:"falta qwen2.5-coder:7b en Ollama", estado:"aviso", hace_min:null, activo:false},
+  {nombre:"Guía de teléfono", emoji:"📒", bio:"Escribo una línea por archivo y función para que los demás encuentren las cosas.", modelo:"bonsai-2:4b", donde:"este equipo", cuando:"a pedido", ultimo:"", cifras:"", estado:"ok", hace_min:null, activo:false},
+];
+
+function estadoDe(a) {
+  if (a.estado === "aviso" || a.estado === "error") return "necesita";
+  if ("activo" in a) return a.activo ? "trabajando" : "descansando";
+  return /^hoy\b/.test(a.ultimo || "") ? "trabajando" : "descansando";
+}
+const TEXTO_ESTADO = {trabajando: "Trabajando", descansando: "Descansando", necesita: "Necesita algo"};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const azar = l => l[Math.floor(Math.random() * l.length)];
+
+// ---------------------------------------------------------------- LIENZO Y BUFFER ESTÁTICO
+const W = 480, H = 270, cv = document.getElementById("lienzo"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const bgCv = document.createElement("canvas"); bgCv.width = W; bgCv.height = H;
+const bg = bgCv.getContext("2d"); bg.imageSmoothingEnabled = false;
+let cacheClave = "";
+const QUIETO = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const PALETAS = {
+  dia: {
+    vacio:"#171622", paredTop:"#34394f", pared:"#596480", paredLuz:"#7582a3", paredSombra:"#3f485e", zocalo:"#292e40",
+    piso1:"#c79565", piso2:"#b88456", pisoLuz:"#d9a877", pisoSombra:"#94633a",
+    pasillo:"#cfa072", pasilloBorde:"#a37046",
+    alfombraDev1:"#486880", alfombraDev2:"#3a5569", alfombraDevBorde:"#789eb8",
+    alfombraJuntas1:"#3f6e62", alfombraJuntas2:"#31594f", alfombraJuntasBorde:"#6ba395",
+    alfombraLounge1:"#8a4955", alfombraLounge2:"#703843", alfombraLoungeBorde:"#b8707d",
+    cielo1:"#9ad7eb", cielo2:"#cceef7", edif1:"#76a3b8", edif2:"#578399",
+    linea:"#141521", mesaTop:"#d99b66", mesaFrente:"#a66a3f", mesaSombra:"#6e4124",
+    mesaJuntasTop:"#e3b888", mesaJuntasFrente:"#b58354",
+    locker:"#5c738a", lockerLuz:"#7b95b0", lockerSombra:"#3d4e61",
+    silla:"#3b4259", sillaLuz:"#576180", monitor:"#181c2b", pantallaOn:"#6ef2b8",
+    pizarra:"#e6f4f1", sofa:"#c95b4b", sofaLuz:"#e37b6b", sofaSombra:"#8a362b",
+    texto:"#181926", globo:"#fffdf7", globoBorde:"#181926", sombra:"#14152144", noche:0
+  },
+  noche: {
+    vacio:"#0c0c14", paredTop:"#1c1f2e", pared:"#2b3047", paredLuz:"#3c4361", paredSombra:"#1d2133", zocalo:"#141622",
+    piso1:"#694e47", piso2:"#59413b", pisoLuz:"#7d5f57", pisoSombra:"#402c27",
+    pasillo:"#73564e", pasilloBorde:"#4a342e",
+    alfombraDev1:"#293b52", alfombraDev2:"#1f2e40", alfombraDevBorde:"#476282",
+    alfombraJuntas1:"#23423b", alfombraJuntas2:"#19332d", alfombraJuntasBorde:"#3e6b60",
+    alfombraLounge1:"#522a36", alfombraLounge2:"#401f29", alfombraLoungeBorde:"#784353",
+    cielo1:"#111c33", cielo2:"#1d3154", edif1:"#192a47", edif2:"#121f36",
+    linea:"#0a0b12", mesaTop:"#8f6149", mesaFrente:"#664231", mesaSombra:"#3d251b",
+    mesaJuntasTop:"#9e7256", mesaJuntasFrente:"#734e38",
+    locker:"#364554", lockerLuz:"#4c6073", lockerSombra:"#212b36",
+    silla:"#252a3b", sillaLuz:"#384057", monitor:"#0d101a", pantallaOn:"#4fd19e",
+    pizarra:"#a9c7c2", sofa:"#8c3d35", sofaLuz:"#ab5249", sofaSombra:"#57221d",
+    texto:"#181926", globo:"#f0ecfa", globoBorde:"#0a0b12", sombra:"#07080f77", noche:1
+  }
+};
+
+const PERFILES = {
+  claude:   {grupo:"Claude", sigla:"C", piel:"#ffe5d0", pielS:"#deb599", pelo:"#d96226", pelo2:"#ffa366", camisa:"#fff5eb", chaqueta:"#cc5629", chaquetaS:"#8c3416", acento:"#ffd199", estilo:"raya", acc:"gafas", frase:["todo en orden","documentando…","qué buen té","revisando criterios"]},
+  opencode: {grupo:"OpenCode", sigla:"O", piel:"#f8e2d1", pielS:"#d4b198", pelo:"#1e2336", pelo2:"#4b5678", camisa:"#2b324a", chaqueta:"#171b29", chaquetaS:"#0d0f17", acento:"#7aa2f7", estilo:"liso", acc:"audifonos", frase:["en terminal…","git diff limpio","sin ruido"]},
+  chatgpt:  {grupo:"Asesores web", sigla:"G", piel:"#f7dfcc", pielS:"#d1ae92", pelo:"#1c423e", pelo2:"#4ea898", camisa:"#e6f5f2", chaqueta:"#237a6e", chaquetaS:"#134a42", acento:"#9be8d8", estilo:"corto", acc:"corbata", frase:["¡tengo una idea!","veamos opciones","¿un café?"]},
+  gemini:   {grupo:"Asesores web", sigla:"G", piel:"#ffe6d2", pielS:"#dbb396", pelo:"#cfa346", pelo2:"#fae29c", camisa:"#eef2ff", chaqueta:"#4862c7", chaquetaS:"#283a82", acento:"#a8c7ff", estilo:"onda", acc:"broche", frase:["conectando ideas…","mira este patrón","interesante"]},
+  mistral:  {grupo:"Asesores web", sigla:"M", piel:"#f9decf", pielS:"#d4ad98", pelo:"#7a293b", pelo2:"#e06358", camisa:"#fff0eb", chaqueta:"#cc4e3f", chaquetaS:"#852920", acento:"#ffbe85", estilo:"raya", acc:"bufanda", frase:["al grano","rápido y claro","listo"]},
+  deepseek: {grupo:"Asesores web", sigla:"D", piel:"#f8e5d4", pielS:"#d1b298", pelo:"#1c486b", pelo2:"#5bb8d4", camisa:"#e6f7fa", chaqueta:"#2b7ea1", chaquetaS:"#174a61", acento:"#9ee8f5", estilo:"pico", acc:"gafas", frase:["razonando…","paso a paso","ajá, mira"]},
+  nvidia:   {grupo:"NVIDIA", sigla:"N", piel:"#f6e0ce", pielS:"#cfa98e", pelo:"#202b22", pelo2:"#76b900", camisa:"#182119", chaqueta:"#5a8f19", chaquetaS:"#31520a", acento:"#b8f244", estilo:"pico", acc:"audifonos", frase:["¡a mil FPS!","paralelizando","CUDA listo"]},
+  ollama:   {grupo:"Ollama", sigla:"L", piel:"#ffe7d2", pielS:"#dbb396", pelo:"#4d2433", pelo2:"#b36267", camisa:"#fcf2f0", chaqueta:"#9e4756", chaquetaS:"#5c232e", acento:"#f5c2a8", estilo:"onda", acc:"sueter", frase:["en local, tranquilo","cero latencia","todo en casa"]},
+  neutron:  {grupo:"Otros", sigla:"N", piel:"#f6dfcd", pielS:"#cfa98e", pelo:"#364057", pelo2:"#9aa9c4", camisa:"#edf2fa", chaqueta:"#4e6d9c", chaquetaS:"#2b3f61", acento:"#bfd6ff", estilo:"corto", acc:"corbata", frase:["…¿en serio?","clásico","todo bajo control"]},
+};
+const GRUPOS = ["Claude", "OpenCode", "Asesores web", "NVIDIA", "Ollama", "Otros"];
+
+function perfilDe(a) {
+  if (a.perfil && PERFILES[a.perfil]) return PERFILES[a.perfil];
+  const s = `${a.nombre || ""} ${a.modelo || ""} ${a.donde || ""}`.toLocaleLowerCase("es");
+  if (/opencode|open code|zen|plan go/.test(s)) return PERFILES.opencode;
+  if (/nvidia|nemotron/.test(s)) return PERFILES.nvidia;
+  if (/claude|anthropic/.test(s)) return PERFILES.claude;
+  if (/ollama|gemma|qwen|bonsai|llama|mistral|phi[0-9:]|deepseek/.test(s)) return PERFILES.ollama;
+  return PERFILES.neutron;
+}
+const grupoDe = a => perfilDe(a).grupo;
+// Varios agentes comparten perfil (los de Ollama, sobre todo) y salían gemelos: conservan la chaqueta de su grupo y
+// cambian pelo, piel, peinado y accesorio según su nombre (el dueño, 2026-11-17: «hay algunos iguales»).
+const VARIA = {
+  pelo: [["#2b2118","#5b3a1e"],["#5b3a1e","#9a6b3f"],["#c9792e","#f2a65a"],["#e5c06a","#fae29c"],["#6d6d6d","#a3a3a3"],
+         ["#1c1c2e","#4b5678"],["#7a293b","#e06358"],["#3d5a3d","#7fa66a"]],
+  piel: [["#ffe5d0","#deb599"],["#f2c7a5","#d0a07c"],["#d9a57c","#b07c55"],["#a8714d","#7f5236"],["#7a4b2e","#5a3520"]],
+  estilo: ["raya","liso","corto","onda","pico"], acc: ["gafas","audifonos","corbata","sueter","broche","bufanda"],
+};
+function variar(perfil, a) {
+  if (a.esMotor || a.perfil) return perfil;           // motores y asesores ya tienen su retrato propio
+  const h = hash(a.id || a.nombre || "");
+  const [pelo, pelo2] = VARIA.pelo[h % VARIA.pelo.length], [piel, pielS] = VARIA.piel[(h >>> 3) % VARIA.piel.length];
+  return {...perfil, pelo, pelo2, piel, pielS, estilo: VARIA.estilo[(h >>> 6) % VARIA.estilo.length], acc: VARIA.acc[(h >>> 9) % VARIA.acc.length]};
+}
+
+function temaActual() {
+  let t = document.documentElement.dataset.tema;
+  try { if (INCRUSTADA && parent !== window && parent.document.documentElement.dataset.tema) t = parent.document.documentElement.dataset.tema; } catch (_) {}
+  return (t === "oscuro" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) ? PALETAS.noche : PALETAS.dia;
+}
+const R = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w, h); };
+function caja3D(ctx, x, y, w, d, h, cTop, cFront, cSide, cLine) {
+  R(ctx, x - 1, y - 1, w + 2, d + h + 2, cLine);
+  R(ctx, x, y, w, d, cTop);
+  R(ctx, x, y + d, w, h, cFront);
+  if (cSide) R(ctx, x + w - 2, y + d, 2, h, cSide);
+  R(ctx, x, y, w, 1, "#ffffff44");
+}
+
+const LETRA = {
+  A:"010101111101101",B:"110101110101110",C:"011100100100011",D:"110101101101110",E:"111100110100111",F:"111100110100100",
+  G:"011100101101011",H:"101101111101101",I:"111010010010111",J:"001001001101010",K:"101101110101101",L:"100100100100111",
+  M:"1000111011101011000110001",N:"110101101101101","Ñ":"111000110101101",O:"010101101101010",P:"110101110100100",Q:"010101101110011",
+  R:"110101110101101",S:"011100010001110",T:"111010010010010",U:"101101101101111",V:"101101101101010",W:"1000110001101011101110001",
+  X:"101101010101101",Y:"101101010010010",Z:"111001010100111","0":"111101101101111","1":"010110010010111","2":"110001010100111",
+  "3":"110001010001110","4":"101101111001001","5":"111100110001110","6":"011100110101010","7":"111001010010010",
+  "8":"010101010101010","9":"010101011001110","!":"010010010000010","¡":"010000010010010","?":"110001010000010",
+  "¿":"010000010100011",".":"000000000000010",",":"000000000010100",":":"000010000010000","-":"000000111000000",
+  "/":"001001010100100","(":"010100100100010",")":"010001001001010","✓":"000001101010000"," ":"000000000000000",
+};
+const SIN_TILDE = {"Á":"A","É":"E","Í":"I","Ó":"O","Ú":"U","Ü":"U","…":"...","«":"","»":""};
+function rotulo(texto) { return [...String(texto).toUpperCase()].map(c => SIN_TILDE[c] ?? c).join("").split("").filter(c => LETRA[c]); }
+function letras(ctx, texto, x, y, color) {
+  ctx.fillStyle = color;
+  let cx = x | 0;
+  for (const c of rotulo(texto)) {
+    const m = LETRA[c], w = m.length / 5;
+    for (let i = 0; i < m.length; i++) if (m[i] === "1") ctx.fillRect(cx + i % w, (y | 0) + (i / w | 0), 1, 1);
+    cx += w + 1;
+  }
+}
+const ancho = texto => rotulo(texto).reduce((s, c) => s + LETRA[c].length / 5 + 1, 0) - 1;
+
+// ---------------------------------------------------------------- DISTRIBUCIÓN CON PASILLOS REALES Y SALA DE JUNTAS
+// 15 puestos organizados en 4 islas limpias rodeadas de pasillos transitables:
+// - Fila superior (0..7): 2 bloques de 4 puestos (izq x:22..136, der x:172..286)
+// - Pasillo central horizontal libre: Y = 148
+// - Fila inferior (8..14): bloque central (x:172..286) + bloque medio-izq
+const PUESTOS = [
+  // Isla Superior Izquierda (4 puestos: 2x2 espalda con espalda)
+  {x:22,  y:82,  pasilloX:148, pasilloY:148}, {x:76,  y:82,  pasilloX:148, pasilloY:148},
+  {x:22,  y:116, pasilloX:148, pasilloY:148}, {x:76,  y:116, pasilloX:148, pasilloY:148},
+  // Isla Superior Central (4 puestos: 2x2)
+  {x:174, y:82,  pasilloX:148, pasilloY:148}, {x:228, y:82,  pasilloX:298, pasilloY:148},
+  {x:174, y:116, pasilloX:148, pasilloY:148}, {x:228, y:116, pasilloX:298, pasilloY:148},
+  // Isla Inferior Central (4 puestos: 2x2)
+  {x:174, y:176, pasilloX:148, pasilloY:148}, {x:228, y:176, pasilloX:298, pasilloY:148},
+  {x:174, y:212, pasilloX:148, pasilloY:148}, {x:228, y:212, pasilloX:298, pasilloY:148},
+  // Isla Inferior Derecha / Colab (3 puestos)
+  {x:324, y:176, pasilloX:298, pasilloY:148}, {x:378, y:176, pasilloX:298, pasilloY:148},
+  {x:324, y:212, pasilloX:298, pasilloY:148}, {x:378, y:212, pasilloX:298, pasilloY:148},
+];
+const ESCRITORIO = i => PUESTOS[i] || PUESTOS[0];
+
+// Puntos de interés con ruta garantizada por el pasillo central (Y=148)
+const LUGAR = {
+  lockers: {x: 42,  y: 172, viaX: 64,  viaY: 148},
+  cafe:    {x: 84,  y: 172, viaX: 84,  viaY: 148},
+  agua:    {x: 112, y: 172, viaX: 112, viaY: 148},
+  copia:   {x: 132, y: 172, viaX: 148, viaY: 148},
+  pizarra: {x: 148, y: 74,  viaX: 148, viaY: 148},
+  ventana: {x: 298, y: 74,  viaX: 298, viaY: 148},
+  sofa: [
+    {x: 34, y: 224, viaX: 148, viaY: 148},
+    {x: 56, y: 224, viaX: 148, viaY: 148},
+    {x: 78, y: 224, viaX: 148, viaY: 148},
+  ],
+  // Sala de Juntas / War Room (esquina superior derecha, entrada en x:342, y:148)
+  juntas: [
+    {x: 356, y: 86,  viaX: 342, viaY: 148},
+    {x: 388, y: 86,  viaX: 342, viaY: 148},
+    {x: 420, y: 86,  viaX: 342, viaY: 148},
+    {x: 356, y: 122, viaX: 342, viaY: 148},
+    {x: 388, y: 122, viaX: 342, viaY: 148},
+    {x: 420, y: 122, viaX: 342, viaY: 148},
+  ],
+};
+
+// ---------------------------------------------------------------- DIORAMA CON SALA DE JUNTAS Y LOCKERS
+function construirDiorama(p) {
+  R(bg, 0, 0, W, H, p.vacio);
+
+  // Paredes exteriores
+  R(bg, 8, 6, W - 16, H - 12, p.linea);
+  R(bg, 10, 8, W - 20, 6, p.paredTop);
+  R(bg, 10, 14, W - 20, 52, p.pared);
+  R(bg, 10, 62, W - 20, 4, p.zocalo);
+  R(bg, 10, 14, 4, H - 22, p.paredSombra);
+  R(bg, W - 14, 14, 4, H - 22, p.paredSombra);
+  R(bg, 10, H - 10, W - 20, 4, p.paredTop);
+
+  // Suelo base de madera
+  for (let y = 66; y < H - 10; y += 10) {
+    for (let x = 14; x < W - 14; x += 24) {
+      const alt = ((x / 24 + y / 10) & 1);
+      R(bg, x, y, 24, 10, alt ? p.piso1 : p.piso2);
+      R(bg, x, y, 23, 1, p.pisoLuz);
+      R(bg, x, y + 9, 24, 1, p.pisoSombra);
+      R(bg, x + 23, y, 1, 10, p.pisoSombra);
+    }
+  }
+
+  // FRANJAS DE PASILLO TRANSITABLES (Claramente marcadas en el suelo para guiar la vista y los pasos)
+  // Pasillo horizontal central (Y: 144..164)
+  R(bg, 14, 144, W - 28, 20, p.pasillo);
+  R(bg, 14, 144, W - 28, 1, p.pasilloBorde);
+  R(bg, 14, 163, W - 28, 1, p.pasilloBorde);
+  // Pasillos verticales conectores (X: 142..162 y X: 292..312)
+  R(bg, 142, 66, 20, H - 76, p.pasillo);
+  R(bg, 292, 66, 20, H - 76, p.pasillo);
+
+  // ALFOMBRAS ZONIFICADAS
+  // 1. Zona Dev Principal
+  R(bg, 18, 72, 120, 68, p.alfombraDevBorde); R(bg, 20, 74, 116, 64, p.alfombraDev1);
+  R(bg, 166, 72, 122, 68, p.alfombraDevBorde); R(bg, 168, 74, 118, 64, p.alfombraDev1);
+  R(bg, 166, 168, 122, 86, p.alfombraDevBorde); R(bg, 168, 170, 118, 82, p.alfombraDev1);
+  R(bg, 316, 168, 120, 86, p.alfombraDevBorde); R(bg, 318, 170, 116, 82, p.alfombraDev1);
+
+  // 2. Alfombra Sala de Juntas / War Room (Arriba derecha)
+  R(bg, 326, 72, 134, 68, p.alfombraJuntasBorde);
+  R(bg, 328, 74, 130, 64, p.alfombraJuntas1);
+  for (let y = 76; y < 136; y += 4) {
+    for (let x = 330; x < 456; x += 4) if (((x + y) >> 2) & 1) R(bg, x, y, 2, 2, p.alfombraJuntas2);
+  }
+
+  // 3. Alfombra Zona Break / Lounge (Abajo izquierda)
+  R(bg, 18, 168, 120, 86, p.alfombraLoungeBorde);
+  R(bg, 20, 170, 116, 82, p.alfombraLounge1);
+
+  // MURO DIVISORIO DE LA SALA DE JUNTAS (Con puerta abierta hacia el pasillo)
+  caja3D(bg, 318, 14, 6, 116, 10, p.paredTop, p.paredSombra, null, p.linea);
+  // Marco de puerta en el muro de la sala de juntas
+  R(bg, 318, 130, 6, 14, p.pasillo);
+  R(bg, 317, 128, 8, 2, p.linea);
+
+  // VENTANAL PANORÁMICO CENTRAL
+  R(bg, 164, 15, 144, 45, p.linea);
+  R(bg, 166, 17, 140, 41, p.paredLuz);
+  R(bg, 168, 19, 136, 37, p.cielo1);
+  R(bg, 168, 37, 136, 19, p.cielo2);
+  for (const [bx, by, bw, bh] of [[172,30,16,26],[194,23,20,33],[220,32,15,24],[240,21,24,35],[270,27,18,29],[292,31,10,25]]) {
+    R(bg, bx, by, bw, bh, p.edif1); R(bg, bx + 2, by + 2, bw - 3, bh - 2, p.edif2);
+    for (let wy = by + 5; wy < 54; wy += 5) for (let wx = bx + 4; wx < bx + bw - 3; wx += 4) R(bg, wx, wy, 2, 2, p.noche ? "#ffd166" : "#e0f7fa");
+  }
+  for (const vx of [212, 258]) R(bg, vx, 17, 3, 39, p.linea);
+  R(bg, 166, 37, 140, 2, p.linea);
+
+  // PIZARRA SCRUM (Pared izquierda)
+  caja3D(bg, 22, 16, 126, 40, 2, p.pizarra, p.paredLuz, null, p.linea);
+  letras(bg, "NEUTRON HQ", 28, 20, p.texto);
+  R(bg, 26, 27, 118, 1, p.paredSombra);
+  letras(bg, "TODO", 28, 30, "#4a5568"); letras(bg, "DOING", 66, 30, "#2b6cb0"); letras(bg, "DONE", 108, 30, "#2f855a");
+  for (const [nx, ny, nc] of [[28,38,"#ff9e6d"],[39,39,"#ffd166"],[67,38,"#72efdd"],[78,38,"#a0c4ff"],[108,38,"#95d5b2"],[119,38,"#95d5b2"]]) {
+    R(bg, nx + 1, ny + 1, 7, 6, "#00000033"); R(bg, nx, ny, 7, 6, nc);
+  }
+
+  // INTERIOR SALA DE JUNTAS (Pared derecha + Mesa de conferencias)
+  // Pantalla gigante de presentación en la pared de la sala de juntas
+  caja3D(bg, 344, 16, 94, 38, 2, "#1e293b", "#0f172a", null, p.linea);
+  R(bg, 347, 19, 88, 32, "#111827");
+  letras(bg, "WAR ROOM", 352, 23, "#6ef2b8");
+  // Gráfico de barras en pantalla
+  R(bg, 353, 42, 6, 6, "#38bdf8"); R(bg, 362, 38, 6, 10, "#6ef2b8"); R(bg, 371, 34, 6, 14, "#fbbf24"); R(bg, 380, 31, 6, 17, "#f472b6");
+  letras(bg, "SYNC OK", 396, 36, "#94a3b8");
+
+  // La mesa de conferencias NO va en el fondo fijo: se dibuja con los personajes (dibujarMesaJuntas), para que quien
+  // se sienta al otro lado quede detrás de ella y no encima (Claude, 2026-11-16).
+
+  // ZONA BREAK: LOCKERS METÁLICOS, CAFÉ, AGUA, IMPRESORA Y SOFÁ (Abajo izquierda)
+  // 4 Lockers metálicos personales (X: 22..68, Y: 168)
+  for (let l = 0; l < 4; l++) {
+    const lx = 22 + l * 12;
+    caja3D(bg, lx, 166, 11, 8, 16, p.lockerLuz, p.locker, p.lockerSombra, p.linea);
+    R(bg, lx + 2, 176, 7, 1, p.linea); R(bg, lx + 2, 178, 7, 1, p.linea); // Rejillas ventilación
+    R(bg, lx + 8, 182, 1, 3, "#ffd166"); // Tirador
+  }
+  // Cafetera + Dispensador + Impresora alineados junto a los lockers
+  caja3D(bg, 74, 172, 22, 10, 8, p.mesaTop, p.mesaFrente, null, p.linea);
+  caja3D(bg, 78, 164, 14, 8, 4, "#334155", "#1e293b", null, p.linea); // Cafetera
+  caja3D(bg, 100, 170, 12, 12, 8, "#e2e8f0", "#cbd5e1", null, p.linea); // Agua
+  caja3D(bg, 103, 162, 6, 8, 0, "#38bdf8", "#0284c7", null, p.linea);
+  caja3D(bg, 116, 170, 18, 12, 8, "#f1f5f9", "#cbd5e1", null, p.linea); // Impresora
+
+  // Sofá de descanso abajo izquierda
+  caja3D(bg, 26, 226, 66, 12, 10, p.sofaLuz, p.sofa, p.sofaSombra, p.linea);
+  caja3D(bg, 26, 235, 66, 9, 5, p.sofa, p.sofaSombra, null, p.linea);
+  caja3D(bg, 24, 228, 5, 16, 7, p.sofaLuz, p.sofa, null, p.linea);
+  caja3D(bg, 89, 228, 5, 16, 7, p.sofaLuz, p.sofa, null, p.linea);
+
+  // Plantas y racks
+  for (const [px, py] of [[104, 230], [446, 230], [328, 62]]) {
+    caja3D(bg, px, py + 8, 10, 8, 6, "#b56e50", "#8c523a", "#5c3322", p.linea);
+    R(bg, px - 2, py, 14, 9, p.linea); R(bg, px - 1, py + 1, 12, 7, "#2d6a4f");
+    R(bg, px + 1, py - 2, 8, 6, "#40916c"); R(bg, px + 2, py - 1, 5, 3, "#74c69d");
+  }
+}
+
+// ---------------------------------------------------------------- MOBILIARIO Y PERSONAJES CON Y-SORTING REAL
+const MESA_JUNTAS_FONDO = 98 + 16 + 7;   // borde de abajo de la mesa de juntas: lo que se ordena con los personajes
+function dibujarMesaJuntas(p, t) {
+  caja3D(g, 352, 98, 86, 16, 7, p.mesaJuntasTop, p.mesaJuntasFrente, p.mesaSombra, p.linea);
+  R(g, 362, 121, 5, 6, p.linea); R(g, 423, 121, 5, 6, p.linea);
+  // Un portátil frente a cada silla: los de arriba miran hacia la sala, los de abajo hacia la pared
+  for (const s of LUGAR.juntas) {
+    const arriba = s.y < 100, lx = s.x + 4, ocupado = gente.some(o => o.modo === "reunion" && Math.hypot(o.x - s.x, o.y - s.y) < 3);
+    const brillo = ocupado ? ((t >> 3) % 4 ? p.pantallaOn : "#c9fff0") : "#475569";
+    if (arriba) { R(g, lx - 1, 99, 12, 1, p.linea); R(g, lx, 100, 10, 2, "#94a3b8"); R(g, lx + 1, 100, 8, 1, brillo); }
+    else { R(g, lx - 1, 106, 12, 7, p.linea); R(g, lx, 107, 10, 5, "#1e293b"); R(g, lx + 1, 108, 8, 3, brillo); R(g, lx - 1, 112, 12, 2, "#94a3b8"); }
+  }
+  R(g, 392, 104, 8, 6, "#ffffff"); R(g, 393, 105, 6, 1, "#94a3b8"); R(g, 393, 107, 5, 1, "#94a3b8");   // papeles al centro
+}
+
+function dibujarSilla(x, y, p, ocupada) {
+  R(g, x + 4, y + 17, 10, 2, p.linea);
+  R(g, x + 8, y + 13, 2, 5, p.silla);
+  if (!ocupada) {
+    caja3D(g, x + 3, y + 4, 12, 9, 3, p.sillaLuz, p.silla, null, p.linea);
+    caja3D(g, x + 3, y + 11, 12, 4, 2, p.silla, p.linea, null, p.linea);
+  }
+}
+
+function dibujarEscritorioObjeto(i, p, q, t) {
+  const {x, y} = ESCRITORIO(i);
+  const sentado = q && q.modo === "sentado";
+  const enMesa = sentado && q.estado === "trabajando";
+  const necesita = q && q.estado === "necesita";
+
+  R(g, x + 2, y + 16, 46, 3, p.sombra);
+  caja3D(g, x, y + 4, 50, 8, 6, p.mesaTop, p.mesaFrente, p.mesaSombra, p.linea);
+  R(g, x + 2, y + 13, 3, 5, p.linea);
+  R(g, x + 45, y + 13, 3, 5, p.linea);
+
+  if (enMesa || necesita) {
+    R(g, x + 14, y + 5, 22, 6, necesita ? "#ff4d6d44" : "#6ef2b833");
+  }
+  // Monitor compacto de isla
+  R(g, x + 22, y + 2, 5, 3, p.linea);
+  caja3D(g, x + 14, y - 6, 22, 2, 8, "#475569", "#293245", "#181d29", p.linea);
+  R(g, x + 24, y - 2, 2, 2, necesita ? "#ff4d6d" : enMesa ? p.pantallaOn : "#64748b");
+  // Taza
+  R(g, x + 5, y + 4, 3, 3, q ? q.perfil.chaqueta : "#e07a5f");
+}
+
+function persona(q, t, p) {
+  const x = q.x | 0, y = q.y | 0, sentado = q.modo === "sentado" || q.modo === "sofa" || q.modo === "reunion", f = q.perfil;
+  const paso = q.modo === "caminando" ? ((t >> 2) % 2) : 0;
+  const salto = q.pose === "rie" ? ((t >> 2) % 2) : 0;
+  const yy = y - salto;
+  const mira = q.camara ? 0 : (q.dx < 0 ? -1 : q.dx > 0 ? 1 : 0);
+
+  if (!sentado) R(g, x + 2, y + 24, 14, 3, p.sombra);
+
+  if (!sentado) {
+    R(g, x + 4, yy + 18, 4, 7 - paso, p.linea);
+    R(g, x + 10, yy + 18, 4, 6 + paso, p.linea);
+    R(g, x + 5, yy + 18, 2, 6 - paso, "#2b3552");
+    R(g, x + 11, yy + 18, 2, 5 + paso, "#2b3552");
+    R(g, x + 3 + paso, yy + 24, 5, 2, "#11121c");
+    R(g, x + 10 - paso, yy + 24, 5, 2, "#11121c");
+  }
+
+  R(g, x + 3, yy - 1, 12, 2, p.linea);
+  R(g, x + 1, yy + 1, 16, 8, p.linea);
+  R(g, x + 3, yy, 12, 6, f.pelo);
+  R(g, x + 4, yy, 8, 1, f.pelo2);
+
+  if (f.estilo === "raya") { R(g, x + 5, yy + 1, 2, 5, f.pelo2); R(g, x + 10, yy + 2, 3, 2, f.pelo2); }
+  if (f.estilo === "onda") { R(g, x + 2, yy + 5, 2, 5, f.pelo); R(g, x + 14, yy + 4, 2, 5, f.pelo2); }
+  if (f.estilo === "pico") { R(g, x + 6, yy - 2, 3, 3, f.pelo); R(g, x + 10, yy - 1, 3, 3, f.pelo2); }
+  if (f.estilo === "corto") { R(g, x + 3, yy + 6, 1, 2, f.pelo2); R(g, x + 14, yy + 6, 1, 2, f.pelo2); }
+
+  if (q.pose === "espalda") {
+    R(g, x + 3, yy + 4, 12, 8, f.pelo);
+    R(g, x + 5, yy + 5, 8, 2, f.pelo2);
+  } else {
+    R(g, x + 4, yy + 5, 10, 7, f.piel);
+    R(g, x + 4, yy + 11, 10, 1, f.pielS);
+    R(g, x + 3, yy + 7, 1, 3, f.pielS);
+    R(g, x + 14, yy + 7, 1, 3, f.piel);
+
+    if (q.dormido) {
+      R(g, x + 5, yy + 8, 3, 1, "#3b2333"); R(g, x + 10, yy + 8, 3, 1, "#3b2333");
+    } else if (q.camara) {
+      R(g, x + 5, yy + 5, 3, 1, f.pelo); R(g, x + 10, yy + 6, 3, 1, f.pelo);
+      R(g, x + 6, yy + 7, 2, 2, "#1c1b29"); R(g, x + 6, yy + 7, 1, 1, "#ffffff");
+      R(g, x + 11, yy + 7, 2, 2, "#1c1b29"); R(g, x + 11, yy + 7, 1, 1, "#ffffff");
+      R(g, x + 8, yy + 10, 3, 1, "#9e5a58");
+    } else if ((t + q.parpadeo) % 137 < 3) {
+      R(g, x + 6 + mira, yy + 8, 2, 1, "#2b2940"); R(g, x + 11 + mira, yy + 8, 2, 1, "#2b2940");
+    } else {
+      R(g, x + 6 + mira, yy + 7, 2, 2, "#1c1b29"); R(g, x + 11 + mira, yy + 7, 2, 2, "#1c1b29");
+      R(g, x + 7 + mira, yy + 7, 1, 1, "#ffffff"); R(g, x + 12 + mira, yy + 7, 1, 1, "#ffffff");
+      R(g, x + 9, yy + 10, 2, 1, "#b87370");
+    }
+
+    if (f.acc === "gafas") {
+      R(g, x + 5 + mira, yy + 7, 3, 2, "#1e293b"); R(g, x + 10 + mira, yy + 7, 3, 2, "#1e293b");
+      R(g, x + 8 + mira, yy + 7, 2, 1, "#1e293b");
+      R(g, x + 6 + mira, yy + 7, 1, 1, "#bae6fd"); R(g, x + 11 + mira, yy + 7, 1, 1, "#bae6fd");
+    }
+  }
+
+  if (f.acc === "audifonos") {
+    R(g, x + 2, yy + 4, 2, 5, p.linea); R(g, x + 2, yy + 5, 1, 3, f.acento);
+    R(g, x + 14, yy + 4, 2, 5, p.linea); R(g, x + 15, yy + 5, 1, 3, f.acento);
+  }
+
+  R(g, x + 7, yy + 12, 4, 2, f.pielS);
+  R(g, x + 2, yy + 13, 14, 9, p.linea);
+  R(g, x + 3, yy + 13, 12, 8, f.chaqueta);
+  R(g, x + 3, yy + 13, 12, 1, f.acento);
+  R(g, x + 3, yy + 19, 12, 2, f.chaquetaS);
+  R(g, x + 7, yy + 13, 4, 7, f.camisa);
+  R(g, x + 8, yy + 14, 2, 5, f.acento);
+  R(g, x + 11, yy + 16, 3, 4, "#ffd166");
+  letras(g, f.sigla, x + 11, yy + 16, "#181926");
+
+  const brazo = q.modo === "caminando" ? paso : ((t >> 3) % 2);
+  if (q.pose === "estira") {
+    R(g, x, yy + 6, 3, 9, p.linea); R(g, x + 1, yy + 7, 2, 7, f.chaqueta); R(g, x + 1, yy + 5, 2, 2, f.piel);
+    R(g, x + 15, yy + 6, 3, 9, p.linea); R(g, x + 15, yy + 7, 2, 7, f.chaqueta); R(g, x + 15, yy + 5, 2, 2, f.piel);
+  } else if (q.pose === "bebe") {
+    R(g, x + 14, yy + 14, 4, 6, p.linea); R(g, x + 14, yy + 15, 3, 4, f.chaqueta);
+    R(g, x + 14, yy + 11, 3, 3, "#7dd3fc");
+  } else if (sentado && q.estado === "trabajando") {
+    R(g, x + 1, yy + 17 + ((t >> 1) % 2), 3, 2, f.piel);
+    R(g, x + 14, yy + 17 + (((t >> 1) + 1) % 2), 3, 2, f.piel);
+  } else {
+    R(g, x, yy + 15 + brazo, 3, 6, p.linea); R(g, x + 1, yy + 16 + brazo, 2, 4, f.chaqueta); R(g, x + 1, yy + 20 + brazo, 2, 2, f.piel);
+    R(g, x + 15, yy + 16 - brazo, 3, 6, p.linea); R(g, x + 15, yy + 17 - brazo, 2, 4, f.chaqueta); R(g, x + 15, yy + 21 - brazo, 2, 2, f.piel);
+  }
+}
+
+let globos = [];
+function globo(x, y, texto, p) {
+  const w = ancho(texto) + 8, bx = Math.max(4, Math.min(W - w - 4, (x | 0) - (w >> 1) + 5));
+  while (globos.some(o => bx < o.x + o.w + 2 && o.x < bx + w + 2 && Math.abs(o.y - y) < 12) && y > 16) y -= 11;
+  globos.push({x: bx, y, w});
+  R(g, bx, y - 15, w, 11, p.globoBorde);
+  R(g, bx - 1, y - 14, w + 2, 9, p.globoBorde);
+  R(g, bx + 1, y - 14, w - 2, 9, p.globo);
+  R(g, bx, y - 13, w, 7, p.globo);
+  R(g, (x | 0) + 4, y - 4, 3, 2, p.globoBorde);
+  R(g, (x | 0) + 4, y - 5, 2, 2, p.globo);
+  letras(g, texto, bx + 4, y - 12, p.texto);
+}
+
+function etiquetaNombre(q) {
+  const txt = q.dato.nombre.slice(0, 18);
+  const w = ancho(txt) + 6;
+  const bx = Math.max(4, Math.min(W - w - 4, (q.x | 0) - (w >> 1) + 8));
+  const by = Math.max(14, (q.y | 0) - 14);
+  R(g, bx - 1, by - 1, w + 2, 9, "#ffffff");
+  R(g, bx, by, w, 7, "#141521");
+  letras(g, txt, bx + 3, by + 1, "#ffffff");
+}
+
+// ---------------------------------------------------------------- NAVEGACIÓN ESTRICTA POR PASILLOS (SIN PISAR MESAS)
+let gente = [], seleccion = -1, hoverIdx = -1, t = 0;
+const REVISION = [["¿lo revisas?", "¡voy!"], ["¿pasan los tests?", "todos verdes"], ["¿y los criterios?", "4 de 4"],
+  ["mira este diff", "se ve limpio"], ["¿le falta algo?", "un test más"]];
+const FRASES = {
+  ocio: ["mmm…", "leyendo docs", "ordenando notas", "qué calma", "inbox cero"],
+  trabajando: ["compilando…", "¡listo!", "revisando PR", "un momento", "citando…", "pasando tests"],
+  necesita: ["¡ayuda!", "me falta algo", "¿alguien?", "revisar log"],
+  agua: ["glu glu", "¡qué fresca!", "hidratarse"],
+  ventana: ["qué día…", "¿llueve?", "respirando"],
+  estira: ["¡uff!", "mi espalda", "estirón"],
+  copia: ["¿PC LOAD LETTER?", "atascada", "clic clic"],
+  lockers: ["guardando cosas", "mi mochila", "clave lista"],
+  juntas: ["¿cómo vamos?", "buen punto", "revisemos arquitectura", "de acuerdo", "plan listo"],
+};
+const CHARLAS = [
+  ["¿viste el diff?", "¡enorme!"], ["¿café?", "¡urgente!"], ["¿y esa tarea?", "en revisión"],
+  ["¿almuerzo?", "empanadas"], "SEMANA", ["¿quién rompió main?", "yo no fui"], ["jaja", "jajaja"]
+];
+// «¡qué semana!» con el día de verdad (el dueño, 2026-11-18: siempre decía martes). El viernes, otra charla.
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function charla() {
+  const c = azar(CHARLAS);
+  if (c !== "SEMANA") return c;
+  const d = new Date().getDay();
+  return d === 5 ? ["¡por fin viernes!", "pero ¿a qué costo?"] : ["¡qué semana!", `y es ${DIAS[d]}`];
+}
+
+const MOTORES = [
+  {id:"motor-claude", nombre:"Claude", emoji:"", perfil:"claude", esMotor:true, bio:"Puesto de coordinación visual de Claude. Apoya las revisiones y decisiones de Neutron.", modelo:"Claude", donde:"puesto de coordinación", cuando:"cuando Neutron lo necesita", ultimo:"Estado de actividad en el directorio de Neutron", cifras:""},
+  {id:"motor-opencode", nombre:"OpenCode", emoji:"", perfil:"opencode", esMotor:true, bio:"El que escribe el código de las tareas del Laboratorio (DeepSeek gratis, Gemini, Go o la API de pago, según la escalera).", modelo:"OpenCode", donde:"este equipo", cuando:"cuando hay una tarea de código en curso", ultimo:"", cifras:""},
+  {id:"motor-nvidia", nombre:"NVIDIA", emoji:"", perfil:"nvidia", esMotor:true, bio:"Puesto de cómputo visual de NVIDIA. Representa los modelos del catálogo configurado en Neutron.", modelo:"NVIDIA NIM", donde:"servicio configurado", cuando:"cuando la escalera lo selecciona", ultimo:"Estado de actividad en el directorio de Neutron", cifras:""},
+];
+const ASESORES = [
+  ["Gemini", "gemini", "Analiza alternativas y contrastes."],
+  ["Mistral", "mistral", "Aporta una segunda lectura breve."],
+  ["DeepSeek", "deepseek", "Explora soluciones técnicas."],
+  ["ChatGPT", "chatgpt", "Ayuda a revisar ideas y redactar propuestas."],
+];
+
+function agentesEnEscena(agentes) {
+  const expandidos = agentes.flatMap(a => a.nombre === "Asesores web" ? ASESORES.map(([nombre, perfil, tarea]) => ({
+    ...a, id:`asesor-${perfil}`, nombre, perfil, asesor:true, bio:`${tarea} ${a.bio}`, modelo:`Asesor web: ${nombre}`,
+  })) : [{...a, id:`agente-${a.nombre}`}]);
+  return [...MOTORES, ...expandidos].sort((a, b) => GRUPOS.indexOf(grupoDe(a)) - GRUPOS.indexOf(grupoDe(b)) ||
+    String(a.nombre).localeCompare(String(b.nombre), "es")).slice(0, PUESTOS.length);
+}
+
+function nuevo(a, i) {
+  const h = hash(a.id || a.nombre), d = ESCRITORIO(i), perfil = variar(perfilDe(a), a);
+  return {id:a.id || a.nombre, dato: a, i, grupo:perfil.grupo, perfil, esMotor:!!a.esMotor, estado:a.esMotor ? estadoMotor(a) : estadoDe(a),
+    parpadeo: h % 137, x: d.x + 16, y: d.y - 18, dx: 0, dy: 0, ruta: [], modo: "sentado",
+    espera: 30 + (h % 200), dice: "", diceHasta: 0, dormido: false, camara: false, pose: null, poseHasta: 0, pareja: null};
+}
+
+function actualizar(agentes) {
+  const anteriores = new Map(gente.map(q => [q.id, q]));
+  gente = agentesEnEscena(agentes).map((a, i) => {
+    const q = anteriores.get(a.id) || nuevo(a, i), perfil = variar(perfilDe(a), a), antes = anteriores.has(a.id) ? q.estado : null;
+    if (a.esMotor) a.ultimo = a.id === "motor-opencode" ? (VIVO.titulo || "sin tareas de código en curso")
+      : a.id === "motor-claude" ? `${VIVO.revisar} por revisar · ${VIVO.aprobar} por aprobar` : a.ultimo;
+    q.id = a.id; q.dato = a; q.i = i; q.esMotor = !!a.esMotor; q.estado = estadoReal(q, a); q.grupo = perfil.grupo; q.perfil = perfil;
+    if (antes && antes !== "trabajando" && q.estado === "trabajando") llamar(q);   // le llegó trabajo
+    return q;
+  });
+  pintarLista();
+}
+
+const silla = q => { const d = ESCRITORIO(q.i); return {x: d.x + 16, y: d.y - 18, viaX: d.pasilloX, viaY: d.pasilloY}; };
+
+// Planificador de rutas por pasillos ortogonales (garantiza que nunca crucen encima de una mesa)
+function irA(q, destino, despues) {
+  const dPuesto = ESCRITORIO(q.i);
+  const salidaX = q.modo === "sentado" ? dPuesto.pasilloX : (q.x < 155 ? 148 : q.x > 315 ? 342 : 298);
+  const entradaX = destino.viaX ?? (destino.x < 155 ? 148 : destino.x > 315 ? 342 : 298);
+  const pasilloY = 148; // Franja central libre de muebles
+
+  const puntos = [];
+  // 1. Salir al pasillo vertical más cercano
+  if (Math.abs(q.x - salidaX) > 2) puntos.push({x: salidaX, y: q.y});
+  // 2. Bajar/subir al pasillo central horizontal (Y = 148)
+  if (Math.abs(q.y - pasilloY) > 2) puntos.push({x: salidaX, y: pasilloY});
+  // 3. Desplazarse por el pasillo central hasta la columna del destino
+  if (Math.abs(salidaX - entradaX) > 2) puntos.push({x: entradaX, y: pasilloY});
+  // 4. Subir/bajar por el pasillo vertical hasta la altura del destino
+  if (Math.abs(pasilloY - destino.y) > 2) puntos.push({x: entradaX, y: destino.y});
+  // 5. Entrar al punto exacto (silla, locker, sala de juntas)
+  puntos.push({x: destino.x, y: destino.y});
+
+  q.ruta = puntos; q.destino = {x: destino.x, y: destino.y};
+  q.modo = "caminando"; q.despues = despues; q.dormido = false; q.camara = false; q.pose = null;
+}
+
+function decir(q, texto, cuadros = 75) { q.dice = texto; q.diceHasta = t + cuadros; }
+function pose(q, nombre, cuadros) { q.pose = nombre; q.poseHasta = t + cuadros; }
+// Cada lugar tiene varios puestos: dos personas nunca se paran en el mismo sitio (antes se sobreponían).
+const PUESTOS_DE = {lockers: [-12, 0, 12], cafe: [-8, 6], agua: [0, 12], copia: [0, 14], pizarra: [-16, 0, 16], ventana: [-18, 0, 18]};
+function lugarLibre(nombre, q) {
+  const base = LUGAR[nombre];
+  for (const dx of PUESTOS_DE[nombre] || [0]) {
+    const s = {...base, x: base.x + dx};
+    if (!gente.some(o => o !== q && o.destino && Math.hypot(o.destino.x - s.x, o.destino.y - s.y) < 6)) return s;
+  }
+  return null;
+}
+const paseando = () => gente.filter(o => o.modo === "caminando" || o.modo === "parado").length;   // máx. 3 a la vez
+// Llamado de trabajo: suena la campanita de su escritorio y vuelve a su puesto.
+function llamar(q) {
+  q.llamado = t + 160; q.dormido = false; q.pareja = null;
+  decir(q, "¡me llaman!", 80);
+  if (q.modo !== "sentado") irA(q, silla(q), "sentarse");
+  q.espera = 40;
+}
+// Trabajo REAL de Neutron (/api/estado): tareas de código en curso, por revisar y por aprobar.
+let VIVO = {codigo: 0, revisar: 0, aprobar: 0, nvidia: 0, titulo: ""};
+function estadoMotor(a) {
+  const n = a.id === "motor-opencode" ? VIVO.codigo : a.id === "motor-claude" ? VIVO.revisar + VIVO.aprobar
+    : a.id === "motor-nvidia" ? VIVO.nvidia : 0;
+  return n > 0 ? "trabajando" : "descansando";
+}
+// ---------------------------------------------------------------- LLAMADOS REALES (bitácora, tablero #113)
+// /api/llamados dice quién convocó a qué IA. El llamado va a su escritorio (campanita y globo con la tarea), el que
+// llama (Claude u OpenCode) camina hasta allá y le deja el encargo, y al terminar el llamado dice cómo le fue.
+const NOMBRE_QUIEN = {claude: "Claude", opencode: "OpenCode", panel: "Tú", neutron: "Neutron"};
+const ESCENA_QUIEN = {claude: "motor-claude", opencode: "motor-opencode"};
+let LLAMADOS = [], primeraVez = true;
+const VISTOS = new Map();                                   // id del llamado → último estado ya mostrado
+function idLlamado(l) {
+  if (l.a_quien === "OpenCode") return "motor-opencode";
+  if (l.a_quien === "NVIDIA") return "motor-nvidia";
+  if (l.a_quien === "Asesores web") {
+    const m = String(l.modelo || "").toLowerCase(), p = ASESORES.find(([, perfil]) => m.includes(perfil));
+    return `asesor-${p ? p[1] : "chatgpt"}`;
+  }
+  return `agente-${l.a_quien}`;
+}
+const corto = (texto, n = 26) => { const s = String(texto || "").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const duracion = s => s == null ? "" : s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const frase = l => `${NOMBRE_QUIEN[l.quien] || "Neutron"} ${l.quien === "panel" ? "le pediste" : "le pidió"} a ${l.a_quien}`
+  + `${l.modelo && l.a_quien !== l.modelo ? ` (${l.modelo})` : ""}: ${l.para}`;
+function fin(l) {
+  if (l.estado === "en_curso") return `⏳ trabajando · ${duracion(l.segundos)}`;
+  if (l.estado === "sin_cierre") return "? no se supo cómo terminó";
+  return `${l.estado === "ok" ? "✓" : "✗"} ${l.resultado || (l.estado === "ok" ? "listo" : "falló")} · ${duracion(l.segundos)}`;
+}
+const hayTrabajo = () => gente.some(o => o.trabajo);
+function estadoReal(q, a) {
+  if (q.trabajo) return "trabajando";
+  return a.esMotor ? estadoMotor(a) : estadoDe(a);
+}
+function convocar(c, q, l) {                               // c camina al escritorio de q con el encargo
+  if (QUIETO) { decir(c, corto(l.para), 110); return; }
+  const d = ESCRITORIO(q.i);
+  c.convoca = {otro: q, l}; c.pareja = null;
+  irA(c, {x: d.x + 34, y: d.y - 18, viaX: d.pasilloX, viaY: d.pasilloY}, "convocar");
+  decir(c, `¡${q.dato.nombre.split(" ")[0]}!`, 50);
+}
+// Los que no tienen escritorio (los 16 puestos están ocupados): Ollama y NVIDIA sueltos, o una IA nueva, salen en la
+// pantalla grande de la sala de juntas y el que llama camina hasta ella; el Consejo de IAs se reúne en la mesa de juntas.
+let PANTALLA = null;                                        // {titulo, linea, color, hasta, id}
+const NOMBRE_PANTALLA = {"Ollama": "OLLAMA", "NVIDIA": "NVIDIA", "Consejo de IAs": "CONSEJO"};
+function pantalla(l) {
+  if (PANTALLA && PANTALLA.id !== l.id && PANTALLA.hasta === Infinity && l.estado !== "en_curso") return;  // hay otro en curso
+  const [linea, color] = l.estado === "en_curso" ? ["PENSANDO", "#fbbf24"] : l.estado === "ok" ? ["LISTO", "#6ef2b8"] : ["FALLO", "#ff8fa3"];
+  PANTALLA = {id: l.id, titulo: NOMBRE_PANTALLA[l.a_quien] || String(l.a_quien).toUpperCase().slice(0, 9), linea, color,
+    hasta: l.estado === "en_curso" ? Infinity : t + 300};
+}
+const FRENTE_PANTALLA = {x: 388, y: 66, viaX: 342, viaY: 148};
+function irAPantalla(c, l) {
+  if (QUIETO) { decir(c, corto(l.para), 110); return; }
+  c.convoca = {otro: null, l}; c.pareja = null;
+  irA(c, FRENTE_PANTALLA, "convocar");
+  decir(c, `¡${NOMBRE_PANTALLA[l.a_quien] ? l.a_quien : "a la pantalla"}!`, 50);
+}
+function reunirConsejo(c, l) {                             // el que llama y NVIDIA a la mesa de juntas
+  const sillas = LUGAR.juntas.filter(s => !gente.some(o => o.destino && Math.hypot(o.destino.x - s.x, o.destino.y - s.y) < 4));
+  const equipo = [c, gente.find(o => o.id === "motor-nvidia")].filter((o, k, a) => o && a.indexOf(o) === k);
+  if (QUIETO || sillas.length < equipo.length) { decir(c, corto(l.para), 110); return; }
+  equipo.forEach((o, k) => { o.pareja = null; irA(o, sillas[k], "juntas"); o.espera = 260; });
+  decir(c, "¡consejo!", 60);
+}
+// Relevo (el dueño, 2026-11-18): un intento que falla y otro que toma EL MISMO trabajo poco después (la escalera crea otra
+// tarea con el mismo título). El que soltó camina al puesto del que lo toma y le pasa la carpeta.
+const trabajoDe = l => String(l.para || "").replace(/^tarea \d+:\s*/, "").trim();
+function relevoDe(l) {
+  if (!trabajoDe(l)) return null;
+  const inicio = Date.parse(l.inicio || "") || 0;
+  return LLAMADOS.find(o => o.id !== l.id && o.estado === "fallo" && trabajoDe(o) === trabajoDe(l)
+    && Math.abs(inicio - (Date.parse(o.fin || o.inicio || "") || 0)) < 10 * 60 * 1000) || null;
+}
+function pasarCarpeta(de, a, l) {
+  const nombre = l.modelo ? String(l.modelo).split("/").pop() : a.dato.nombre.split(" ")[0];
+  if (de === a || QUIETO) { decir(a, `relevo: ${corto(nombre, 18)}`, 150); return; }
+  convocar(de, a, l);
+  decir(de, `te la paso, ${corto(a.dato.nombre.split(" ")[0], 12)}`, 90);
+}
+function alLlamado(l, nuevo) {
+  const q = gente.find(o => o.id === idLlamado(l));
+  const c = gente.find(o => o.id === ESCENA_QUIEN[l.quien]);
+  if (nuevo && (l.estado === "en_curso" || l.hace_s < 90)) {
+    const previo = l.estado === "en_curso" ? relevoDe(l) : null;
+    const soltó = previo && gente.find(o => o.id === idLlamado(previo));
+    if (q && soltó) {
+      q.trabajo = l; q.estado = "trabajando"; llamar(q);
+      pasarCarpeta(soltó, q, l);
+    } else if (q) {
+      q.trabajo = l.estado === "en_curso" ? l : null; q.estado = "trabajando";
+      llamar(q); decir(q, corto(l.para), 150);
+      if (c && c !== q) convocar(c, q, l);
+    } else {
+      pantalla(l);
+      if (c) (l.a_quien === "Consejo de IAs" ? reunirConsejo : irAPantalla)(c, l);
+    }
+  }
+  if (l.estado !== "en_curso" && !q) pantalla(l);             // terminó uno sin escritorio: la pantalla dice cómo
+  if (l.estado !== "en_curso" && q && (!q.trabajo || q.trabajo.id === l.id)) {   // terminó: dice cómo le fue
+    decir(q, `${l.estado === "ok" ? "listo" : "uy"}: ${corto(l.resultado || l.estado, 20)}`, 160);
+    q.trabajo = null; q.estado = estadoReal(q, q.dato);
+  }
+}
+function aplicarLlamados(lista) {
+  LLAMADOS = lista;
+  for (const l of [...lista].reverse()) {                  // del más viejo al más nuevo
+    const antes = VISTOS.get(l.id);
+    if (primeraVez) {                                        // al abrir: lo que está en curso ya está trabajando
+      const q = gente.find(o => o.id === idLlamado(l));
+      if (l.estado === "en_curso" && q) { q.trabajo = l; q.estado = "trabajando"; }
+      else if (l.estado === "en_curso") pantalla(l);
+    } else if (antes === undefined) alLlamado(l, true);
+    else if (antes !== l.estado) alLlamado(l, false);
+    else if (l.estado === "en_curso") { const q = gente.find(o => o.trabajo && o.trabajo.id === l.id); if (q) q.trabajo = l; }
+    VISTOS.set(l.id, l.estado);
+  }
+  primeraVez = false;
+  pintarLlamados();
+  pintarLista();
+}
+function pintarLlamados() {
+  const ol = document.getElementById("llamados");
+  ol.innerHTML = LLAMADOS.length ? LLAMADOS.slice(0, 12).map(l => `<li class="llamado ${esc(l.estado)}">
+    <span class="hora">${esc(String(l.inicio || "").slice(11, 16))}</span>
+    <span class="frase">${esc(frase(l))}</span><span class="fin">${esc(fin(l))}</span></li>`).join("")
+    : `<li class="vacio">Todavía no hay llamados. Cuando Claude, OpenCode o tú le pidan algo a una IA, lo verás aquí y en la oficina.</li>`;
+  const ticker = document.getElementById("ticker"), l = LLAMADOS.find(x => x.estado === "en_curso") || LLAMADOS[0];
+  ticker.hidden = !l;
+  if (l) ticker.textContent = `${frase(l)} — ${fin(l)}`;
+}
+async function traerLlamados() {
+  try {
+    const r = await fetch("/api/llamados?limite=30", {headers: {"X-Orq": "1"}, signal: AbortSignal.timeout(8000)});
+    if (r.ok) { const d = await r.json(); if (Array.isArray(d.llamados)) aplicarLlamados(d.llamados); }
+  } catch (_) {}
+  if (QUIETO) dibujar();
+}
+// Fuera del panel (el archivo abierto suelto): un ejemplo para ver cómo se mueve, con datos inventados.
+function demoLlamados() {
+  const guion = [
+    {quien: "claude", a_quien: "OpenCode", modelo: "go/deepseek-v4-pro", para: "tarea 240: botón de ayuda", resultado: "entregó 2 archivo(s) cambiado(s)"},
+    {quien: "neutron", a_quien: "Revisor de criterios", modelo: "gemma4:e4b", para: "tarea 240: criterios", resultado: "4 de 4 criterios con evidencia"},
+    {quien: "claude", a_quien: "Investigador", modelo: "bonsai-2:4b", para: "investigar: database is locked", resultado: "2 de 3 fuentes con cita"},
+    {quien: "panel", a_quien: "Asesores web", modelo: "ChatGPT", para: "pregunta: ¿qué opinas del plan?", resultado: "respondió"},
+    {quien: "claude", a_quien: "Ollama", modelo: "gemma4:e4b", para: "ollama_resumir: el registro de ayer", resultado: "resumen en 180 palabras"},
+    {quien: "claude", a_quien: "Consejo de IAs", modelo: "", para: "consejo_ias: ¿SQLite o Postgres?", resultado: "3 opiniones"},
+    {quien: "claude", a_quien: "OpenCode", modelo: "opencode/deepseek-v4.1-flash-free", para: "tarea 241: lector de repos",
+     resultado: "sin señal en 60 s", termina: "fallo"},
+    {quien: "neutron", a_quien: "Asesores web", modelo: "web/gemini", para: "tarea 242: lector de repos", resultado: "entregó 2 archivo(s)"},
+  ];
+  let n = 0, id = 0, lista = [];
+  const paso = () => {
+    const base = guion[n % guion.length], ahora = new Date().toTimeString().slice(0, 8);
+    const l = {...base, id: ++id, inicio: `2026-01-01T${ahora}`, estado: "en_curso", segundos: 0, hace_s: 0};
+    lista = [l, ...lista.map(x => x.estado === "en_curso"
+      ? {...x, estado: x.termina || "ok", segundos: 7, fin: `2026-01-01T${ahora}`} : x)].slice(0, 8);
+    aplicarLlamados(lista.map(x => ({...x})));
+    n++;
+  };
+  primeraVez = false;
+  setTimeout(() => { paso(); setInterval(paso, 9000); }, 1500);
+}
+
+const ociosos = () => gente.filter(o => !o.esMotor && o.estado === "descansando" && o.modo !== "caminando" && !o.pareja);
+
+function pensar(q) {
+  if (q.pose && t > q.poseHasta) q.pose = null;
+  if (q.modo === "caminando" || --q.espera > 0) return;
+  const r = Math.random();
+
+  // Mirada a cámara: solo cuando pasa algo (un llamado, alguien que necesita algo, la fotocopiadora)
+  const hayDrama = gente.some(o => o !== q && (o.estado === "necesita" || o.despues === "copia" || o.llamado > t));
+  if (hayDrama && r < 0.08 && !q.camara) {
+    q.camara = true;
+    setTimeout(() => q.camara = false, 1600);
+    q.espera = 140 + Math.random() * 140;
+    return;
+  }
+
+  if (q.esMotor && q.estado !== "trabajando") {          // puesto de motor sin trabajo real: tranquilo en su sitio
+    if (q.modo !== "sentado") irA(q, silla(q), "sentarse");
+    else if (r < .3) pose(q, "estira", 38);
+    else if (r < .5) decir(q, azar(q.perfil.frase), 60);
+    q.espera = 200 + Math.random() * 200;
+    return;
+  }
+
+  if (q.estado === "trabajando") {
+    if (q.modo !== "sentado") { irA(q, silla(q), "sentarse"); q.espera = 60; return; }
+    if (r < .06 && paseando() < 3) {                       // revisión en pareja: va al puesto de un compañero
+      const otro = gente.find(o => o !== q && o.estado === "trabajando" && o.modo === "sentado" && !o.pareja);
+      if (otro) {
+        const d = ESCRITORIO(otro.i);
+        q.pareja = otro; otro.pareja = q;
+        irA(q, {x: d.x + 34, y: d.y - 18, viaX: d.pasilloX, viaY: d.pasilloY}, "revisar");
+        q.espera = 60; return;
+      }
+    }
+    if (r < .09 && !gente.some(o => o.modo === "reunion")) { // sincronización en la sala de juntas
+      const equipo = gente.filter(o => o.estado === "trabajando" && o.modo === "sentado" && !o.pareja).slice(0, 3);
+      const sillas = LUGAR.juntas.filter(s => !gente.some(o => o.destino && Math.hypot(o.destino.x - s.x, o.destino.y - s.y) < 4));
+      if (equipo.length >= 2 && sillas.length >= equipo.length) {
+        equipo.forEach((o, k) => { irA(o, sillas[k], "juntas"); o.espera = 200; });
+        decir(equipo[0], "¡sincronicemos!", 60);
+        return;
+      }
+    }
+    if (r < .13 && paseando() < 3) {
+      const s = lugarLibre(azar(["copia", "cafe", "agua"]), q);
+      if (s) { irA(q, s, "volver"); q.espera = 60; return; }
+    }
+    if (r < .45) decir(q, r < .28 ? azar(q.perfil.frase) : azar(FRASES.trabajando));
+    q.espera = 90 + Math.random() * 150;
+  } else if (q.estado === "necesita") {
+    if (q.modo === "sentado" && r < .25 && paseando() < 3) { const s = lugarLibre("pizarra", q); if (s) irA(q, s, "volver"); }
+    else if (q.modo !== "sentado" && r < .5) irA(q, silla(q), "sentarse");
+    else decir(q, azar(FRASES.necesita), 65);
+    q.espera = 110 + Math.random() * 140;
+  } else {                                                   // descansando: casi siempre en su puesto, sin correr
+    if (hayTrabajo()) {                                      // hay llamados reales: el ocio se queda quieto y callado
+      if (q.modo !== "sentado" && q.modo !== "caminando" && r < .5) irA(q, silla(q), "sentarse");
+      q.espera = 240 + Math.random() * 240;
+      return;
+    }
+    if ((q.modo === "parado" || q.modo === "reunion" || q.modo === "sofa") && r < .45) { irA(q, silla(q), "sentarse"); q.espera = 80; return; }
+    if (q.modo === "sentado" && (paseando() >= 3 || r < .6)) {
+      const s = Math.random();
+      if (s < .25) { pose(q, "estira", 50); decir(q, azar(FRASES.estira)); }
+      else if (s < .45) q.dormido = !q.dormido;
+      else if (s < .75) {                                    // charla con el vecino de isla, sin levantarse
+        const di = ESCRITORIO(q.i);
+        const vecino = gente.find(o => o !== q && o.modo === "sentado" && !o.dormido &&
+          Math.abs(ESCRITORIO(o.i).y - di.y) < 40 && Math.abs(ESCRITORIO(o.i).x - di.x) < 60);
+        if (vecino) { const [a, b] = charla(); decir(q, a, 60); setTimeout(() => { decir(vecino, b, 60); pose(vecino, "rie", 30); }, 900); }
+      }
+      else if (s < .88) decir(q, azar(FRASES.ocio), 60);
+      q.espera = 220 + Math.random() * 300;
+      return;
+    }
+    if (r < .72) {                                           // reunión de dos en la sala de juntas
+      const compa = ociosos().find(o => o !== q && o.modo === "sentado");
+      const sillas = LUGAR.juntas.filter(s => !gente.some(o => o.destino && Math.hypot(o.destino.x - s.x, o.destino.y - s.y) < 4));
+      if (compa && sillas.length >= 2) {
+        q.pareja = compa; compa.pareja = q;
+        irA(q, sillas[0], "juntas"); irA(compa, sillas[1], "juntas");
+        q.espera = 200; compa.espera = 200;
+        return;
+      }
+    }
+    const sitio = azar(["lockers", "agua", "ventana", "copia", "cafe", "sofa"]);
+    const s = sitio === "sofa"
+      ? LUGAR.sofa.find(p => !gente.some(o => o !== q && o.destino && Math.hypot(o.destino.x - p.x, o.destino.y - p.y) < 6))
+      : lugarLibre(sitio, q);
+    if (s) irA(q, s, sitio);
+    q.espera = 160 + Math.random() * 220;
+  }
+}
+
+function llegar(q) {
+  const d = q.despues;
+  q.modo = d === "sentarse" ? "sentado" : d === "sofa" ? "sofa" : d === "juntas" ? "reunion" : "parado";
+  if (d === "agua") { pose(q, "bebe", 60); decir(q, azar(FRASES.agua)); }
+  else if (d === "ventana") { pose(q, "espalda", 90); decir(q, azar(FRASES.ventana), 60); }
+  else if (d === "copia") decir(q, azar(FRASES.copia));
+  else if (d === "cafe") decir(q, "mmm, café");
+  else if (d === "lockers") decir(q, azar(FRASES.lockers));
+  else if (d === "sentarse" && q.llamado > t) decir(q, "¡a trabajar!", 50);
+  else if (d === "volver") q.espera = 60;
+  else if (d === "convocar" && q.convoca) {                  // llegó al escritorio del llamado: le deja el encargo
+    const {otro, l} = q.convoca;
+    decir(q, corto(l.para), 110);
+    if (otro) setTimeout(() => decir(otro, l.estado === "en_curso" ? "¡voy!" : "¡listo!", 60), 1400);
+    q.convoca = null; q.espera = 120;
+  }
+  else if (d === "revisar" && q.pareja) {
+    const [uno, dos] = azar(REVISION), o = q.pareja;
+    decir(q, uno, 70);
+    setTimeout(() => decir(o, dos, 70), 1100);
+    setTimeout(() => { q.pareja = o.pareja = null; q.espera = 20; }, 3400);
+    q.espera = 999;
+  }
+  else if (d === "juntas") {
+    decir(q, azar(FRASES.juntas), 75);
+    q.espera = Math.max(q.espera, 150);
+    if (q.pareja) {
+      const o = q.pareja;
+      setTimeout(() => { decir(o, azar(FRASES.juntas), 70); pose(o, "rie", 35); }, 1200);
+      setTimeout(() => { q.pareja = o.pareja = null; }, 3800);
+    }
+  }
+}
+
+function mover(q) {
+  if (q.modo !== "caminando") { q.dx = q.dy = 0; return; }
+  const meta = q.ruta[0];
+  if (!meta) { llegar(q); return; }
+  if (!meta.desde) {
+    meta.desde = {x: q.x, y: q.y};
+    meta.cuadros = Math.max(6, Math.ceil(Math.hypot(meta.x - q.x, meta.y - q.y) / 1.4));
+    meta.paso = 0;
+  }
+  meta.paso++;
+  const u = Math.min(1, meta.paso / meta.cuadros), suave = u * u * (3 - 2 * u);
+  q.dx = Math.sign(meta.x - meta.desde.x); q.dy = Math.sign(meta.y - meta.desde.y);
+  q.x = meta.desde.x + (meta.x - meta.desde.x) * suave;
+  q.y = meta.desde.y + (meta.y - meta.desde.y) * suave;
+  if (u === 1) { q.x = meta.x; q.y = meta.y; q.ruta.shift(); if (!q.ruta.length) llegar(q); }
+}
+
+// ---------------------------------------------------------------- RENDERIZADO CON DEPTH SORTING UNIFICADO
+function dibujar() {
+  const p = temaActual();
+  const clave = p.noche ? "noche" : "dia";
+  if (cacheClave !== clave) { construirDiorama(p); cacheClave = clave; }
+
+  g.drawImage(bgCv, 0, 0);
+
+  // Detalles animados del escenario
+  if ((t >> 3) % 6 < 4) {
+    const vy = (t >> 3) % 4;
+    R(g, 83, 161 - vy, 1, 2, "#ffffffaa");
+    R(g, 86, 160 - vy, 1, 2, "#ffffff66");
+  }
+  const falloCopia = gente.some(q => q.estado === "necesita");
+  R(g, 128, 176, 3, 2, falloCopia ? ((t >> 2) % 2 ? "#ff4d6d" : "#800f2f") : "#52b788");
+  // La pantalla de la sala de juntas: quién sin escritorio está trabajando (Ollama, NVIDIA suelto, el Consejo)
+  if (PANTALLA && t > PANTALLA.hasta) PANTALLA = null;
+  if (PANTALLA) {
+    R(g, 347, 19, 88, 32, "#111827");
+    letras(g, PANTALLA.titulo, 352, 23, "#a0c4ff");
+    if (PANTALLA.hasta !== Infinity || (t >> 4) % 2) letras(g, PANTALLA.linea, 352, 36, PANTALLA.color);
+    if (PANTALLA.hasta === Infinity) for (let k = 0; k < 3; k++) R(g, 404 + k * 6, 37, 3, 3, (t >> 3) % 3 === k ? PANTALLA.color : "#334155");
+  }
+
+  // 1. Sillas de los escritorios y de la sala de juntas (siempre debajo de los agentes)
+  for (let i = 0; i < PUESTOS.length; i++) {
+    const d = ESCRITORIO(i);
+    const q = gente[i];
+    dibujarSilla(d.x + 16, d.y - 18, p, q && q.modo === "sentado");
+  }
+  for (const s of LUGAR.juntas) dibujarSilla(s.x, s.y, p, gente.some(o => o.modo === "reunion" && Math.hypot(o.x - s.x, o.y - s.y) < 3));
+
+  // 2. Lista unificada de objetos renderizables ordenados por su pie/base Y (nadie pisa una mesa)
+  const renderList = [];
+  for (let i = 0; i < PUESTOS.length; i++) {
+    const d = ESCRITORIO(i);
+    // Por el frente de la mesa (y+20), no por su borde de arriba (y+12): así el que está sentado o pasa por la fila
+    // de sillas queda DETRÁS del escritorio y no encima (Claude, 2026-11-16: «parecen pasar sobre los puestos»).
+    renderList.push({tipo: "mesa", y: d.y + 20, i, q: gente[i]});
+  }
+  renderList.push({tipo: "juntas", y: MESA_JUNTAS_FONDO});
+  for (const q of gente) {
+    renderList.push({tipo: "agente", y: q.y + 24, q});
+  }
+  renderList.sort((a, b) => a.y - b.y);
+
+  for (const item of renderList) {
+    if (item.tipo === "mesa") dibujarEscritorioObjeto(item.i, p, item.q, t);
+    else if (item.tipo === "juntas") dibujarMesaJuntas(p, t);
+    else persona(item.q, t, p);
+  }
+
+  // 3. Efectos superiores (partículas, alertas, globos, selección y hover)
+  const todos = [...gente].sort((a, b) => a.y - b.y);
+  globos = [];
+  for (const q of todos) {
+    if (q.estado === "trabajando" && q.modo === "sentado" && (t % 18 < 9)) {
+      const py = q.y - 8 - ((t >> 2) % 6);
+      R(g, q.x + 2, py, 2, 1, "#6ef2b8");
+      R(g, q.x + 14, py - 2, 2, 1, "#38bdf8");
+    }
+    if (q.estado === "necesita" && (t >> 4) % 2) {
+      R(g, q.x + 5, q.y - 12, 6, 9, "#141521");
+      R(g, q.x + 6, q.y - 11, 4, 7, "#ffd166");
+      R(g, q.x + 7, q.y - 10, 2, 3, "#9e2a2b");
+      R(g, q.x + 7, q.y - 6, 2, 1, "#9e2a2b");
+    }
+    if (q.llamado > t) {                                  // la campanita del llamado, sobre su escritorio
+      const d = ESCRITORIO(q.i), on = (t >> 3) % 2, bx = d.x + 40, by = d.y - 16 - (on ? 1 : 0);
+      R(g, bx - 1, by - 1, 9, 10, "#141521"); R(g, bx, by, 7, 6, on ? "#ffd166" : "#f4a261"); R(g, bx + 1, by + 6, 5, 2, "#ffd166");
+      R(g, bx + 3, by + 8, 1, 1, "#141521");
+      if (on) { R(g, bx - 4, by + 1, 2, 1, "#ffd166"); R(g, bx + 9, by + 1, 2, 1, "#ffd166"); }
+    }
+    if (q.dormido) letras(g, "Z", q.x + 12 + ((t >> 4) % 3), q.y - 7 - ((t >> 4) % 3), "#ffffff");
+    if (q.dice && t < q.diceHasta) globo(q.x, q.y, q.dice, p);
+    if (q.i === seleccion || q.i === hoverIdx) {
+      g.strokeStyle = q.i === seleccion ? "#ffd166" : "#ffffffaa";
+      g.lineWidth = 1;
+      g.strokeRect((q.x | 0) - 2, (q.y | 0) - 3, 22, 30);
+    }
+  }
+
+  if (hoverIdx >= 0 && gente[hoverIdx]) etiquetaNombre(gente[hoverIdx]);
+
+  if (p.noche) {
+    g.fillStyle = "#080a1a2e";
+    g.fillRect(0, 0, W, H);
+  }
+}
+
+let ultimo = 0, visible = true;
+function ciclo(ms) {
+  if (visible && !document.hidden && ms - ultimo >= 33) {
+    ultimo = ms; t++;
+    for (const q of gente) { pensar(q); mover(q); }
+    dibujar();
+  }
+  requestAnimationFrame(ciclo);
+}
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(cv);
+
+function pintarLista() {
+  const cuenta = {trabajando: 0, descansando: 0, necesita: 0};
+  const grupos = Object.fromEntries(GRUPOS.map(nombre => [nombre, []]));
+  for (const q of gente) grupos[q.grupo].push(q);
+  document.getElementById("equipo").innerHTML = GRUPOS.map(nombre => {
+    const miembros = grupos[nombre];
+    const lista = miembros.map(q => {
+      if (!q.esMotor) cuenta[q.estado]++;
+      const estado = q.esMotor ? (q.estado === "trabajando" ? "Trabajando en una tarea real" : "Puesto de motor") : TEXTO_ESTADO[q.estado];
+      const punto = q.esMotor && q.estado !== "trabajando" ? "motor" : q.estado;
+      return `<li><button type="button" data-i="${q.i}"><span class="punto ${punto}"></span>${esc(q.dato.nombre)} · ${estado}</button></li>`;
+    }).join("") || `<li><span class="pie">Sin agentes por ahora</span></li>`;
+    return `<li class="grupo"><h2 class="grupo-titulo"><span>${nombre}</span><span class="grupo-total">${miembros.length}</span></h2><ul>${lista}</ul></li>`;
+  }).join("");
+  const rotulo = {trabajando: ["trabajando", "trabajando"], descansando: ["descansando", "descansando"], necesita: ["necesita algo", "necesitan algo"]};
+  for (const k in cuenta) document.getElementById("n" + k[0].toUpperCase() + k.slice(1)).textContent = `${cuenta[k]} ${rotulo[k][cuenta[k] === 1 ? 0 : 1]}`;
+  if (QUIETO) dibujar();
+}
+
+document.getElementById("equipo").onclick = ev => { const b = ev.target.closest("button"); if (b) abrir(+b.dataset.i); };
+function abrir(i) {
+  const q = gente[i], a = q.dato;
+  seleccion = i;
+  q.camara = true;
+  setTimeout(() => q.camara = false, 1800);
+  decir(q, azar(["¡hola!", "¿qué tal?", "aquí estoy"]), 55);
+  document.getElementById("fichaNombre").textContent = `${a.emoji || ""} ${a.nombre}`.trim();
+  document.getElementById("fichaBio").textContent = a.bio;
+  document.getElementById("fichaEstado").textContent = q.trabajo ? `Trabajando: ${q.trabajo.para}` : q.esMotor ? "Puesto de motor" : TEXTO_ESTADO[q.estado] + (a.hace_min != null ? ` (su último trabajo, hace ${a.hace_min < 60 ? a.hace_min + " min" : Math.round(a.hace_min / 60) + " h"})` : "");
+  document.getElementById("fichaModelo").textContent = `${a.modelo || "—"} · ${a.donde}`;
+  document.getElementById("fichaCuando").textContent = a.cuando;
+  document.getElementById("fichaUltimo").textContent = a.ultimo || "Todavía no ha hecho nada.";
+  const suyos = LLAMADOS.filter(l => idLlamado(l) === q.id || ESCENA_QUIEN[l.quien] === q.id).slice(0, 4);
+  document.getElementById("fichaLlamados").innerHTML = suyos.length
+    ? `<ul class="sus">${suyos.map(l => `<li>${esc(frase(l))} · ${esc(fin(l))}</li>`).join("")}</ul>`
+    : "Nadie la ha llamado hace poco.";
+  const aviso = document.getElementById("fichaAviso");
+  aviso.hidden = !a.cifras; aviso.textContent = a.cifras ? (q.estado === "necesita" ? "Necesita: " : "") + a.cifras : "";
+  document.getElementById("ficha").showModal();
+  if (QUIETO) dibujar();
+}
+document.getElementById("cerrar").onclick = () => { document.getElementById("ficha").close(); seleccion = -1; if (QUIETO) dibujar(); };
+
+function agenteEn(ev) {
+  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+  return [...gente].reverse().find(q => x >= q.x - 4 && x <= q.x + 20 && y >= q.y - 4 && y <= q.y + 30);
+}
+cv.addEventListener("mousemove", ev => {
+  const q = agenteEn(ev);
+  const nuevoHover = q ? q.i : -1;
+  if (nuevoHover !== hoverIdx) { hoverIdx = nuevoHover; if (QUIETO) dibujar(); }
+});
+cv.addEventListener("mouseleave", () => { hoverIdx = -1; if (QUIETO) dibujar(); });
+cv.addEventListener("click", ev => { const q = agenteEn(ev); if (q) abrir(q.i); });
+
+const ORDEN = ["auto", "claro", "oscuro"], NOMBRE = {auto: "automático", claro: "claro", oscuro: "oscuro"};
+document.getElementById("tema").onclick = ev => {
+  const r = document.documentElement, n = ORDEN[(ORDEN.indexOf(r.dataset.tema) + 1) % 3];
+  r.dataset.tema = n; ev.currentTarget.textContent = `Tema: ${NOMBRE[n]}`; if (QUIETO) dibujar();
+};
+
+const EN_PANEL = location.protocol.startsWith("http");
+async function traer() {
+  try {
+    const r = await fetch("/api/agentes", {headers: {"X-Orq": "1"}, signal: AbortSignal.timeout(20000)});
+    if (r.ok) { const vivos = await r.json(); if (Array.isArray(vivos) && vivos.length) return vivos; }
+  } catch (_) {}
+  return null;
+}
+if (QUIETO) dibujar(); else requestAnimationFrame(ciclo);
+async function traerVivo() {
+  try {
+    const r = await fetch("/api/estado", {signal: AbortSignal.timeout(15000)});
+    if (!r.ok) return;
+    const e = await r.json(), curso = e.en_curso || [];
+    VIVO = {codigo: curso.length, nvidia: curso.filter(x => String(x.modelo || "").startsWith("nvidia")).length,
+      revisar: (e.historial || []).filter(x => x.estado === "por_revisar").length, aprobar: (e.aprobaciones || []).length,
+      titulo: curso[0] ? `tarea ${curso[0].id}: ${String(curso[0].titulo || "").slice(0, 60)}` : ""};
+  } catch (_) {}
+}
+if (EN_PANEL) {
+  const refrescar = async () => { await traerVivo(); const v = await traer(); if (v) actualizar(v); };
+  // Los llamados, cada pocos segundos: es lo que mueve la oficina. Empiezan cuando ya hay gente en escena.
+  refrescar().then(() => { traerLlamados(); setInterval(() => { if (!document.hidden) traerLlamados(); }, 4000); });
+  setInterval(() => { if (!document.hidden) refrescar(); }, 30000);
+} else { VIVO = {codigo: 1, revisar: 1, aprobar: 0, nvidia: 0, titulo: "tarea 240: ejemplo"}; actualizar(EJEMPLO); demoLlamados(); }
+</script>
+</body>
+</html>

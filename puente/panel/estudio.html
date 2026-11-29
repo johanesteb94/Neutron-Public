@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio de Neutron</title>
+<style>
+:root{
+  --fondo:#f6f3ec; --superficie:#fffdf8; --borde:#ddd5c7; --texto:#2a2520;
+  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff;
+}
+:root[data-tema="dia"]{
+  --fondo:#f6f3ec; --superficie:#fffdf8; --borde:#ddd5c7; --texto:#2a2520;
+  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff;
+}
+:root[data-tema="noche"]{
+  --fondo:#17161c; --superficie:#232128; --borde:#413c48; --texto:#f2eee8;
+  --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="dia"]){
+    --fondo:#17161c; --superficie:#232128; --borde:#413c48; --texto:#f2eee8;
+    --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);
+  font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.marco{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;
+  margin-bottom:20px}
+h1{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.1;margin:0}
+header p{margin:6px 0 0;color:var(--texto-suave);max-width:64ch}
+button{font:inherit;cursor:pointer;min-height:44px;padding:10px 16px;border-radius:10px;
+  border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+button:hover{border-color:var(--acento)}
+button:focus-visible,textarea:focus-visible,input[type="text"]:focus-visible,summary:focus-visible{
+  outline:3px solid var(--acento);outline-offset:2px}
+#musica,#voz{margin-bottom:18px}
+#musica .fila,#voz .fila,#sonidos .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#musica input[type="text"],#voz input[type="text"]{flex:1;min-width:220px;min-height:44px;padding:10px;border-radius:10px;
+  border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit}
+#voz select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--borde);
+  background:var(--fondo);color:var(--texto);font:inherit}
+#voz audio{width:100%;margin-top:2px}
+.principal{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento);font-weight:600}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.barra-medios{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  margin:18px 0 12px}
+.barra-medios h2{margin:0;font-size:1.08rem}
+.tarjeta{display:flex;flex-direction:column;gap:10px;background:var(--superficie);
+  border:1px solid var(--borde);border-radius:14px;padding:16px;min-width:0}
+.tarjeta h2{margin:0;font-size:1.08rem;line-height:1.3;overflow-wrap:anywhere}
+.datos{margin:0;color:var(--texto-suave);font-size:.9rem}
+#sonidos h3{font-size:1rem;margin:16px 0 6px}
+#sonidos .fila input[type=text]{flex:1 1 260px;min-height:40px}
+#sonidos select{min-height:40px}
+.libres{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.libres li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--borde)}
+.libres audio{height:36px;max-width:100%}
+.descripcion{margin:0;color:var(--texto-suave);overflow-wrap:anywhere}
+.medio{background:#0d0d10;border-radius:10px;overflow:hidden;display:flex;align-items:center;
+  justify-content:center;min-height:120px}
+.medio video,.medio img{width:100%;max-height:260px;display:block;object-fit:contain;background:#0d0d10}
+.medio audio{width:100%;padding:12px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+details{border-top:1px solid var(--borde);padding-top:10px}
+summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:90px;margin:8px 0;padding:10px;border-radius:10px;
+  border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit;resize:vertical}
+.estado{margin:0;font-size:.92rem;color:var(--texto-suave);overflow-wrap:anywhere}
+.estado.ok{color:#1f7a5a}
+.estado.fallo{color:#b3263c}
+:root[data-tema="noche"] .estado.ok,[data-tema="noche"] .estado.ok{color:#7fe0bb}
+:root[data-tema="noche"] .estado.fallo,[data-tema="noche"] .estado.fallo{color:#ff9aa8}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="dia"]) .estado.ok{color:#7fe0bb}
+  :root:not([data-tema="dia"]) .estado.fallo{color:#ff9aa8}
+}
+.vacio{grid-column:1/-1;text-align:center;color:var(--texto-suave);background:var(--superficie);
+  border:1px dashed var(--borde);border-radius:14px;padding:36px 20px;font-size:1.05rem}
+@media (max-width:600px){
+  .marco{padding:16px 12px 32px}
+  .rejilla{grid-template-columns:1fr}
+  .acciones button{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="marco">
+  <header>
+    <div>
+      <h1>🎬 Estudio</h1>
+      <p>Aquí están los videos, música e imágenes que hizo Neutron. Escúchalos, ábrelos en tu
+        reproductor o pide un cambio.</p>
+    </div>
+    <button id="actualizar" type="button">Actualizar</button>
+  </header>
+  <section id="musica" class="tarjeta" aria-live="polite">
+    <h2>🎵 Música para tus videos</h2>
+    <div id="musica-cuerpo"><p class="estado">Cargando…</p></div>
+  </section>
+  <section id="voz" class="tarjeta" aria-live="polite">
+    <h2>🗣️ Voz para tus videos</h2>
+    <div id="voz-cuerpo"><p class="estado">Cargando…</p></div>
+  </section>
+  <section id="sonidos" class="tarjeta" aria-live="polite">
+    <h2>🔊 Efectos y música libre</h2>
+    <div id="sonidos-cuerpo"><p class="estado">Cargando…</p></div>
+  </section>
+  <div class="barra-medios">
+    <h2>Tus medios</h2>
+    <button id="abrir-carpeta" type="button">📂 Abrir la carpeta del Estudio</button>
+  </div>
+  <main id="rejilla" class="rejilla" aria-live="polite">
+    <p class="vacio">Cargando…</p>
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  var rejilla = document.getElementById("rejilla");
+  var botonActualizar = document.getElementById("actualizar");
+  var botonCarpeta = document.getElementById("abrir-carpeta");
+  var reproductor = "windows";
+
+  function urlMedio(nombre){
+    return "/estudio/medio/" + String(nombre).split("/").map(encodeURIComponent).join("/");
+  }
+
+  function fechaLegible(iso){
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleDateString("es", {day:"numeric", month:"long", year:"numeric"}) +
+             ", " + d.toLocaleTimeString("es", {hour:"2-digit", minute:"2-digit"});
+    } catch (e) {
+      return d.toLocaleString();
+    }
+  }
+
+  function tamano(bytes){
+    var mb = Number(bytes || 0) / (1024 * 1024);
+    if (mb > 0 && mb < 0.1) return "menos de 0,1 MB";
+    return mb.toFixed(1).replace(".", ",") + " MB";
+  }
+
+  function aviso(texto, clase){
+    var p = document.createElement("p");
+    p.className = "vacio" + (clase ? " " + clase : "");
+    p.textContent = texto;
+    return p;
+  }
+
+  function crearReproductor(medio){
+    var caja = document.createElement("div");
+    caja.className = "medio";
+    var el;
+    if (medio.tipo === "video"){
+      el = document.createElement("video");
+      el.controls = true;
+      el.preload = "metadata";
+    } else if (medio.tipo === "audio"){
+      el = document.createElement("audio");
+      el.controls = true;
+      el.preload = "none";
+    } else {
+      el = document.createElement("img");
+      el.loading = "lazy";
+      el.alt = medio.titulo || medio.nombre;
+    }
+    el.src = urlMedio(medio.nombre);
+    caja.appendChild(el);
+    return caja;
+  }
+
+  function pedirCarpeta(boton, nombre, textoNormal){
+    boton.disabled = true;
+    fetch("/api/estudio/carpeta", {
+      method: "POST",
+      headers: {"X-Orq": "1", "Content-Type": "application/json"},
+      body: JSON.stringify(nombre ? {nombre: nombre} : {})
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+        if (!r.ok) throw new Error(cuerpo.detail || "No se pudo abrir");
+        return cuerpo;
+      });
+    }).then(function(){
+      boton.textContent = "Abierto";
+    }).catch(function(e){
+      boton.textContent = "No se pudo abrir";
+      boton.title = e.message || "";
+    }).then(function(){
+      setTimeout(function(){
+        boton.disabled = false;
+        boton.textContent = textoNormal;
+      }, 2500);
+    });
+  }
+
+  function crearTarjeta(medio){
+    var tarjeta = document.createElement("article");
+    tarjeta.className = "tarjeta";
+
+    var h2 = document.createElement("h2");
+    h2.textContent = medio.titulo || medio.nombre;
+    tarjeta.appendChild(h2);
+
+    var datos = document.createElement("p");
+    datos.className = "datos";
+    datos.textContent = fechaLegible(medio.fecha) + " · " + tamano(medio.bytes);
+    tarjeta.appendChild(datos);
+
+    if (medio.descripcion){
+      var desc = document.createElement("p");
+      desc.className = "descripcion";
+      desc.textContent = medio.descripcion;
+      tarjeta.appendChild(desc);
+    }
+
+    tarjeta.appendChild(crearReproductor(medio));
+
+    var acciones = document.createElement("div");
+    acciones.className = "acciones";
+    var abrir = document.createElement("button");
+    abrir.type = "button";
+    abrir.textContent = reproductor === "vlc" ? "▶ Abrir en VLC" : "▶ Abrir en mi reproductor";
+    abrir.addEventListener("click", function(){
+      abrir.disabled = true;
+      fetch("/api/estudio/abrir", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({nombre: medio.nombre})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo abrir");
+          return cuerpo;
+        });
+      }).then(function(){
+        abrir.textContent = "Abierto";
+      }).catch(function(e){
+        abrir.textContent = "No se pudo abrir";
+        abrir.title = e.message || "";
+      }).then(function(){
+        setTimeout(function(){
+          abrir.disabled = false;
+          abrir.textContent = reproductor === "vlc" ? "▶ Abrir en VLC" : "▶ Abrir en mi reproductor";
+        }, 2500);
+      });
+    });
+    acciones.appendChild(abrir);
+
+    var enCarpeta = document.createElement("button");
+    enCarpeta.type = "button";
+    enCarpeta.textContent = "📂 Mostrar en la carpeta";
+    enCarpeta.addEventListener("click", function(){
+      pedirCarpeta(enCarpeta, medio.nombre, "📂 Mostrar en la carpeta");
+    });
+    acciones.appendChild(enCarpeta);
+
+    tarjeta.appendChild(acciones);
+
+    var detalles = document.createElement("details");
+    var resumen = document.createElement("summary");
+    resumen.textContent = "✏️ Pedir un cambio";
+    detalles.appendChild(resumen);
+
+    var texto = document.createElement("textarea");
+    texto.placeholder = "¿Qué quieres cambiar? Por ejemplo: que se escuche más suave.";
+    texto.maxLength = 2000;
+    detalles.appendChild(texto);
+
+    var enviar = document.createElement("button");
+    enviar.type = "button";
+    enviar.className = "principal";
+    enviar.textContent = "Enviar a Neutron";
+    var estado = document.createElement("p");
+    estado.className = "estado";
+
+    enviar.addEventListener("click", function(){
+      var pedido = texto.value.trim();
+      if (pedido.length < 3){
+        estado.className = "estado fallo";
+        estado.textContent = "Cuéntame qué quieres cambiar.";
+        texto.focus();
+        return;
+      }
+      enviar.disabled = true;
+      estado.className = "estado";
+      estado.textContent = "Enviando…";
+      fetch("/api/estudio/cambio", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({nombre: medio.nombre, pedido: pedido})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo enviar");
+          return cuerpo;
+        });
+      }).then(function(cuerpo){
+        estado.className = "estado ok";
+        estado.textContent = "Listo: quedó en el tablero (#" + cuerpo.tablero + "). Claude lo hará.";
+        texto.value = "";
+      }).catch(function(e){
+        estado.className = "estado fallo";
+        estado.textContent = e.message || "No se pudo enviar. Prueba otra vez.";
+      }).then(function(){
+        enviar.disabled = false;
+      });
+    });
+
+    detalles.appendChild(enviar);
+    detalles.appendChild(estado);
+    tarjeta.appendChild(detalles);
+    return tarjeta;
+  }
+
+  function pintar(datos){
+    rejilla.textContent = "";
+    reproductor = datos.reproductor === "vlc" ? "vlc" : "windows";
+    var medios = Array.isArray(datos.medios) ? datos.medios : [];
+    if (!medios.length){
+      rejilla.appendChild(aviso("Todavía no hay nada aquí. Pide un video o una canción y aparecerá."));
+      return;
+    }
+    medios.forEach(function(medio){
+      rejilla.appendChild(crearTarjeta(medio));
+    });
+  }
+
+  function cargar(){
+    botonActualizar.disabled = true;
+    rejilla.textContent = "";
+    rejilla.appendChild(aviso("Cargando…"));
+    fetch("/api/estudio", {headers: {"X-Orq": "1"}})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(datos){
+          if (!r.ok) throw new Error(datos.detail || "No se pudo leer el Estudio");
+          return datos;
+        });
+      })
+      .then(pintar)
+      .catch(function(e){
+        rejilla.textContent = "";
+        rejilla.appendChild(aviso("No pude leer el Estudio: " + (e.message || "error") + ". Prueba con Actualizar."));
+      })
+      .then(function(){
+        botonActualizar.disabled = false;
+      });
+  }
+
+  var cuerpoMusica = document.getElementById("musica-cuerpo");
+  var musica = {destino: "", revisado: null, intervalo: null};
+
+  function cargarMusica(){
+    fetch("/api/estudio/musica", {headers: {"X-Orq": "1"}})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(datos){
+          if (!r.ok) throw new Error(datos.detail || "No se pudo leer la música");
+          return datos;
+        });
+      })
+      .then(pintarMusica)
+      .catch(function(e){
+        cuerpoMusica.textContent = "";
+        var p = document.createElement("p");
+        p.className = "estado fallo";
+        p.textContent = "No pude leer la música: " + (e.message || "error") + ".";
+        cuerpoMusica.appendChild(p);
+      });
+  }
+
+  function pintarMusica(datos){
+    if (musica.intervalo){ clearInterval(musica.intervalo); musica.intervalo = null; }
+    cuerpoMusica.textContent = "";
+    var estado = datos.estado || {};
+    var instalacion = datos.instalacion || {};
+    var sugerencia = datos.sugerencia || "";
+
+    if (estado.instalado){
+      var listo = document.createElement("p");
+      listo.className = "estado ok";
+      listo.textContent = "Lista en " + (estado.carpeta || "tu equipo");
+      cuerpoMusica.appendChild(listo);
+      return;
+    }
+
+    var texto = document.createElement("p");
+    texto.className = "datos";
+    texto.textContent = "Neutron puede hacer música en tu equipo, sin internet al usarla. Es opcional y ocupa unos 15–20 GB.";
+    cuerpoMusica.appendChild(texto);
+
+    var fila = document.createElement("div");
+    fila.className = "fila";
+    var campo = document.createElement("input");
+    campo.type = "text";
+    campo.value = musica.destino || sugerencia;
+    campo.setAttribute("aria-label", "¿Dónde la instalo?");
+    fila.appendChild(campo);
+
+    var botonRevisar = document.createElement("button");
+    botonRevisar.type = "button";
+    botonRevisar.textContent = "Revisar espacio";
+    fila.appendChild(botonRevisar);
+
+    var botonInstalar = document.createElement("button");
+    botonInstalar.type = "button";
+    botonInstalar.className = "principal";
+    botonInstalar.textContent = "Instalar";
+    botonInstalar.disabled = true;
+    fila.appendChild(botonInstalar);
+
+    cuerpoMusica.appendChild(fila);
+
+    var estadoP = document.createElement("p");
+    estadoP.className = "estado";
+    cuerpoMusica.appendChild(estadoP);
+
+    botonRevisar.addEventListener("click", function(){
+      var destino = campo.value.trim();
+      if (!destino){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "Escribe una carpeta para instalarla.";
+        campo.focus();
+        return;
+      }
+      botonRevisar.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Revisando…";
+      fetch("/api/estudio/musica/revisar", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({destino: destino})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo revisar");
+          return cuerpo;
+        });
+      }).then(function(info){
+        musica.revisado = info;
+        musica.destino = destino;
+        var libre = (typeof info.libre_gb === "number") ? info.libre_gb : 0;
+        var mensaje = "Unidad " + (info.unidad || "?") + " · " + libre.toFixed(1).replace(".", ",") + " GB libres.";
+        if (info.aviso){
+          mensaje += " " + info.aviso;
+          estadoP.className = "estado fallo";
+        } else if (info.alcanza){
+          estadoP.className = "estado ok";
+        } else {
+          estadoP.className = "estado fallo";
+          mensaje += " No alcanza: la música pide unos 25 GB.";
+        }
+        estadoP.textContent = mensaje;
+        botonInstalar.disabled = !info.alcanza;
+      }).catch(function(e){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = e.message || "No se pudo revisar.";
+        botonInstalar.disabled = true;
+      }).then(function(){
+        botonRevisar.disabled = false;
+      });
+    });
+
+    botonInstalar.addEventListener("click", function(){
+      var destino = campo.value.trim();
+      var revisado = musica.revisado;
+      if (!revisado || !revisado.alcanza){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "Primero revisa el espacio.";
+        return;
+      }
+      if (!window.confirm("Instalar la música en " + destino + " ocupa unos 15–20 GB. ¿Seguimos?")){
+        return;
+      }
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Empezando…";
+      fetch("/api/estudio/musica/instalar", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({destino: destino, confirmo: true})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo instalar");
+          return cuerpo;
+        });
+      }).then(function(){
+        cargarMusica();
+      }).catch(function(e){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = e.message || "No se pudo instalar.";
+        botonInstalar.disabled = false;
+        botonRevisar.disabled = false;
+        campo.disabled = false;
+      });
+    });
+
+    if (instalacion.corriendo){
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Instalando: " + (instalacion.paso || "preparando") + "…";
+      musica.intervalo = setInterval(cargarMusica, 5000);
+    } else if (instalacion.resultado){
+      var res = instalacion.resultado;
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      if (res.ok){
+        estadoP.className = "estado ok";
+        estadoP.textContent = "Listo: la música quedó en " + (res.carpeta || musica.destino) + ".";
+      } else {
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "No se pudo instalar" +
+          (res.paso ? " (falló en «" + res.paso + "»)" : "") + ": " + (res.error || "error desconocido");
+      }
+    }
+  }
+
+  var cuerpoVoz = document.getElementById("voz-cuerpo");
+  var voz = {destino: "", revisado: null, intervalo: null, seleccion: "claude"};
+
+  function cargarVoz(){
+    fetch("/api/estudio/voz", {headers: {"X-Orq": "1"}})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(datos){
+          if (!r.ok) throw new Error(datos.detail || "No se pudo leer la voz");
+          return datos;
+        });
+      })
+      .then(pintarVoz)
+      .catch(function(e){
+        cuerpoVoz.textContent = "";
+        var p = document.createElement("p");
+        p.className = "estado fallo";
+        p.textContent = "No pude leer la voz: " + (e.message || "error") + ".";
+        cuerpoVoz.appendChild(p);
+      });
+  }
+
+  function pintarVoz(datos){
+    if (voz.intervalo){ clearInterval(voz.intervalo); voz.intervalo = null; }
+    cuerpoVoz.textContent = "";
+    var estado = datos.estado || {};
+    var instalacion = datos.instalacion || {};
+    var sugerencia = datos.sugerencia || "";
+    var voces = Array.isArray(datos.voces) ? datos.voces : [];
+
+    if (estado.instalado){
+      var listo = document.createElement("p");
+      listo.className = "estado ok";
+      listo.textContent = "Lista en " + (estado.carpeta || "tu equipo");
+      cuerpoVoz.appendChild(listo);
+
+      var fila = document.createElement("div");
+      fila.className = "fila";
+      var selector = document.createElement("select");
+      selector.setAttribute("aria-label", "Voz");
+      voces.forEach(function(v){
+        var op = document.createElement("option");
+        op.value = v.id;
+        op.textContent = v.nombre;
+        if (v.id === voz.seleccion) op.selected = true;
+        selector.appendChild(op);
+      });
+      fila.appendChild(selector);
+
+      var campo = document.createElement("input");
+      campo.type = "text";
+      campo.value = "Hola, soy Neutron.";
+      campo.setAttribute("aria-label", "Texto para escuchar");
+      fila.appendChild(campo);
+
+      var boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "principal";
+      boton.textContent = "Escuchar";
+      fila.appendChild(boton);
+      cuerpoVoz.appendChild(fila);
+
+      var audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "none";
+      audio.style.display = "none";
+      cuerpoVoz.appendChild(audio);
+
+      var estadoP = document.createElement("p");
+      estadoP.className = "estado";
+      cuerpoVoz.appendChild(estadoP);
+
+      boton.addEventListener("click", function(){
+        var texto = campo.value;
+        if (!texto.trim()){
+          estadoP.className = "estado fallo";
+          estadoP.textContent = "Escribe algo para escuchar.";
+          campo.focus();
+          return;
+        }
+        voz.seleccion = selector.value;
+        boton.disabled = true;
+        estadoP.className = "estado";
+        estadoP.textContent = "Generando…";
+        fetch("/api/estudio/voz/probar", {
+          method: "POST",
+          headers: {"X-Orq": "1", "Content-Type": "application/json"},
+          body: JSON.stringify({voz: selector.value, texto: texto})
+        }).then(function(r){
+          return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+            if (!r.ok) throw new Error(cuerpo.detail || "No se pudo generar la voz");
+            return cuerpo;
+          });
+        }).then(function(cuerpo){
+          estadoP.className = "estado ok";
+          estadoP.textContent = "Listo.";
+          audio.src = urlMedio(cuerpo.nombre);
+          audio.style.display = "";
+          audio.play();
+        }).catch(function(e){
+          estadoP.className = "estado fallo";
+          estadoP.textContent = e.message || "No se pudo generar la voz.";
+        }).then(function(){
+          boton.disabled = false;
+        });
+      });
+      return;
+    }
+
+    var texto = document.createElement("p");
+    texto.className = "datos";
+    texto.textContent = "Neutron puede narrar tus videos con una voz en español, sin internet al usarla. Es opcional y ocupa unos 200 MB.";
+    cuerpoVoz.appendChild(texto);
+
+    var fila = document.createElement("div");
+    fila.className = "fila";
+    var campo = document.createElement("input");
+    campo.type = "text";
+    campo.value = voz.destino || sugerencia;
+    campo.setAttribute("aria-label", "¿Dónde la instalo?");
+    fila.appendChild(campo);
+
+    var botonRevisar = document.createElement("button");
+    botonRevisar.type = "button";
+    botonRevisar.textContent = "Revisar espacio";
+    fila.appendChild(botonRevisar);
+
+    var botonInstalar = document.createElement("button");
+    botonInstalar.type = "button";
+    botonInstalar.className = "principal";
+    botonInstalar.textContent = "Instalar";
+    botonInstalar.disabled = true;
+    fila.appendChild(botonInstalar);
+
+    cuerpoVoz.appendChild(fila);
+
+    var estadoP = document.createElement("p");
+    estadoP.className = "estado";
+    cuerpoVoz.appendChild(estadoP);
+
+    botonRevisar.addEventListener("click", function(){
+      var destino = campo.value.trim();
+      if (!destino){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "Escribe una carpeta para instalarla.";
+        campo.focus();
+        return;
+      }
+      botonRevisar.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Revisando…";
+      fetch("/api/estudio/voz/revisar", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({destino: destino})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo revisar");
+          return cuerpo;
+        });
+      }).then(function(info){
+        voz.revisado = info;
+        voz.destino = destino;
+        var libre = (typeof info.libre_gb === "number") ? info.libre_gb : 0;
+        var mensaje = "Unidad " + (info.unidad || "?") + " · " + libre.toFixed(1).replace(".", ",") + " GB libres.";
+        if (info.aviso){
+          mensaje += " " + info.aviso;
+          estadoP.className = "estado fallo";
+        } else if (libre >= 1){
+          estadoP.className = "estado ok";
+        } else {
+          estadoP.className = "estado fallo";
+          mensaje += " No alcanza: la voz pide unos 1 GB.";
+        }
+        estadoP.textContent = mensaje;
+        botonInstalar.disabled = libre < 1;
+      }).catch(function(e){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = e.message || "No se pudo revisar.";
+        botonInstalar.disabled = true;
+      }).then(function(){
+        botonRevisar.disabled = false;
+      });
+    });
+
+    botonInstalar.addEventListener("click", function(){
+      var destino = campo.value.trim();
+      var revisado = voz.revisado;
+      if (!revisado || revisado.libre_gb < 1){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "Primero revisa el espacio.";
+        return;
+      }
+      if (!window.confirm("Instalar la voz en " + destino + " ocupa unos 200 MB. ¿Seguimos?")){
+        return;
+      }
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Empezando…";
+      fetch("/api/estudio/voz/instalar", {
+        method: "POST",
+        headers: {"X-Orq": "1", "Content-Type": "application/json"},
+        body: JSON.stringify({destino: destino, confirmo: true})
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(cuerpo){
+          if (!r.ok) throw new Error(cuerpo.detail || "No se pudo instalar");
+          return cuerpo;
+        });
+      }).then(function(){
+        cargarVoz();
+      }).catch(function(e){
+        estadoP.className = "estado fallo";
+        estadoP.textContent = e.message || "No se pudo instalar.";
+        botonInstalar.disabled = false;
+        botonRevisar.disabled = false;
+        campo.disabled = false;
+      });
+    });
+
+    if (instalacion.corriendo){
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      estadoP.className = "estado";
+      estadoP.textContent = "Instalando: " + (instalacion.paso || "preparando") + "…";
+      voz.intervalo = setInterval(cargarVoz, 5000);
+    } else if (instalacion.resultado){
+      var res = instalacion.resultado;
+      botonInstalar.disabled = true;
+      botonRevisar.disabled = true;
+      campo.disabled = true;
+      if (res.ok){
+        estadoP.className = "estado ok";
+        estadoP.textContent = "Listo: la voz quedó en " + (res.carpeta || voz.destino) + ".";
+      } else {
+        estadoP.className = "estado fallo";
+        estadoP.textContent = "No se pudo instalar" +
+          (res.paso ? " (falló en «" + res.paso + "»)" : "") + ": " + (res.error || "error desconocido");
+      }
+    }
+  }
+
+
+  // ── Efectos de sonido (Earshot, local) y música libre (Openverse) — tablero #146 y #147 ──
+  var cuerpoSon = document.getElementById("sonidos-cuerpo");
+  var son = {intervalo: null};
+
+  function pedirJson(url, cuerpo){
+    return fetch(url, {
+      method: cuerpo === undefined ? "GET" : "POST",
+      headers: cuerpo === undefined ? {"X-Orq": "1"} : {"X-Orq": "1", "Content-Type": "application/json"},
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(datos){
+        if (!r.ok) throw new Error(datos.detail || "No se pudo");
+        return datos;
+      });
+    });
+  }
+
+  function nodo(etiqueta, clase, texto){
+    var n = document.createElement(etiqueta);
+    if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto;
+    return n;
+  }
+
+  function cargarSonidos(){
+    pedirJson("/api/estudio/sonidos").then(pintarSonidos).catch(function(e){
+      cuerpoSon.textContent = "";
+      cuerpoSon.appendChild(nodo("p", "estado fallo", "No pude leer los efectos: " + (e.message || "error") + "."));
+    });
+  }
+
+  function pintarSonidos(datos){
+    if (son.intervalo){ clearInterval(son.intervalo); son.intervalo = null; }
+    cuerpoSon.textContent = "";
+    var estado = datos.estado || {};
+    var instalacion = datos.instalacion || {};
+
+    // Efectos hechos en este equipo
+    cuerpoSon.appendChild(nodo("h3", "", "Efectos hechos en tu equipo"));
+    if (estado.instalado){
+      cuerpoSon.appendChild(nodo("p", "datos", "Describe el sonido como lo dirías: «un whoosh para un título», " +
+        "«pasos en grava», «lluvia en el techo», «aviso de error suave». No hace canciones ni voz."));
+      var fila = nodo("div", "fila");
+      var campo = nodo("input");
+      campo.type = "text";
+      campo.placeholder = "¿Qué sonido necesitas?";
+      campo.setAttribute("aria-label", "Describe el sonido");
+      var boton = nodo("button", "principal", "Hacer el sonido");
+      boton.type = "button";
+      fila.appendChild(campo);
+      fila.appendChild(boton);
+      cuerpoSon.appendChild(fila);
+      var estadoE = nodo("p", "estado");
+      var audioE = nodo("audio");
+      audioE.controls = true;
+      audioE.style.display = "none";
+      cuerpoSon.appendChild(estadoE);
+      cuerpoSon.appendChild(audioE);
+      var hacer = function(){
+        var texto = campo.value.trim();
+        if (!texto){ estadoE.className = "estado fallo"; estadoE.textContent = "Describe el sonido."; campo.focus(); return; }
+        boton.disabled = true;
+        estadoE.className = "estado";
+        estadoE.textContent = "Haciendo el sonido… (unos 10 segundos)";
+        pedirJson("/api/estudio/sonidos/efecto", {descripcion: texto}).then(function(r){
+          estadoE.className = r.aproximado ? "estado fallo" : "estado ok";
+          estadoE.textContent = (r.aproximado ? "No tengo exactamente ese sonido: este es el más parecido. " : "Listo. ") +
+            "Lo pedí como «" + r.pedido_en + "». Quedó en Tus medios.";
+          audioE.src = urlMedio(r.nombres[0]);
+          audioE.style.display = "";
+          audioE.play();
+          cargar();
+        }).catch(function(e){
+          estadoE.className = "estado fallo";
+          estadoE.textContent = e.message || "No salió el sonido.";
+        }).then(function(){ boton.disabled = false; });
+      };
+      boton.addEventListener("click", hacer);
+      campo.addEventListener("keydown", function(ev){ if (ev.key === "Enter") hacer(); });
+    } else {
+      cuerpoSon.appendChild(nodo("p", "datos", "Neutron puede hacer efectos de sonido sin internet y sin tarjeta de " +
+        "video (transiciones, clics, pasos, lluvia…). Es opcional: ocupa unos 350 MB y se instala en un minuto."));
+      var filaI = nodo("div", "fila");
+      var carpetaI = nodo("input");
+      carpetaI.type = "text";
+      carpetaI.value = datos.sugerencia || "";
+      carpetaI.setAttribute("aria-label", "¿Dónde lo instalo?");
+      var botonI = nodo("button", "principal", "Instalar");
+      botonI.type = "button";
+      filaI.appendChild(carpetaI);
+      filaI.appendChild(botonI);
+      cuerpoSon.appendChild(filaI);
+      var estadoI = nodo("p", "estado");
+      cuerpoSon.appendChild(estadoI);
+      botonI.addEventListener("click", function(){
+        var destino = carpetaI.value.trim();
+        if (!destino){ estadoI.className = "estado fallo"; estadoI.textContent = "Escribe una carpeta."; return; }
+        if (!window.confirm("Instalar los efectos de sonido en " + destino + " ocupa unos 350 MB. ¿Seguimos?")) return;
+        botonI.disabled = true;
+        estadoI.className = "estado";
+        estadoI.textContent = "Empezando…";
+        pedirJson("/api/estudio/sonidos/instalar", {destino: destino, confirmo: true}).then(cargarSonidos)
+          .catch(function(e){ estadoI.className = "estado fallo"; estadoI.textContent = e.message; botonI.disabled = false; });
+      });
+      if (instalacion.corriendo){
+        botonI.disabled = true;
+        estadoI.textContent = "Instalando: " + (instalacion.paso || "preparando") + "…";
+        son.intervalo = setInterval(cargarSonidos, 4000);
+      } else if (instalacion.resultado && !instalacion.resultado.ok){
+        estadoI.className = "estado fallo";
+        estadoI.textContent = "No se pudo instalar: " + (instalacion.resultado.error || "error desconocido");
+      }
+    }
+
+    // Música y sonidos con licencia abierta (Openverse)
+    cuerpoSon.appendChild(nodo("h3", "", "Música y sonidos libres de internet"));
+    cuerpoSon.appendChild(nodo("p", "datos", "Busca entre miles de pistas que se pueden usar en un video dando crédito " +
+      "a su autor. Neutron guarda el crédito por ti en CREDITOS.md. Necesita internet."));
+    var filaB = nodo("div", "fila");
+    var consulta = nodo("input");
+    consulta.type = "text";
+    consulta.placeholder = "Por ejemplo: música alegre para un video";
+    consulta.setAttribute("aria-label", "Qué buscar");
+    var tipo = nodo("select");
+    tipo.setAttribute("aria-label", "Tipo");
+    [["musica", "Música"], ["efecto", "Sonido"], ["", "Cualquiera"]].forEach(function(o){
+      var op = nodo("option", "", o[1]); op.value = o[0]; tipo.appendChild(op);
+    });
+    var botonB = nodo("button", "principal", "Buscar");
+    botonB.type = "button";
+    filaB.appendChild(consulta);
+    filaB.appendChild(tipo);
+    filaB.appendChild(botonB);
+    cuerpoSon.appendChild(filaB);
+    var estadoB = nodo("p", "estado");
+    var lista = nodo("ul", "libres");
+    cuerpoSon.appendChild(estadoB);
+    cuerpoSon.appendChild(lista);
+    var buscarLibre = function(){
+      var texto = consulta.value.trim();
+      if (!texto){ estadoB.className = "estado fallo"; estadoB.textContent = "Escribe qué buscar."; consulta.focus(); return; }
+      botonB.disabled = true;
+      estadoB.className = "estado";
+      estadoB.textContent = "Buscando…";
+      lista.textContent = "";
+      pedirJson("/api/estudio/libre/buscar", {consulta: texto, tipo: tipo.value}).then(function(r){
+        estadoB.className = r.resultados.length ? "estado ok" : "estado fallo";
+        estadoB.textContent = r.resultados.length
+          ? r.resultados.length + " resultados para «" + r.consulta_en + "». Escucha y elige."
+          : "No encontré nada con licencia libre. Prueba con otras palabras.";
+        r.resultados.forEach(function(f){
+          var li = nodo("li");
+          li.appendChild(nodo("strong", "", f.titulo));
+          li.appendChild(nodo("span", "datos", " · " + f.autor + " · " + (f.duracion_s ? Math.round(f.duracion_s) + " s · " : "") + f.licencia_texto));
+          var escucha = nodo("audio");
+          escucha.controls = true;
+          escucha.preload = "none";
+          escucha.src = f.archivo_url;
+          li.appendChild(escucha);
+          var guardar = nodo("button", "", "Guardar en el Estudio");
+          guardar.type = "button";
+          var nota = nodo("span", "estado");
+          guardar.addEventListener("click", function(){
+            guardar.disabled = true;
+            nota.textContent = " Guardando…";
+            pedirJson("/api/estudio/libre/descargar", {id: f.id}).then(function(d){
+              nota.className = "estado ok";
+              nota.textContent = " Guardado, con su crédito." + (d.aviso ? " ⚠ " + d.aviso : "");
+              cargar();
+            }).catch(function(e){ nota.className = "estado fallo"; nota.textContent = " " + e.message; guardar.disabled = false; });
+          });
+          li.appendChild(guardar);
+          li.appendChild(nota);
+          lista.appendChild(li);
+        });
+      }).catch(function(e){
+        estadoB.className = "estado fallo";
+        estadoB.textContent = e.message || "No se pudo buscar.";
+      }).then(function(){ botonB.disabled = false; });
+    };
+    botonB.addEventListener("click", buscarLibre);
+    consulta.addEventListener("keydown", function(ev){ if (ev.key === "Enter") buscarLibre(); });
+  }
+
+  botonActualizar.addEventListener("click", cargar);
+  botonCarpeta.addEventListener("click", function(){
+    pedirCarpeta(botonCarpeta, "", "📂 Abrir la carpeta del Estudio");
+  });
+  cargar();
+  cargarMusica();
+  cargarVoz();
+  cargarSonidos();
+})();
+</script>
+</body>
+</html>

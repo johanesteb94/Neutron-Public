@@ -1,0 +1,5 @@
+# Resultado de cada ejecución: no se versiona.
+salida/
+__pycache__/
+.pytest_cache/
+.venv/

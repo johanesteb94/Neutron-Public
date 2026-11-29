@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEUTRON · modo simple</title>
+<style>
+:root{
+  --fondo:#0b1020;--fondo-luz:#1b2442;--superficie:#111a2e;--superficie-2:#18233a;--borde:#2b3855;
+  --texto:#f3f6ff;--texto-suave:#9eacc9;--acento:#8b9cff;--acento-fuerte:#6577e9;--sobre-acento:#ffffff;
+  --ok:#63d7ad;--ok-fondo:#16372f;--aviso:#f3c878;--aviso-fondo:#3a301c;--error:#ff8c98;--error-fondo:#3b202b;
+  --info:#81baff;--sombra:0 8px 24px #00000055;color-scheme:dark;
+  --bg:var(--fondo);--bg-grad:var(--fondo-luz);--panel:var(--superficie);
+  --line:var(--borde);--text:var(--texto);--muted:var(--texto-suave);
+  --purple:var(--acento);--green:var(--ok);--yellow:var(--aviso);--red:var(--error);--blue:var(--info);
+  --primary:var(--acento-fuerte);--warn-bg:var(--aviso-fondo);--tag-ok-bg:var(--ok-fondo);
+  --chip-text:var(--soft);--note-text:var(--soft);
+  --card1:#121b30;--card2:#0f1729;--line-soft:#283651;--soft:#aab7d1;
+  --surface:#111a2c;--surface2:#0f1729;--input:#0b1324;
+  --btn:#18233a;--btn-hover:#253453;--btn-text:#e9efff;--primary-hover:#7284f0;
+  --ok-bg:#1d4a3c;--ok-line:#2f7a62;--ok-text:#b8f3dc;--ok-hover:#225846;
+  --warn-line:#66542f;--warn-text:#f5d58e;
+  --danger-line:#74404b;--danger-text:#ffb4bd;--danger-bg:#2a1722;
+  --ghost-line:#364467;--ghost-text:#b9c6e4;--chip-bg:#101827;--chip-line:#33415f;
+  --active-bg:#29365a;--note-line:#394663;--tag-ok-text:#8ce7c7;--modal-bg:#0c1425;
+  --logo-fin:#a58cff;--logo-sombra:#6677e9;--runtime-fondo:#050a15;
+  --salida-fondo:#f7f8fc;--salida-texto:#1a2233;--salida-boton:#3f5bd9;--salida-boton-hover:#4d68e6;
+  --salida-ghost-fondo:#ffffff;--salida-ghost-line:#cdd6f2;--salida-th:#7a86a2;
+  --salida-line:#e2e6f0;--salida-td-line:#eef1f7;--modal-velo:#050a14;--negro:#000000;
+}
+:root[data-tema="dia"]{
+  --fondo:#f5f7fb;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#eef1f8;--borde:#d7deeb;
+  --texto:#18213a;--texto-suave:#55617f;--acento:#4f5fd8;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
+  --ok:#0f7a54;--ok-fondo:#ddf3ea;--aviso:#8a5a00;--aviso-fondo:#fbefd6;--error:#b8283f;--error-fondo:#fbe2e6;
+  --info:#1f5fbf;--sombra:0 6px 18px #1a24401a;color-scheme:light;
+  --card1:#ffffff;--card2:#f6f8fc;--line-soft:#e2e7f1;--soft:#55607a;
+  --surface:#ffffff;--surface2:#f4f6fb;--input:#ffffff;
+  --btn:#ffffff;--btn-hover:#eef1f8;--btn-text:#25304a;--primary-hover:#4a5ad0;
+  --ok-bg:#e6f6ee;--ok-line:#bfe4d2;--ok-text:#147153;--ok-hover:#d8efe3;
+  --warn-line:#f0dcae;--warn-text:#8a5a00;
+  --danger-line:#eabcc4;--danger-text:#b03447;--danger-bg:#fdeef0;
+  --ghost-line:#c7d0e2;--ghost-text:#4c5870;--chip-bg:#ffffff;--chip-line:#d4dbea;
+  --active-bg:#e7eafc;--note-line:#cdd5e6;--tag-ok-text:#147153;--modal-bg:#ffffff;
+  --logo-fin:#a58cff;--logo-sombra:#6677e9;--runtime-fondo:#050a15;
+  --salida-fondo:#f7f8fc;--salida-texto:#1a2233;--salida-boton:#3f5bd9;--salida-boton-hover:#4d68e6;
+  --salida-ghost-fondo:#ffffff;--salida-ghost-line:#cdd6f2;--salida-th:#7a86a2;
+  --salida-line:#e2e6f0;--salida-td-line:#eef1f7;--modal-velo:#050a14;--negro:#000000;
+}
+@media (prefers-color-scheme: light){
+  :root[data-tema="auto"]{
+    --fondo:#f5f7fb;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#eef1f8;--borde:#d7deeb;
+    --texto:#18213a;--texto-suave:#55617f;--acento:#4f5fd8;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
+    --ok:#0f7a54;--ok-fondo:#ddf3ea;--aviso:#8a5a00;--aviso-fondo:#fbefd6;--error:#b8283f;--error-fondo:#fbe2e6;
+    --info:#1f5fbf;--sombra:0 6px 18px #1a24401a;color-scheme:light;
+    --card1:#ffffff;--card2:#f6f8fc;--line-soft:#e2e7f1;--soft:#55607a;
+    --surface:#ffffff;--surface2:#f4f6fb;--input:#ffffff;
+    --btn:#ffffff;--btn-hover:#eef1f8;--btn-text:#25304a;--primary-hover:#4a5ad0;
+    --ok-bg:#e6f6ee;--ok-line:#bfe4d2;--ok-text:#147153;--ok-hover:#d8efe3;
+    --warn-line:#f0dcae;--warn-text:#8a5a00;
+    --danger-line:#eabcc4;--danger-text:#b03447;--danger-bg:#fdeef0;
+    --ghost-line:#c7d0e2;--ghost-text:#4c5870;--chip-bg:#ffffff;--chip-line:#d4dbea;
+    --active-bg:#e7eafc;--note-line:#cdd5e6;--tag-ok-text:#147153;--modal-bg:#ffffff;
+    --logo-fin:#a58cff;--logo-sombra:#6677e9;--runtime-fondo:#050a15;
+    --salida-fondo:#f7f8fc;--salida-texto:#1a2233;--salida-boton:#3f5bd9;--salida-boton-hover:#4d68e6;
+    --salida-ghost-fondo:#ffffff;--salida-ghost-line:#cdd6f2;--salida-th:#7a86a2;
+    --salida-line:#e2e6f0;--salida-td-line:#eef1f7;--modal-velo:#050a14;--negro:#000000;
+  }
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,var(--bg-grad) 0,transparent 38%),var(--bg);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--text)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+a{color:var(--blue)}
+.app{max-width:960px;margin:auto;padding:16px}
+.oculto{display:none!important}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--logo-fin));display:grid;place-items:center;font-size:21px;box-shadow:0 8px 22px color-mix(in srgb,var(--logo-sombra) 26.6667%,transparent);flex:0 0 auto}
+.brand h1{font-size:17px;letter-spacing:.06em;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.topmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:12px;background:var(--surface2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);display:inline-block}
+.dot.green{background:var(--green)}
+
+.error-banner{border:1px solid var(--danger-line);background:var(--danger-bg);color:var(--danger-text);padding:11px 14px;border-radius:12px;margin-bottom:14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.error-banner .acts{margin:0}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{flex:1;border:1px solid var(--line);background:var(--surface2);color:var(--soft);padding:11px 8px;border-radius:11px;font:600 13px inherit;cursor:pointer;text-align:center}
+.tab:hover{background:var(--btn-hover);color:var(--text)}
+.tab.active{background:var(--active-bg);color:var(--text);border-color:var(--purple);box-shadow:inset 0 -3px 0 var(--purple)}
+
+main{min-width:0}
+.section{display:none}.section.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 16px;flex-wrap:wrap}
+.eyebrow{color:var(--purple);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.page-head h2{margin:4px 0 0;font-size:24px;letter-spacing:-.03em}
+.page-head p{margin:5px 0 0;color:var(--muted);font-size:13px;max-width:640px}
+
+.btn{border:1px solid var(--line);background:var(--btn);color:var(--btn-text);padding:10px 14px;border-radius:10px;font-size:13px;font-family:inherit;cursor:pointer}
+.btn:hover{background:var(--btn-hover)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--sobre-acento)}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text)}
+.btn.ok:hover{background:var(--ok-hover)}
+.btn.danger{border-color:var(--danger-line);color:var(--danger-text);background:var(--danger-bg)}
+.btn.ghost{background:transparent;border-color:var(--ghost-line);color:var(--ghost-text)}
+.btn.small{padding:7px 11px;font-size:12px}
+.btn[data-elegir-tema][aria-pressed="true"]{background:var(--active-bg);border-color:var(--purple);color:var(--text)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+
+.card{background:linear-gradient(160deg,var(--card1),var(--card2));border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:0}
+.sub{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;border-radius:99px;padding:3px 9px;background:var(--surface2);border:1px solid var(--line);color:var(--soft)}
+.tag.ok{background:var(--tag-ok-bg);color:var(--tag-ok-text);border-color:transparent}
+.link-nuevo{border:0;background:transparent;color:var(--blue);font-size:12px;padding:0;cursor:pointer}
+
+.proyectos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.proyecto{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;cursor:pointer;font:inherit;color:inherit}
+.proyecto:hover{border-color:var(--purple);transform:translateY(-1px)}
+.proyecto .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);font-size:19px;flex:0 0 auto}
+.p-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.p-info strong{font-size:14px;overflow-wrap:anywhere}
+.p-info small{font-size:12px;color:var(--muted)}
+.empty{border:1px dashed var(--note-line);border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+
+.opciones{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.opcion{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 13px;cursor:pointer;background:var(--surface)}
+.opcion input{margin-top:3px;accent-color:var(--purple)}
+.opcion span{display:flex;flex-direction:column;gap:2px}
+.opcion strong{font-size:13.5px;font-weight:600}
+.opcion small{font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--soft)}
+.field input,.field textarea{background:var(--input);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 11px;font:13px/1.5 inherit}
+.field textarea{min-height:72px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plan li{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line-soft);border-radius:11px;background:var(--surface);font-size:13.5px}
+.plan li::before{content:"•";color:var(--purple);font-weight:800}
+.plan-objetivo{margin:0 0 12px;color:var(--soft);font-size:13.5px}
+
+.haciendo{margin:0 0 10px;font-size:15px;color:var(--text)}
+.eventos{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:5px;max-height:260px;overflow-y:auto}
+.eventos li{font-size:13px;color:var(--soft);padding:7px 10px;border-left:2px solid var(--line);background:var(--surface2);border-radius:0 8px 8px 0}
+.intacta{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;color:var(--green);margin:0 0 4px}
+.error-lista{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.error-lista li{font-size:13.5px;color:var(--text);padding:9px 11px;border:1px solid var(--danger-line);border-radius:10px;background:var(--danger-bg);color:var(--danger-text)}
+
+.chips-estado{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip-ok,.chip-bad,.chip-warn{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line)}
+.chip-ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text)}
+.chip-bad{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger-text)}
+.chip-warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn-text)}
+
+.runtime{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--surface2);padding:0;margin-bottom:14px}
+.runtime iframe{width:100%;height:420px;border:0;display:block;background:var(--runtime-fondo)}
+.game-hint{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;background:var(--surface)}
+.frase-sirve{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+.salida{background:var(--salida-fondo);color:var(--salida-texto);padding:16px;font:13px/1.5 "Segoe UI",system-ui,sans-serif}
+.salida .sbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sbtn{background:var(--salida-boton);color:var(--sobre-acento);border:0;border-radius:8px;padding:8px 12px;font:600 12px "Segoe UI",sans-serif;cursor:pointer}
+.sbtn:hover{background:var(--salida-boton-hover)}
+.sbtn.ghost{background:var(--salida-ghost-fondo);color:var(--salida-boton);border:1px solid var(--salida-ghost-line)}
+.salida table{width:100%;border-collapse:collapse}
+.salida th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--salida-th);border-bottom:1px solid var(--salida-line);padding:6px 8px;font-weight:600}
+.salida td{padding:9px 8px;border-bottom:1px solid var(--salida-td-line);font-size:12px}
+.vista-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:12px/1.55 Consolas,monospace;color:var(--salida-texto)}
+
+.modal{position:fixed;inset:0;background:color-mix(in srgb,var(--modal-velo) 55%,transparent);display:none;place-items:center;z-index:50;padding:18px}
+.modal.on{display:grid}
+.modal-card{background:var(--modal-bg);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:0 24px 70px color-mix(in srgb,var(--negro) 46.6667%,transparent)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:17px}
+.modal-head button{border:1px solid var(--line);background:var(--btn);color:var(--btn-text);border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:14px}
+.modal h4{margin:18px 0 6px;font-size:12px;color:var(--text);text-transform:uppercase;letter-spacing:.06em}
+.modal h4:first-of-type{margin-top:0}
+.modal p{margin:0 0 4px;font-size:13px;color:var(--soft);line-height:1.5}
+.presupuesto{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.presupuesto .val{font-size:20px;font-weight:750;letter-spacing:-.02em}
+.bar{flex:1;min-width:120px;height:7px;background:var(--line-soft);border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--purple));border-radius:10px}
+
+.toast{position:fixed;bottom:20px;right:20px;background:var(--active-bg);border:1px solid var(--ghost-line);padding:12px 16px;border-radius:12px;box-shadow:0 12px 35px color-mix(in srgb,var(--negro) 46.6667%,transparent);display:none;max-width:min(420px,calc(100vw - 40px));font-size:13px;z-index:60;color:var(--text)}
+.toast.show{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:600px){
+  .app{padding:12px}
+  .page-head h2{font-size:21px}
+  .proyectos{grid-template-columns:1fr}
+  .brand h1{font-size:15px}
+  .tab{font-size:12px;padding:10px 6px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">⚛</div>
+      <div>
+        <h1>NEUTRON</h1>
+        <p>modo simple</p>
+      </div>
+    </div>
+    <div class="topmeta">
+      <span class="pill"><span class="dot green"></span><span id="gastoPill">Hoy: …</span></span>
+      <button class="btn small ghost" type="button" data-elegir-tema="auto" aria-pressed="true" onclick="elegirTema('auto')">Automático</button>
+      <button class="btn small ghost" type="button" data-elegir-tema="dia" aria-pressed="false" onclick="elegirTema('dia')">☀ Día</button>
+      <button class="btn small ghost" type="button" data-elegir-tema="noche" aria-pressed="false" onclick="elegirTema('noche')">☾ Noche</button>
+      <button class="btn small ghost" id="ayudaSimple" type="button" onclick="alternarAyuda()" aria-haspopup="dialog" aria-expanded="false" aria-controls="ayudaSimplePanel">❓ Ayuda</button>
+      <button class="btn small" type="button" onclick="abrirAjustes()" aria-label="Ajustes">⚙ Ajustes</button>
+    </div>
+  </header>
+
+  <div class="error-banner oculto" id="errorBanner">
+    <span id="errorTexto"></span>
+    <span class="acts" id="errorBotones"></span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="crear" type="button" onclick="go('crear')">Crear</button>
+    <button class="tab" data-tab="construyendo" type="button" onclick="go('construyendo')">Construyendo</button>
+    <button class="tab" data-tab="probar" type="button" onclick="go('probar')">Probar</button>
+  </nav>
+
+  <main>
+    <!-- CREAR -->
+    <section class="section active" id="crear">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Crear</div>
+          <h2>Mis proyectos</h2>
+          <p>Lo que ya tienes, listo para seguir o probar.</p>
+        </div>
+      </div>
+
+      <div class="proyectos" id="listaProyectos"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 id="crearTitulo">¿Qué quieres construir?</h3>
+          <button class="link-nuevo oculto" id="btnNuevo" type="button" onclick="nuevoProyecto()">+ Nuevo</button>
+        </div>
+        <div class="opciones" id="boxTipo">
+          <label class="opcion"><input type="radio" name="tipo" value="juego-web" checked><span><strong>Un juego para el navegador</strong><small>Algo que se juega y se ve funcionando.</small></span></label>
+          <label class="opcion"><input type="radio" name="tipo" value="programa-archivos"><span><strong>Un programa que procese archivos</strong><small>Algo que ordena, convierte o renombra archivos.</small></span></label>
+        </div>
+        <div class="field" id="boxNombre">
+          <label for="nombre">Ponle un nombre</label>
+          <input id="nombre" type="text" placeholder="Naves" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="idea" id="ideaLabel">Cuéntalo con tus palabras</label>
+          <textarea id="idea" placeholder="Un juego de naves donde esquivo asteroides…"></textarea>
+        </div>
+        <div class="acts"><button class="btn primary" id="btnEmpezar" type="button" onclick="btnEmpezarClick()">Empezar</button></div>
+      </div>
+    </section>
+
+    <!-- CONSTRUYENDO -->
+    <section class="section" id="construyendo">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Construyendo</div>
+          <h2 id="tituloConstruyendo">Construyendo</h2>
+          <p>Se construye en una copia aparte. Lo que ya funciona no se toca.</p>
+        </div>
+      </div>
+
+      <div class="card" id="fasePlan">
+        <div class="card-head"><h3>El plan, en frases normales</h3><span class="sub" id="numPasos"></span></div>
+        <p class="plan-objetivo oculto" id="planObjetivo"></p>
+        <ol class="plan" id="planLista"></ol>
+        <p class="sub" style="margin-top:12px">¿Te sirve así? Si no, puedes cambiarlo antes de empezar.</p>
+        <div class="acts">
+          <button class="btn ok" type="button" onclick="aceptarPlan()">Así está bien</button>
+          <button class="btn ghost" type="button" onclick="cambiarPlan()">Cambiar</button>
+        </div>
+      </div>
+
+      <div class="card oculto" id="faseError">
+        <div class="card-head"><h3>Algo no salió bien</h3></div>
+        <ul class="error-lista" id="planErrores"></ul>
+        <div class="acts">
+          <button class="btn primary" type="button" onclick="reintentarPlan()">Intentarlo otra vez</button>
+          <button class="btn ghost" type="button" onclick="go('crear')">Volver</button>
+        </div>
+      </div>
+
+      <div class="card oculto" id="faseProgreso">
+        <div class="card-head"><h3>Construyendo</h3></div>
+        <p class="haciendo" id="haciendo">…</p>
+        <ul class="eventos" id="eventos"></ul>
+        <p class="intacta">✓ Tu versión que funciona sigue intacta.</p>
+        <div class="acts">
+          <button class="btn ghost" id="btnPausar" type="button" onclick="pausarReanudar()">Pausar</button>
+          <button class="btn danger" type="button" onclick="cancelar()">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBAR -->
+    <section class="section" id="probar">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Probar</div>
+          <h2 id="probarTitulo">Listo para probar</h2>
+        </div>
+      </div>
+
+      <div class="chips-estado" id="chips"></div>
+      <div class="runtime" id="cajaSala"></div>
+      <p class="frase-sirve">«Funciona» no es lo mismo que «sirve». Eso lo decides tú usándolo.</p>
+
+      <div class="card">
+        <div class="card-head"><h3>¿Te sirve?</h3></div>
+        <div class="acts" style="margin-top:0">
+          <button class="btn ok" type="button" onclick="aceptar()">Aceptar</button>
+          <button class="btn" type="button" onclick="pedirCambio()">Pedir un cambio</button>
+          <button class="btn ghost" type="button" onclick="volverAtras()">Volver atrás</button>
+        </div>
+        <div class="field oculto" id="pedirCambioBox" style="margin-top:12px;margin-bottom:0">
+          <label for="cambioTexto">¿Qué le cambiarías?</label>
+          <textarea id="cambioTexto" placeholder="Por ejemplo: que los asteroides vayan más rápido y sumen 20 puntos."></textarea>
+          <div class="acts"><button class="btn primary" type="button" onclick="enviarCambio()">Enviar</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- AYUDA DEL MODO SIMPLE -->
+<div class="modal" id="ayudaSimplePanel" onclick="if(event.target===this)cerrarAyuda()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ayudaSimpleTitulo">
+    <div class="modal-head">
+      <h3 id="ayudaSimpleTitulo">❓ Cómo funciona</h3>
+      <button type="button" id="cerrarAyudaSimple" onclick="cerrarAyuda()" aria-label="Cerrar ayuda">✕</button>
+    </div>
+    <h4>1. Crear</h4>
+    <p>Cuenta qué quieres. No necesitas saber programar.</p>
+    <h4>2. Construyendo</h4>
+    <p>Las IAs lo hacen. Puedes cerrar y volver después.</p>
+    <h4>3. Probar</h4>
+    <p>Abre lo que hicieron y di si te sirve.</p>
+    <div class="acts" style="margin-top:16px"><a class="btn" href="/#ayuda">Ver la ayuda completa</a></div>
+  </div>
+</div>
+
+<!-- AJUSTES -->
+<div class="modal" id="ajustesModal" onclick="if(event.target===this)cerrarAjustes()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>⚙ Ajustes</h3>
+      <button type="button" onclick="cerrarAjustes()" aria-label="Cerrar">✕</button>
+    </div>
+    <h4>Presupuesto de hoy</h4>
+    <div class="presupuesto">
+      <span class="val" id="ajusteGasto">…</span>
+      <div class="bar"><span id="ajusteBarra" style="width:0%"></span></div>
+    </div>
+    <p>Nada se paga sin tu permiso.</p>
+
+    <h4>Modo experto</h4>
+    <p>El panel técnico de siempre, con el Laboratorio y los Proyectos.</p>
+    <div class="acts" style="margin-top:8px"><a class="btn" href="/">Abrir el modo experto</a></div>
+  </div>
+</div>
+
+<!-- CONFIRMACIÓN -->
+<div class="modal" id="confirmModal" onclick="if(event.target===this)cerrarConfirm()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="confirmTitulo">¿Volver atrás?</h3>
+      <button type="button" onclick="cerrarConfirm()" aria-label="Cerrar">✕</button>
+    </div>
+    <p id="confirmTexto"></p>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn danger" id="confirmSi" type="button" onclick="confirmarSi()">Volver atrás</button>
+      <button class="btn ghost" type="button" onclick="confirmarNo()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- estado ----
+var estado = {
+  proyecto: null,        // nombre del proyecto abierto
+  proyectos: [],         // lista de /api/simple/proyectos
+  nombre: "",            // nombre visible del proyecto abierto
+  tipo: "juego-web",
+  idea: "",
+  plan: null,            // {plan_id, objetivo, pasos}
+  planId: null,
+  planErrores: [],
+  falloTexto: "",
+  tarea: null,
+  colaId: null,
+  etapa: null,
+  fase: "plan",          // plan | progreso | error (dentro de Construyendo)
+  polling: null,
+  eventosVistos: new Set(),
+  vistaTexto: "",
+  probando: null
+};
+
+var ETAPA_TEXTO = {
+  "funciona": "funciona",
+  "plan": "plan listo",
+  "construyendo": "construyendo",
+  "probar": "listo para probar",
+  "fallo": "falló algo"
+};
+var TIPO_TEXTO = {
+  "juego-web": "Un juego para el navegador",
+  "programa-archivos": "Un programa que procesa archivos"
+};
+var TIPO_ICO = {
+  "juego-web": "🎮",
+  "programa-archivos": "📄"
+};
+
+// ---- utilidades ----
+function esc(s){return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escAttr(s){return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function fmtUSD(n){var v = Number(n); if(!isFinite(v)) v = 0; return v.toFixed(2).replace(".",",");}
+function evTexto(ev){
+  if(ev == null) return "";
+  if(typeof ev === "string") return ev;
+  if(typeof ev === "object"){
+    if(ev.texto) return ev.hora ? (ev.hora + " · " + ev.texto) : ev.texto;
+    if(ev.resumen) return ev.resumen;
+  }
+  return String(ev);
+}
+
+// ---- peticiones ----
+function pedir(method, path, body){
+  var opciones = {method: method, headers: {}};
+  if(method === "POST"){
+    opciones.headers["X-Orq"] = "1";
+    opciones.headers["Content-Type"] = "application/json";
+    opciones.body = JSON.stringify(body === undefined ? {} : body);
+  }
+  return fetch(path, opciones).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(data){
+      if(!r.ok){
+        var detalle = (data && data.detail) ? data.detail : ("No se pudo. (Código " + r.status + ")");
+        var err = new Error(detalle);
+        err.detail = detalle;
+        throw err;
+      }
+      return data;
+    });
+  });
+}
+
+// ---- avisos ----
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+}
+function mostrarError(msg, botones){
+  var b = document.getElementById("errorBanner");
+  document.getElementById("errorTexto").textContent = msg;
+  var cont = document.getElementById("errorBotones");
+  cont.innerHTML = "";
+  var lista = (botones && botones.length) ? botones : [{texto:"Entendido", accion: ocultarError}];
+  lista.forEach(function(btn){
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "btn small" + (btn.primario ? " primary" : "");
+    el.textContent = btn.texto;
+    el.addEventListener("click", function(){ ocultarError(); btn.accion(); });
+    cont.appendChild(el);
+  });
+  b.classList.remove("oculto");
+}
+function ocultarError(){ document.getElementById("errorBanner").classList.add("oculto"); }
+
+// ---- navegación ----
+function go(id){
+  var probarActiva = document.getElementById("probar").classList.contains("active");
+  if(probarActiva && id !== "probar"){ salirDeProbar(); }
+  if(id !== "construyendo"){ detenerPolling(); }
+  document.querySelectorAll(".section").forEach(function(s){ s.classList.toggle("active", s.id === id); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab === id); });
+  ocultarError();
+  if(id === "crear"){ renderCrear(); cargarProyectos(); }
+  if(id === "construyendo"){ renderConstruyendo(); }
+  if(id === "probar"){ entrarProbar(); }
+  window.scrollTo({top:0});
+}
+
+// ---- gasto ----
+function cargarGasto(){
+  pedir("GET", "/api/gasto").then(function(g){
+    var hoy = (g.gastado && g.gastado.hoy != null) ? g.gastado.hoy : 0;
+    var tope = (g.topes && g.topes.diario_usd != null) ? g.topes.diario_usd : 0;
+    document.getElementById("gastoPill").textContent = "Hoy: " + fmtUSD(hoy) + " de " + fmtUSD(tope) + " USD";
+    document.getElementById("ajusteGasto").textContent = fmtUSD(hoy) + " de " + fmtUSD(tope) + " USD";
+    var pct = tope > 0 ? Math.min(100, Math.round(hoy / tope * 100)) : 0;
+    document.getElementById("ajusteBarra").style.width = pct + "%";
+  }).catch(function(){ /* el gasto no es crítico */ });
+}
+
+// ---- proyectos ----
+function cargarProyectos(){
+  pedir("GET", "/api/simple/proyectos").then(function(lista){
+    estado.proyectos = lista || [];
+    renderProyectos();
+  }).catch(function(err){
+    mostrarError(err.detail, [{texto:"Reintentar", accion: cargarProyectos}]);
+  });
+}
+function renderProyectos(){
+  var caja = document.getElementById("listaProyectos");
+  if(!estado.proyectos.length){
+    caja.innerHTML = '<div class="empty" style="margin-bottom:14px">Todavía no tienes proyectos. Empieza abajo con tu idea.</div>';
+    return;
+  }
+  caja.innerHTML = "";
+  estado.proyectos.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "proyecto";
+    var etapa = ETAPA_TEXTO[p.etapa] || p.etapa || "";
+    var tagClase = (p.etapa === "funciona") ? "tag ok" : "tag";
+    b.innerHTML = '<span class="ico">' + (TIPO_ICO[p.tipo] || "📄") + '</span>' +
+      '<span class="p-info"><strong>' + esc(p.nombre || p.proyecto) + '</strong><small>' + esc(TIPO_TEXTO[p.tipo] || p.tipo || "") + '</small></span>' +
+      '<span class="' + tagClase + '">' + esc(etapa) + '</span>';
+    b.addEventListener("click", function(){ abrirProyecto(p.proyecto); });
+    caja.appendChild(b);
+  });
+}
+function abrirProyecto(nombre){
+  ocultarError();
+  estado.proyecto = nombre;
+  estado.idea = "";
+  pedir("GET", "/api/simple/estado?proyecto=" + encodeURIComponent(nombre)).then(function(st){
+    aplicarEstado(st);
+    estado.proyecto = st.proyecto || nombre;
+    var e = st.etapa;
+    if(e === "plan"){ estado.fase = "plan"; }
+    else if(e === "construyendo"){ estado.fase = "progreso"; }
+    else if(e === "fallo"){
+      estado.fase = "error";
+      estado.falloTexto = (st.tarea && st.tarea.resumen) || "La versión nueva no pasó la prueba. Tu versión anterior sigue intacta.";
+    }
+    else { estado.fase = "probar"; }
+    if(e === "probar" || e === "funciona"){ go("probar"); }
+    else { go("construyendo"); }
+  }).catch(function(err){
+    mostrarError(err.detail, [{texto:"Volver", accion: function(){ go("crear"); }}]);
+  });
+}
+function aplicarEstado(st){
+  estado.etapa = st.etapa;
+  estado.nombre = st.nombre || estado.nombre;
+  estado.tipo = st.tipo || estado.tipo;
+  estado.plan = st.plan || estado.plan;
+  estado.planId = (st.plan && st.plan.plan_id) ? st.plan.plan_id : estado.planId;
+  estado.tarea = st.tarea || estado.tarea;
+  estado.colaId = (st.tarea && st.tarea.cola_id) ? st.tarea.cola_id : estado.colaId;
+}
+function nuevoProyecto(){
+  estado.proyecto = null;
+  estado.idea = "";
+  estado.nombre = "";
+  estado.plan = null;
+  estado.planId = null;
+  estado.planErrores = [];
+  estado.falloTexto = "";
+  estado.tarea = null;
+  estado.colaId = null;
+  estado.etapa = null;
+  estado.fase = "plan";
+  detenerPolling();
+  document.getElementById("idea").value = "";
+  document.getElementById("nombre").value = "";
+  renderCrear();
+}
+
+// ---- Crear ----
+function renderCrear(){
+  var hayProyecto = !!estado.proyecto;
+  document.getElementById("crearTitulo").textContent = hayProyecto ? "¿Qué le cambio?" : "¿Qué quieres construir?";
+  document.getElementById("btnNuevo").classList.toggle("oculto", !hayProyecto);
+  document.getElementById("boxTipo").classList.toggle("oculto", hayProyecto);
+  document.getElementById("boxNombre").classList.toggle("oculto", hayProyecto);
+  document.getElementById("ideaLabel").textContent = hayProyecto ? "¿Qué le cambiarías?" : "Cuéntalo con tus palabras";
+  document.getElementById("btnEmpezar").textContent = hayProyecto ? "Pedir el cambio" : "Empezar";
+  document.getElementById("idea").value = estado.idea || "";
+}
+function btnEmpezarClick(){
+  ocultarError();
+  var idea = document.getElementById("idea").value.trim();
+  if(!idea){
+    mostrarError("Cuéntame qué quieres construir con tus palabras.", [{texto:"Entendido", accion: ocultarError}]);
+    return;
+  }
+  if(estado.proyecto){
+    estado.idea = idea;
+    planificar(estado.proyecto, idea);
+    return;
+  }
+  var nombre = document.getElementById("nombre").value.trim();
+  var tipo = document.querySelector('input[name="tipo"]:checked').value;
+  if(!nombre){
+    mostrarError("Ponle un nombre para empezar.", [{texto:"Entendido", accion: ocultarError}]);
+    return;
+  }
+  estado.idea = idea;
+  estado.nombre = nombre;
+  estado.tipo = tipo;
+  pedir("POST", "/api/simple/crear", {tipo: tipo, nombre: nombre}).then(function(c){
+    estado.proyecto = c.proyecto;
+    planificar(c.proyecto, idea);
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: btnEmpezarClick},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+
+// ---- planificar / construir ----
+function planificar(proyecto, idea){
+  pedir("POST", "/api/simple/planificar", {proyecto: proyecto, idea: idea}).then(function(r){
+    estado.proyecto = proyecto;
+    estado.idea = idea;
+    if(r.ok){
+      estado.plan = r.plan;
+      estado.planId = r.plan_id;
+      estado.planErrores = [];
+      estado.falloTexto = "";
+      estado.etapa = "plan";
+      estado.fase = "plan";
+      go("construyendo");
+    } else {
+      estado.plan = null;
+      estado.planId = null;
+      estado.planErrores = r.errores || [];
+      estado.falloTexto = "";
+      estado.etapa = "plan";
+      estado.fase = "error";
+      go("construyendo");
+    }
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: function(){ planificar(proyecto, idea); }},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+function reintentarPlan(){
+  if(!estado.proyecto){ go("crear"); return; }
+  var idea = estado.idea || document.getElementById("idea").value.trim();
+  if(!idea){ go("crear"); return; }
+  planificar(estado.proyecto, idea);
+}
+function aceptarPlan(){
+  pedir("POST", "/api/simple/construir", {plan_id: estado.planId}).then(function(r){
+    estado.tarea = {id: r.tarea_id, cola_id: r.cola_id};
+    estado.colaId = r.cola_id;
+    estado.etapa = "construyendo";
+    estado.fase = "progreso";
+    estado.eventosVistos = new Set();
+    document.getElementById("eventos").innerHTML = "";
+    document.getElementById("btnPausar").textContent = "Pausar";
+    renderConstruyendo();
+    iniciarPolling();
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: aceptarPlan},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+function cambiarPlan(){ go("crear"); }
+
+// ---- construcción en curso ----
+function iniciarPolling(){
+  detenerPolling();
+  pollEstado();
+  estado.polling = setInterval(pollEstado, 3000);
+}
+function detenerPolling(){
+  if(estado.polling){ clearInterval(estado.polling); estado.polling = null; }
+}
+function pollEstado(){
+  if(!estado.proyecto || estado.fase !== "progreso"){ return; }
+  pedir("GET", "/api/simple/estado?proyecto=" + encodeURIComponent(estado.proyecto)).then(function(st){
+    aplicarEstado(st);
+    renderEventos(estado.tarea && estado.tarea.eventos);
+    var evs = estado.tarea && estado.tarea.eventos;
+    var ultimo = (evs && evs.length) ? evTexto(evs[evs.length - 1]) : "";
+    document.getElementById("haciendo").textContent = (estado.tarea && estado.tarea.resumen) || ultimo || "Construyendo…";
+    if(st.etapa === "probar"){
+      detenerPolling();
+      go("probar");
+    } else if(st.etapa === "fallo"){
+      detenerPolling();
+      estado.fase = "error";
+      estado.falloTexto = (estado.tarea && estado.tarea.resumen) || "La versión nueva no pasó la prueba. Tu versión anterior sigue intacta.";
+      renderConstruyendo();
+    }
+  }).catch(function(){ /* red o transitorio: no avisar en cada consulta */ });
+}
+function renderEventos(eventos){
+  if(!eventos){ return; }
+  var lista = document.getElementById("eventos");
+  eventos.forEach(function(ev){
+    var texto = evTexto(ev);
+    if(!texto || estado.eventosVistos.has(texto)){ return; }
+    estado.eventosVistos.add(texto);
+    var li = document.createElement("li");
+    li.textContent = texto;
+    lista.appendChild(li);
+  });
+  lista.scrollTop = lista.scrollHeight;
+}
+function pausarReanudar(){
+  if(!estado.colaId){ return; }
+  var btn = document.getElementById("btnPausar");
+  var pausando = btn.textContent === "Pausar";
+  var ruta = pausando ? "pausar" : "reanudar";
+  pedir("POST", "/api/cola/" + estado.colaId + "/" + ruta, {}).then(function(){
+    btn.textContent = pausando ? "Seguir" : "Pausar";
+    toast(pausando ? "Pausado. Tu versión que funciona sigue intacta." : "Sigue construyendo.");
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: pausarReanudar},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+function cancelar(){
+  if(!estado.colaId){ return; }
+  pedir("POST", "/api/cola/" + estado.colaId + "/cancelar", {}).then(function(){
+    detenerPolling();
+    toast("Cancelado. Tu versión que funciona sigue intacta.");
+    estado.proyecto = null;
+    estado.idea = "";
+    go("crear");
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: cancelar},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+
+// ---- Construyendo (render) ----
+function renderConstruyendo(){
+  document.getElementById("tituloConstruyendo").textContent = (estado.nombre || estado.proyecto || "") + " · Construyendo";
+  document.getElementById("fasePlan").classList.toggle("oculto", estado.fase !== "plan");
+  document.getElementById("faseError").classList.toggle("oculto", estado.fase !== "error");
+  document.getElementById("faseProgreso").classList.toggle("oculto", estado.fase !== "progreso");
+  if(estado.fase === "plan"){
+    var pasos = (estado.plan && estado.plan.pasos) || [];
+    var lista = document.getElementById("planLista");
+    lista.innerHTML = "";
+    pasos.forEach(function(p){
+      var li = document.createElement("li");
+      li.textContent = p.objetivo || String(p);
+      lista.appendChild(li);
+    });
+    document.getElementById("numPasos").textContent = pasos.length + (pasos.length === 1 ? " paso" : " pasos");
+    var obj = (estado.plan && estado.plan.objetivo) ? estado.plan.objetivo : "";
+    var objEl = document.getElementById("planObjetivo");
+    objEl.textContent = obj;
+    objEl.classList.toggle("oculto", !obj);
+  }
+  if(estado.fase === "error"){
+    var caja = document.getElementById("planErrores");
+    caja.innerHTML = "";
+    var items = estado.falloTexto ? [estado.falloTexto] : (estado.planErrores || []);
+    if(!items.length){ items = ["Algo no salió bien. Puedes intentarlo otra vez."]; }
+    items.forEach(function(e){
+      var li = document.createElement("li");
+      li.textContent = e;
+      caja.appendChild(li);
+    });
+  }
+}
+
+// ---- Probar ----
+function entrarProbar(){
+  if(!estado.proyecto){
+    mostrarError("Elige o crea un proyecto para probarlo.", [{texto:"Volver", accion: function(){ go("crear"); }}]);
+    return;
+  }
+  document.getElementById("probarTitulo").textContent = (estado.nombre || estado.proyecto) + " · Listo para probar";
+  document.getElementById("chips").innerHTML = "";
+  document.getElementById("cajaSala").innerHTML = '<div class="empty">Preparando…</div>';
+  document.getElementById("pedirCambioBox").classList.add("oculto");
+  pedir("POST", "/api/simple/probar", {proyecto: estado.proyecto}).then(function(r){
+    estado.probando = r;
+    renderResultadoProbar(r);
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: entrarProbar},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+function renderResultadoProbar(r){
+  var chips = document.getElementById("chips");
+  chips.innerHTML = "";
+  (r.comprobaciones || []).forEach(function(c){
+    var span = document.createElement("span");
+    var est = c.estado;
+    span.className = (est === "paso") ? "chip-ok" : (est === "fallo") ? "chip-bad" : "chip-warn";
+    var marca = (est === "paso") ? "✓" : (est === "fallo") ? "✗" : "•";
+    span.textContent = marca + " " + c.nombre;
+    chips.appendChild(span);
+  });
+  (r.problemas || []).forEach(function(p){
+    var span = document.createElement("span");
+    span.className = "chip-warn";
+    span.textContent = "• " + p;
+    chips.appendChild(span);
+  });
+  var caja = document.getElementById("cajaSala");
+  var sala = r.sala || {};
+  estado.vistaTexto = "";
+  if(sala.url){
+    caja.innerHTML = '<iframe src="' + escAttr(sala.url) + '" title="Vista previa"></iframe>' +
+      '<div class="game-hint"><a href="' + escAttr(sala.url) + '" target="_blank" rel="noopener">Abrir en otra ventana</a></div>';
+  } else if(sala.vista != null){
+    estado.vistaTexto = vistaATexto(sala.vista);
+    caja.innerHTML = '<div class="salida"><div class="sbtns"><button class="sbtn ghost" type="button" onclick="copiarVista()">Copiar</button></div>' + vistaAHTML(sala.vista) + '</div>';
+  } else if(sala.salida != null){
+    estado.vistaTexto = String(sala.salida);
+    caja.innerHTML = '<div class="salida"><div class="sbtns"><button class="sbtn ghost" type="button" onclick="copiarVista()">Copiar</button></div><pre class="vista-texto">' + esc(String(sala.salida)) + '</pre></div>';
+  } else {
+    caja.innerHTML = '<div class="empty">No hay nada que ver todavía. Espera un momento e inténtalo de nuevo.</div>';
+  }
+}
+function vistaATexto(v){
+  if(Array.isArray(v)){
+    return v.map(function(f){
+      if(Array.isArray(f)){ return f.join("\t"); }
+      if(f && typeof f === "object"){ return Object.keys(f).map(function(k){ return f[k]; }).join("\t"); }
+      return String(f);
+    }).join("\n");
+  }
+  return String(v);
+}
+function vistaAHTML(v){
+  if(Array.isArray(v)){
+    var claves = null;
+    var filas = v;
+    if(v.length && typeof v[0] === "object" && !Array.isArray(v[0])){
+      claves = Object.keys(v[0]);
+      filas = v.map(function(f){ return claves.map(function(k){ return f[k]; }); });
+    }
+    var thead = claves ? "<thead><tr>" + claves.map(function(k){ return "<th>" + esc(k) + "</th>"; }).join("") + "</tr></thead>" : "";
+    var cuerpo = filas.map(function(f){
+      var celdas = Array.isArray(f) ? f : [f];
+      return "<tr>" + celdas.map(function(c){ return "<td>" + esc(c == null ? "" : c) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return '<div class="tabla-salida"><table>' + thead + "<tbody>" + cuerpo + "</tbody></table></div>";
+  }
+  return '<pre class="vista-texto">' + esc(v) + "</pre>";
+}
+function copiarVista(){
+  var txt = estado.vistaTexto || "";
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("Copiado."); }, function(){ toast("No se pudo copiar."); });
+  } else {
+    toast("No se pudo copiar.");
+  }
+}
+function salirDeProbar(){
+  if(!estado.proyecto){ return; }
+  pedir("POST", "/api/simple/detener", {proyecto: estado.proyecto}).catch(function(){ /* mejor esfuerzo */ });
+}
+function aceptar(){
+  pedir("POST", "/api/simple/aceptar", {proyecto: estado.proyecto}).then(function(){
+    salirDeProbar();
+    toast("Guardado como tu versión que funciona.");
+    estado.proyecto = null;
+    estado.idea = "";
+    go("crear");
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: aceptar},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+function pedirCambio(){
+  document.getElementById("pedirCambioBox").classList.remove("oculto");
+  document.getElementById("cambioTexto").focus();
+}
+function enviarCambio(){
+  var texto = document.getElementById("cambioTexto").value.trim();
+  if(!texto){
+    mostrarError("Escribe el cambio antes de enviar.", [{texto:"Entendido", accion: ocultarError}]);
+    return;
+  }
+  salirDeProbar();
+  document.getElementById("cambioTexto").value = "";
+  document.getElementById("pedirCambioBox").classList.add("oculto");
+  planificar(estado.proyecto, texto);
+}
+function volverAtras(){
+  abrirConfirm("¿Volver atrás?", "Descartas lo nuevo y vuelves a tu última versión que funciona. Lo que aceptaste antes no se pierde.", confirmarVolver, "Volver atrás");
+}
+function confirmarVolver(){
+  var proyecto = estado.proyecto;
+  pedir("POST", "/api/simple/volver", {proyecto: proyecto}).then(function(){
+    salirDeProbar();
+    toast("Volviste a tu versión que funciona.");
+    estado.proyecto = null;
+    estado.idea = "";
+    go("crear");
+  }).catch(function(err){
+    mostrarError(err.detail, [
+      {texto:"Reintentar", accion: function(){ abrirConfirm("¿Volver atrás?", "Descartas lo nuevo y vuelves a tu última versión que funciona.", confirmarVolver, "Volver atrás"); }},
+      {texto:"Volver", accion: function(){ go("crear"); }}
+    ]);
+  });
+}
+
+// ---- confirmación ----
+var confirmAccion = null;
+function abrirConfirm(titulo, texto, accion, siTexto){
+  document.getElementById("confirmTitulo").textContent = titulo;
+  document.getElementById("confirmTexto").textContent = texto;
+  document.getElementById("confirmSi").textContent = siTexto || "Volver atrás";
+  confirmAccion = accion;
+  document.getElementById("confirmModal").classList.add("on");
+}
+function cerrarConfirm(){
+  document.getElementById("confirmModal").classList.remove("on");
+  confirmAccion = null;
+}
+function confirmarSi(){
+  var a = confirmAccion;
+  cerrarConfirm();
+  if(a){ a(); }
+}
+function confirmarNo(){ cerrarConfirm(); }
+
+// ---- ayuda / ajustes / tema ----
+function abrirAyuda(){
+  document.getElementById("ayudaSimplePanel").classList.add("on");
+  document.getElementById("ayudaSimple").setAttribute("aria-expanded", "true");
+  document.getElementById("cerrarAyudaSimple").focus();
+}
+function cerrarAyuda(){
+  var panel = document.getElementById("ayudaSimplePanel");
+  if(!panel.classList.contains("on")){ return; }
+  panel.classList.remove("on");
+  document.getElementById("ayudaSimple").setAttribute("aria-expanded", "false");
+  document.getElementById("ayudaSimple").focus();
+}
+function alternarAyuda(){
+  if(document.getElementById("ayudaSimplePanel").classList.contains("on")){
+    cerrarAyuda();
+  } else {
+    abrirAyuda();
+  }
+}
+document.addEventListener("keydown", function(event){
+  if(event.key === "Escape"){ cerrarAyuda(); }
+});
+function abrirAjustes(){
+  cargarGasto();
+  document.getElementById("ajustesModal").classList.add("on");
+}
+function cerrarAjustes(){ document.getElementById("ajustesModal").classList.remove("on"); }
+function elegirTema(tema){
+  if(["auto", "dia", "noche"].indexOf(tema) === -1){ tema = "auto"; }
+  document.documentElement.dataset.tema = tema;
+  actualizarTemaUI();
+  try { localStorage.setItem("neutron.tema", tema); } catch(e){}
+}
+function actualizarTemaUI(){
+  var tema = document.documentElement.dataset.tema || "auto";
+  var botones = document.querySelectorAll("[data-elegir-tema]");
+  for(var i = 0; i < botones.length; i++){
+    botones[i].setAttribute("aria-pressed", botones[i].dataset.elegirTema === tema ? "true" : "false");
+  }
+}
+
+// ---- arranque ----
+(function initTema(){
+  var tema = "auto";
+  try { tema = localStorage.getItem("neutron.tema") || "auto"; } catch(e){}
+  if(["auto", "dia", "noche"].indexOf(tema) === -1){ tema = "auto"; }
+  document.documentElement.dataset.tema = tema;
+  actualizarTemaUI();
+})();
+cargarGasto();
+cargarProyectos();
+renderCrear();
+renderConstruyendo();
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+# Configuración del orquestador. Las llaves NO van aquí: van en .env.
+# Es la misma en los dos equipos a propósito (en ambos equipos): lo que cambia por
+# equipo se detecta al arrancar (GPU, modelos instalados).
+
+panel:
+  puerto: 8757          # otro proyecto usa 8756
+
+opencode:
+  url: http://127.0.0.1:4096
+  usuario: opencode     # la contraseña es OPENCODE_SERVER_PASSWORD en .env
+  # Escalera (decisión del dueño, 2026-10-24): primero lo gratis, después el plan Go, al final el de pago. Si un
+  # escalón falla, no cambia nada, no pasa los tests o no da señales en sin_avance_s, Neutron pasa
+  # SOLO al siguiente (el de pago, solo si el tope de gasto lo permite). Gratis de OpenCode: solo
+  # los que no guardan ni entrenan con los datos (opencode.ai/docs/zen); MiMo, Big Pickle y los
+  # Nemotron «free» de Zen sí los usan: fuera. Los gratis tienen límite de consumo: al agotarlo
+  # se quedan mudos (se vio el 2026-10-24).
+  # 2026-10-24 (decisión del dueño): también los gratis que pueden usar los datos («es el precio de lo gratis»),
+  # con advertencia visual; nunca llegan a un proyecto solo_local (el puente lo impide).
+  # 2026-10-24 (noche): los gratis de OpenCode SOLO funcionan con OpenCode 2 (la app de escritorio,
+  # 2.1.4; npm sigue en 1.19.4, que se queda mudo con ellos). Neutron usa el CLI de la app
+  # (%APPDATA%\ai.opencode.desktop\cli\<versión>\opencode-cli.exe) y habla las dos APIs. Si el equipo
+  # no tiene la app de OpenCode 2, la escalera se salta los opencode/* y sigue con lo que quede.
+  # Los gratis que pueden usar tus datos (MiMo, Big Pickle) no están por defecto: se eligen a mano o se
+  # agregan a la escalera en equipo.yaml, con su aviso.
+  escalera:
+    - opencode/deepseek-v4.1-flash-free         # gratis, 10 s con herramientas en OpenCode 2
+    # 2026-11-10: un solo gratis de OpenCode. Comparten la cuota (si uno se agota, todos) y los otros acertaron
+    # 1 de 24 intentos: solo sumaban intentos fallidos.
+    # 2026-11-07 (decisión del dueño): Gemini directo, con una llave de una cuenta SIN facturación (gratis de
+    # verdad; ⚠ puede usar los datos). 3.5-flash: 3 s por respuesta (3.8-flash tardó 94). Se salta sin su llave.
+    # OmniRoute se probó y se quitó: complicado y no era seguro (sesiones web y proveedores «avoid»).
+    - gemini/gemini-3.5-flash
+    - go/deepseek-v4-pro                  # plan OpenCode Go, si tienes su llave
+    - go/kimi-k3.1-pro                    # plan OpenCode Go, si tienes su llave
+    # 2026-10-30 (decisión del dueño): NVIDIA sale de la escalera de código (acertó 2 de 21 tareas en 7 días);
+    # sus modelos quedan para resúmenes y consultas, y se pueden elegir a mano.
+    # 2026-11-10 (el dueño: «si se acaba cupo ellos siguen»): una IA web con la sesión del dueño, de un solo disparo
+    # (puente/ejecutor_web.py). Gratis; solo dentro de la app y con asesores_web.activo; si el encargo no cabe, sigue.
+    - web/chatgpt
+    - deepseek/deepseek-v4-pro                  # de pago (con tope de gasto)
+  escalar_a: openai/gpt-5.3-codex   # el que propone el botón Reintentar
+  modelos:              # todos los que se pueden elegir a mano (probados el 2026-10-24)
+    - opencode/deepseek-v4.1-flash-free
+    - opencode/glm-5.3-flash-free
+    - opencode/mimo-v2.6-flash-free
+    - opencode/big-pickle
+    - opencode/flint-40b-free
+    - opencode/beam-free
+    - opencode/nemotron-3-ultra-free
+    - opencode/nemotron-3.5-lightning-free
+    - go/deepseek-v4-pro
+    - go/deepseek-v4.1-flash
+    - go/glm-5.3
+    - go/kimi-k3.1-pro
+    - go/kimi-k2.7-code
+    - go/qwen3.8-max
+    - go/minimax-m3
+    - go/mimo-v2.6-pro
+    - gemini/gemini-3.5-flash
+    - gemini/gemini-3-flash-preview
+    - nvidia/nvidia/nemotron-3-ultra-550b-a55b
+    - nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
+    - nvidia/nvidia/nemotron-3.5-bolt-e4b
+    - nvidia/meta/muse-glimmer-30b
+    - nvidia/openai/gpt-oss-20b
+    - nvidia/minimaxai/minimax-m3.1-flash
+    - nvidia/deepseek-ai/deepseek-v4.1-flash
+    - nvidia/google/gemma-4-31b-it
+    - nvidia/stepfun-ai/step-5-preview
+    - nvidia/z-ai/glm-5.3-flash
+    - deepseek/deepseek-v4-pro
+    - openai/gpt-5.3-codex
+  gratis:               # gratis aunque su nombre no termine en -free
+    - opencode/big-pickle
+  usan_datos:           # gratis que pueden guardar o usar los datos (opencode.ai/docs/zen): advertencia visual
+    - gemini/gemini-3.5-flash
+    - gemini/gemini-3-flash-preview
+    - opencode/mimo-v2.6-flash-free
+    - opencode/big-pickle
+    - opencode/flint-40b-free
+    - opencode/beam-free
+    - opencode/nemotron-3-ultra-free
+    - opencode/nemotron-3.5-lightning-free
+  lentos:               # no respondieron en 60 s en la prueba con herramientas: solo a mano
+    - nvidia/deepseek-ai/deepseek-v4.1-flash
+    - nvidia/google/gemma-4-31b-it
+    - nvidia/stepfun-ai/step-5-preview
+    - nvidia/z-ai/glm-5.3-flash
+  sin_avance_s: 60      # el gratis que no da señales en este tiempo se corta y pasa al respaldo
+                        # (medido 2026-10-23: cuando responde, tarda 8-20 s; 3 de 5 veces se quedó mudo)
+  aislar: true          # cada tarea en su worktree (worktrees\<proyecto>-<tarea>)
+  # ejecutable: C:\ruta\a\opencode.exe   # solo si no está en el PATH (p. ej. la versión .exe)
+  tiempo_max_s: 1500          # medido 2026-10-28: la sola verificación de este proyecto tarda ~4 min;
+                              # con 600 s se abortaron dos tareas ya terminadas (#95 y #96)
+  presupuesto_tokens: 500000  # tope de tokens de entrada por tarea (0 = sin límite). Con 250k se agotaba
+                              # en 3-6 turnos: este repo reenvía ~85k por respuesta (medido 2026-10-28)
+  max_turnos: 15              # tope de turnos SEGUIDOS sin cambiar nada (dar vueltas); editar no cuenta (0 = sin límite)
+  paralelo_obra: 3            # cuántas tareas corre el panel a la vez (los segmentos de una misma obra; C4)
+  peso_cache: 0.1             # lo que se reenvía desde la caché cuenta a este precio en el presupuesto (lectura a demanda)
+  max_archivos: 10            # tope de archivos distintos que EDITA la tarea; leer no cuenta (0 = sin límite)
+
+v2:                      # modo simple de Neutron (puente/estudio.py): modelos fijos, no la escalera
+  modelo_plan: deepseek/deepseek-v4-pro
+  modelo_construir: deepseek/deepseek-v4-pro
+
+broker:                 # OpenCode usa las APIs de pago a través de aquí, sin tener las llaves
+  puerto: 8762          # si lo cambias, cámbialo también en opencode/opencode.json
+
+# Ración de los planes con cupo, para que el mes alcance (puente/cupos.py). Medido el 2026-11-06: la semana del
+# plan Go se agotó con ~16 M de tokens y eso fue la mitad del mes (~32 M): sin ración, dos semanas se comen el mes.
+# Por familia: tokens (entrada + salida) por día, por semana (lunes a domingo) y por mes (últimos 30 días);
+# 0 o sin la clave = sin límite. Cuenta también lo que gastó el otro equipo. Se cambia aquí o en equipo.yaml.
+cupos:
+  go:
+    diario_tokens: 1500000
+    semanal_tokens: 7000000
+    mensual_tokens: 30000000
+
+# Lecciones (puente/lecciones.py, 2026-11-11): cuando una prueba falla, un modelo LOCAL escribe una lección de una
+# línea (con su cita comprobada en la salida) y las más parecidas entran en los encargos siguientes del proyecto.
+# gemma4:e4b fue el que mejor generalizó; si el equipo no lo tiene, usa ollama.modelo_lector.
+lecciones:
+  activas: true
+  modelo: gemma4:e4b
+
+# Definición de terminado (puente/terminado.py, tablero #94): al pasar la verificación, el modelo local revisa cada
+# criterio del encargo contra el diff. Sin «modelo», el de lecciones.
+terminado:
+  activo: true
+
+# Investigar a demanda (puente/investigar.py, MCP investigar_web): el código busca y lee SOLO en estos sitios; el
+# modelo local extrae con cita. Lo demás, a los asesores web (el dueño, 2026-11-14: seguridad). Sin «modelo», el lector.
+investigar:
+  sitios: [es.stackoverflow.com, stackoverflow.com]   # los dos por la API oficial de Stack Exchange
+
+# Lector de repos ajenos (puente/repos_ajenos.py, 2026-11-18): clona repos públicos de GitHub en datos/repos, índice sin
+# basura y grafo con Graphify (uvx, versión fija, sin modelo). La estructura la explica un modelo LOCAL (por omisión
+# ollama.modelo_lector, sin pensar); el código descarta las rutas que no existen.
+repos_ajenos:
+  modelo: ""
+
+# Vigilantes (puente/vigilantes.py, 2026-11-11): agentes pequeños con IA LOCAL (bonsai; o «colibri/…» si corre) que
+# miran una cosa y avisan: dejan el hallazgo en el tablero para Claude u OpenCode y una notificación de Windows.
+# tipo web: lee una página pública con Playwright y responde «pregunta». tipo pruebas: corre la verificación del
+# proyecto (o «comando») y resume lo que falló. cada_min: 0 = solo a pedido (panel o MCP «vigilar»).
+vigilantes:
+  - nombre: Pruebas de Neutron
+    tipo: pruebas
+    proyecto: orquestador
+    comando: .venv\Scripts\python.exe -m pyflakes servidor_mcp.py puente scripts tests
+    rol: revisar que el código de Neutron no tenga errores de nombres ni importaciones rotas
+    cada_min: 0
+  - nombre: Novedades de OpenCode
+    tipo: web
+    url: https://github.com/sst/opencode/releases
+    pregunta: ¿Cuál es la versión más reciente de OpenCode? Escríbela exactamente como aparece (por ejemplo v2.2.7) y di qué trae en una frase.
+    rol: estar al tanto de las versiones de OpenCode, que Neutron usa para delegar código
+    cada_min: 720
+
+gasto:                  # tope de las APIs de pago (0 = nada de pago). Se cambia desde el panel.
+  diario_usd: 1.0
+  mensual_usd: 10.0
+
+laboratorio:            # la jaula de lo que corre en el Laboratorio (puente/jaula.py)
+  memoria_mb: 2048      # entre todos los procesos del comando
+  procesos: 32          # frena una «bomba» de procesos
+  # Revisión local de HTML con Edge, sin red; la descripción visual es solo una pista.
+  revisar_paginas: true
+  # Al terminar una tarea se corren solo las pruebas de lo que tocó (2026-11-10: la suite completa tarda ~10 min
+  # y corría dos veces por tarea). La completa corre siempre al integrar. false = la completa también en la tarea.
+  pruebas_por_area: true
+  describir_capturas: true
+  revisar_temas: true          # si la página tiene tema claro/oscuro, también se captura en día
+
+ollama:
+  url: http://127.0.0.1:11434
+  modelo_resumen: qwen2.5-coder-32k   # se crea en setup.ps1 con num_ctx 32768
+  contexto_tokens: 32768
+  trozo_caracteres: 8000    # medido: con 24000 el 7B resumió solo la primera sección
+  # Paquete por significado para pedidos vagos (puente/semantica.py). Medido 2026-11-03 con 8 pedidos
+  # vagos: los embeddings solos aciertan el archivo en el top 3 en 6/8 (16 ms por consulta); con el
+  # lector pequeño eligiendo, 7/8 en ~1 s.
+  modelo_vectores: embeddinggemma-2
+  modelo_lector: bonsai-2:4b
+  modelo_vision: bonsai-2:4b
+  paquete_semantico: true
+  peso_palabras: 0.03       # se suma al coseno por cada palabra del pedido presente en el texto
+
+# Auditoría de seguridad local (puente/auditoria.py, MCP ollama_auditar). Nada sale de la máquina.
+# Medido 2026-10-26 (3 fallos plantados, 3 semillas): qwen2.5-coder encuentra más y califica mejor;
+# el modelo sin restricciones (abliterate) no se niega a temas ofensivos, pero detecta menos. Van los dos,
+# más un buscador fijo de secretos, y cada hallazgo se confirma contra la línea real.
+auditoria:
+  modelos:
+    - qwen2.5-coder:7b
+    - huihui_ai/qwen2.5-abliterate:7b-instruct
+  modelo_libre: huihui_ai/qwen2.5-abliterate:7b-instruct   # para explicar un ataque o una prueba de concepto
+
+nvidia:
+  url: https://integrate.api.nvidia.com/v1
+  modelo_resumen: openai/gpt-oss-20b
+  modelo_consulta: minimaxai/minimax-m3.1-flash
+  trozo_caracteres: 60000
+
+# Si un proyecto no está en proyectos.yaml, se trata así:
+privacidad_por_defecto: permite_nube
+
+# Consejo de IAs por API (puente/consejo.py): crítica en paralelo de 2-3 modelos gratis
+consejo:
+  modelos: [nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash]   # NVIDIA, gratis
+  modelos_locales: [qwen2.5-coder:7b]                         # Ollama, para proyectos solo_local
+  max_palabras: 250
+# Además de nvidia/… se pueden pedir, con el prefijo, en «modelos» o al consultar:
+#   gemini/<modelo>    por defecto gemini-3.8-flash    (llave GEMINI_API_KEY; su capa gratis puede usar tus datos)
+#   mistral/<modelo>   por defecto mistral-small-latest (llave MISTRAL_API_KEY; su modo gratis puede usar tus datos)
+# No se ponen por defecto: los datos de tus proyectos solo salen a Google o Mistral si los eliges.
+# En un proyecto solo_local se usa únicamente modelos_locales, pase lo que pase.
+
+# Cómo te llaman los agentes al presentarse ante otras IAs. Ponlo en equipo.yaml de cada equipo (no viaja por git).
+persona: ""
+
+# Navegador de asesores dentro de la app (puente/asesores_web.py): ChatGPT, DeepSeek, Gemini
+# y Mistral con la sesión que el dueño inicia a mano. Va apagado por defecto
+# (cada dueño decide con sus cuentas): se enciende en equipo.yaml, junto a este proyecto.
+asesores_web:
+  activo: false
+  cortesia: true        # cada mensaje con saludo, presentación y agradecimiento (variados): amable y menos «robot»
+  ritmo_s: 20           # al menos esto entre dos consultas a la misma plataforma
+  intervalo_s: 2        # cada cuánto se pregunta «¿terminó?»
+  tiempo_max_s: 90      # tiempo máximo de una consulta
+  igual_s: 8            # respuesta idéntica a la anterior: se acepta tras este tiempo sin cambios
+  cerrar_tras_min: 15   # una pestaña sin usar este tiempo se cierra (libera memoria; la sesión queda). 0 = nunca
+
+# Skills a demanda para las tareas de OpenCode (puente/skills_tarea.py, 2026-11-23): solo las que pide cada tarea,
+# copiadas a su carpeta con un índice corto (las lee si las necesita). Las nombradas en el encargo entran siempre.
+skills_tarea:
+  activo: true
+  maximo: 2
+  minimo: 0.35

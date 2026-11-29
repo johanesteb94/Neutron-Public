@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de Neutron</title>
+<!-- Guía de uso y configuración de Neutron (skill diseno: sin internet, fuentes del sistema, día y noche).
+     Se abre con doble clic; ← → o la rueda del ratón pasan de lámina. -->
+<style>
+:root{
+  --fondo:#f3f1fa; --superficie:#ffffff; --superficie-2:#ebe7f6; --texto:#211d33; --texto-suave:#5b5574;
+  --borde:#d9d3ea; --acento:#5b45c4; --sobre-acento:#fff; --ok:#1f7a5a; --aviso:#8a5a00; --codigo:#2e2a45;
+  --codigo-fondo:#f1eefb; --r:14px; --letra:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,monospace;
+}
+:root[data-tema="oscuro"]{--fondo:#16131f;--superficie:#211d2f;--superficie-2:#2b2640;--texto:#f1eefa;--texto-suave:#b8b0d2;
+  --borde:#3a3454;--acento:#b39dff;--sobre-acento:#16131f;--ok:#7fe0bb;--aviso:#f2cb7a;--codigo:#e9e4ff;--codigo-fondo:#2b2640}
+@media (prefers-color-scheme:dark){:root[data-tema="auto"]{--fondo:#16131f;--superficie:#211d2f;--superficie-2:#2b2640;
+  --texto:#f1eefa;--texto-suave:#b8b0d2;--borde:#3a3454;--acento:#b39dff;--sobre-acento:#16131f;--ok:#7fe0bb;--aviso:#f2cb7a;
+  --codigo:#e9e4ff;--codigo-fondo:#2b2640}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--fondo);color:var(--texto);font:17px/1.55 var(--letra)}
+main{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+section{min-height:100vh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.lamina{width:min(1000px,100%)}
+.num{color:var(--acento);font-weight:700;font-size:.85rem;letter-spacing:.02em}
+h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:.2em 0 .3em;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.1;margin:.2em 0 .6em;letter-spacing:-.01em}
+p{margin:.4em 0 .8em;max-width:70ch}
+.sub{color:var(--texto-suave)}
+.grilla{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.caja{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r);padding:16px 18px}
+.caja h3{margin:0 0 6px;font-size:1.05rem}
+.caja p{margin:0;color:var(--texto-suave);font-size:.95rem}
+ol.pasos{counter-reset:p;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.pasos li{counter-increment:p;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r);padding:14px 16px 14px 58px;position:relative}
+ol.pasos li::before{content:counter(p);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;
+  background:var(--acento);color:var(--sobre-acento);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+code,pre{font-family:var(--mono);font-size:.88em;color:var(--codigo);background:var(--codigo-fondo);border-radius:6px}
+code{padding:1px 6px}
+pre{padding:12px 14px;overflow-x:auto;border:1px solid var(--borde);margin:.6em 0}
+table{width:100%;border-collapse:collapse;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--borde);vertical-align:top}
+th{background:var(--superficie-2);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+.nota{border-left:4px solid var(--aviso);background:var(--superficie);padding:10px 14px;border-radius:0 var(--r) var(--r) 0;margin:14px 0}
+.ok{border-left-color:var(--ok)}
+.marca{display:inline-grid;grid-template-columns:repeat(5,10px);gap:2px;margin-bottom:10px}
+.marca i{width:10px;height:10px;background:var(--acento);border-radius:2px}
+.marca i.v{background:transparent}
+nav{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
+nav a{width:12px;height:12px;border-radius:50%;background:var(--borde);display:block}
+nav a.activa{background:var(--acento)}
+nav a:focus-visible,.tema:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.tema{position:fixed;left:16px;bottom:16px;font:inherit;font-size:.85rem;color:var(--texto);background:var(--superficie);
+  border:1px solid var(--borde);border-radius:999px;padding:6px 12px;cursor:pointer;z-index:2}
+.pie{position:fixed;right:16px;bottom:16px;color:var(--texto-suave);font-size:.8rem}
+@media (max-width:600px){nav{display:none} section{padding:28px 16px}}
+@media (prefers-reduced-motion:reduce){main{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav id="puntos" aria-label="Láminas"></nav>
+<button class="tema" id="tema" type="button">Tema: automático</button>
+<span class="pie">← → para avanzar</span>
+<main id="laminas">
+
+<section id="inicio"><div class="lamina">
+  <div class="marca" aria-hidden="true"><i></i><i class="v"></i><i class="v"></i><i class="v"></i><i></i><i></i><i></i><i class="v"></i><i class="v"></i><i></i><i></i><i class="v"></i><i></i><i class="v"></i><i></i><i></i><i class="v"></i><i class="v"></i><i></i><i></i><i></i><i class="v"></i><i class="v"></i><i class="v"></i><i></i></div>
+  <p class="num">GUÍA RÁPIDA</p>
+  <h1>Neutron</h1>
+  <p class="sub" style="font-size:1.2rem">Un equipo de inteligencias artificiales que trabaja en tu propio computador: tú pides, Claude decide, OpenCode programa y unos ayudantes pequeños revisan. Todo pasa en tu equipo y nada se publica sin tu permiso.</p>
+  <div class="grilla" style="margin-top:22px">
+    <div class="caja"><h3>Qué vas a ver</h3><p>Cómo instalarlo, configurarlo, conectarlo con Claude Code y OpenCode, y qué puertos usa.</p></div>
+    <div class="caja"><h3>Qué necesitas</h3><p>Windows 10 u 11. No hace falta ser administrador.</p></div>
+  </div>
+</div></section>
+
+<section id="instalar"><div class="lamina">
+  <p class="num">1 · INSTALAR</p>
+  <h2>Un solo archivo, sin permisos de administrador</h2>
+  <ol class="pasos">
+    <li>Doble clic en <code>NeutronSetup-&lt;fecha&gt;.exe</code>.</li>
+    <li>Elige la carpeta (si tienes un disco <code>E:</code>, te propone <code>E:\Neutron</code>; mejor no en <code>C:</code> si tienes poco espacio).</li>
+    <li>Al terminar se abre Neutron. Para actualizar: el instalador nuevo encima; tus datos, proyectos y llaves se conservan.</li>
+  </ol>
+  <div class="caja" style="margin-top:14px"><h3>Qué queda en la carpeta</h3>
+    <p><code>Neutron.exe</code> (la app) · <code>neutron-mcp.exe</code> (la conexión con Claude Code y OpenCode) · <code>skill\</code> (las instrucciones para las IA) · <code>herramientas\hve</code> (video local) · <code>config\</code> · y, al usarlo, <code>datos\</code>, <code>contexto\</code>, <code>worktrees\</code>.</p></div>
+</div></section>
+
+<section id="primer"><div class="lamina">
+  <p class="num">2 · PRIMER ARRANQUE</p>
+  <h2>El Doctor te dice qué falta</h2>
+  <p>Abre <b>Doctor</b> en el panel: revisa el equipo y ofrece arreglos. Lo que conviene tener:</p>
+  <div class="grilla">
+    <div class="caja"><h3>Ollama</h3><p>Los modelos pequeños que revisan en tu equipo. Recomendados: <code>bonsai-2:4b</code>, <code>embeddinggemma-2</code>, <code>gemma4:e4b</code>. El Doctor los descarga.</p></div>
+    <div class="caja"><h3>OpenCode</h3><p>El que escribe el código de las tareas. Usa primero modelos gratis; los de pago solo con tu llave.</p></div>
+    <div class="caja"><h3>Llaves (opcional)</h3><p>En <b>Doctor → Llaves</b>: Gemini, DeepSeek, NVIDIA… Se guardan en tu equipo y el panel nunca las muestra.</p></div>
+    <div class="caja"><h3>Video local (opcional)</h3><p>Node.js 22.12 o más nuevo, Google Chrome y FFmpeg (<code>winget install Gyan.FFmpeg</code>).</p></div>
+  </div>
+</div></section>
+
+<section id="conectar"><div class="lamina">
+  <p class="num">3 · CONECTAR CLAUDE CODE Y OPENCODE</p>
+  <h2>Se conecta solo al abrir la app</h2>
+  <p>La primera vez que abres Neutron:</p>
+  <ol class="pasos">
+    <li>Copia sus <b>skills</b> a <code>%USERPROFILE%\.claude\skills</code>. Claude Code y OpenCode leen las dos de ahí.</li>
+    <li>Registra el servidor <b>MCP</b> <code>orq-puente</code> en Claude Code (<code>%USERPROFILE%\.claude.json</code>).</li>
+    <li>Registra <code>neutron</code> en OpenCode (<code>%USERPROFILE%\.config\opencode\opencode.json</code>, guarda un respaldo antes).</li>
+  </ol>
+  <p style="margin-top:14px">Si algo no quedó, a mano, desde la carpeta de Neutron:</p>
+  <pre>neutron-mcp.exe --instalar      # conectar con Claude Code y OpenCode
+neutron-mcp.exe --doctor        # el diagnóstico (--llaves para probarlas)</pre>
+  <div class="nota ok">Para comprobarlo: abre Claude Code de nuevo y escribe <code>/mcp</code>: debe aparecer <code>orq-puente</code>. En OpenCode, ábrelo de nuevo y Neutron aparece entre sus herramientas.</div>
+</div></section>
+
+<section id="skills"><div class="lamina">
+  <p class="num">4 · LAS SKILLS</p>
+  <h2>Van dentro del instalador</h2>
+  <p>No hay que pasarlas aparte: viajan en <code>skill\</code> y la app las instala sola. Cada una le enseña algo a la IA:</p>
+  <table>
+    <tr><th>Skill</th><th>Para qué</th></tr>
+    <tr><td><code>neutron</code></td><td>Cómo usar Neutron: delegar código, revisar, el Laboratorio, la oficina, el video local.</td></tr>
+    <tr><td><code>preparar-encargo</code></td><td>Escribir un pedido de código claro para que salga al primer intento.</td></tr>
+    <tr><td><code>desarrollo-seguro</code></td><td>Las reglas para construir software para quien no programa.</td></tr>
+    <tr><td><code>diseno</code>, <code>frontend-design</code>, <code>ui-ux-pro-max</code></td><td>Que las páginas se vean bien: colores, letra, día y noche, celular.</td></tr>
+    <tr><td><code>ias-web</code></td><td>Pedir segundas opiniones a ChatGPT, Gemini o DeepSeek con tu propia sesión.</td></tr>
+    <tr><td><code>codex</code></td><td>Usar Codex CLI con tu plan de ChatGPT (lo instalas e inicias sesión tú).</td></tr>
+  </table>
+</div></section>
+
+<section id="usar"><div class="lamina">
+  <p class="num">5 · CÓMO SE USA</p>
+  <h2>Dos maneras de pedir</h2>
+  <div class="grilla">
+    <div class="caja"><h3>Desde el panel</h3><p><b>Pedir a Neutron</b>: escribe lo que quieres con tus palabras. <b>Por aprobar</b>: lo que espera tu mirada. <b>Laboratorio</b>: ver correr lo que se hizo, aceptarlo o descartarlo. <b>Resumen</b>: la oficina con tus ayudantes trabajando.</p></div>
+    <div class="caja"><h3>Desde Claude Code</h3><p>Háblale normal: «Neutron, delega esto a OpenCode», «¿qué está pendiente?», «revisa cómo se ve esta página», «haz una animación de 5 segundos de…».</p></div>
+  </div>
+  <div class="nota">Lo que hace una IA es una <b>propuesta</b>: Neutron la prueba en una copia aparte y tú decides si entra a tu proyecto. Publicar, borrar o gastar siempre lo aprueba una persona.</div>
+</div></section>
+
+<section id="puertos"><div class="lamina">
+  <p class="num">6 · PUERTOS</p>
+  <h2>Todo escucha solo en tu equipo</h2>
+  <p>Cada servicio usa la dirección <code>127.0.0.1</code>, que solo existe dentro de tu computador: nada queda abierto a tu red ni a internet y no hay que tocar el firewall.</p>
+  <table>
+    <tr><th>Servicio</th><th>Puerto</th><th>Qué es</th></tr>
+    <tr><td>Panel</td><td><code>8757</code></td><td>La ventana de Neutron (también en el navegador: http://127.0.0.1:8757)</td></tr>
+    <tr><td>Broker</td><td><code>8762</code></td><td>Guarda las llaves de pago: OpenCode las usa sin verlas, con tope de gasto</td></tr>
+    <tr><td>OpenCode</td><td>el de su configuración</td><td>El que programa las tareas</td></tr>
+    <tr><td>Vista previa</td><td>uno libre</td><td>Muestra bocetos HTML aislados</td></tr>
+    <tr><td>Ollama</td><td><code>11434</code></td><td>Los modelos pequeños (si lo instalas)</td></tr>
+    <tr><td>Colibri</td><td><code>8000</code></td><td>Solo si lo usas (modelos grandes locales)</td></tr>
+  </table>
+  <p class="sub">Si otro programa ya usa el 8757, cámbialo en <code>config\orquestador.yaml</code> (<code>panel: puerto:</code>).</p>
+</div></section>
+
+<section id="privacidad"><div class="lamina">
+  <p class="num">7 · PRIVACIDAD</p>
+  <h2>Qué sale de tu equipo y qué no</h2>
+  <div class="grilla">
+    <div class="caja"><h3>No sale</h3><p>Los proyectos marcados <code>solo_local</code>: ni a la nube ni a las IA web. Tus llaves no se muestran ni se comparten.</p></div>
+    <div class="caja"><h3>Sale solo si lo usas</h3><p>Los modelos de OpenCode, las APIs con tus llaves, las IA web con tu sesión.</p></div>
+    <div class="caja"><h3>Consultas pequeñas</h3><p>OSV.dev (revisar dependencias), Stack Overflow (buscar un dato) y la página de novedades de OpenCode, cada 12 horas.</p></div>
+  </div>
+  <div class="nota">Si tienes OneDrive con una carpeta «Neutron memorias», Neutron guarda allí tus memorias, contexto y llaves para usarlos en otro equipo. Sin esa carpeta, no sincroniza nada.</div>
+</div></section>
+
+<section id="problemas"><div class="lamina">
+  <p class="num">8 · SI ALGO FALLA</p>
+  <h2>Primero, el Doctor</h2>
+  <table>
+    <tr><th>Pasa esto</th><th>Haz esto</th></tr>
+    <tr><td>Claude Code no ve a Neutron</td><td><code>neutron-mcp.exe --instalar</code> y vuelve a abrir Claude Code</td></tr>
+    <tr><td>Los ayudantes «no hacen nada»</td><td>Revisa que Ollama esté abierto (Doctor lo dice)</td></tr>
+    <tr><td>El video dice «Ollama está usando la tarjeta»</td><td>Espera o pide liberar la GPU (la IA lo hace sola si se lo dices)</td></tr>
+    <tr><td>El panel no abre</td><td>Otro programa usa el puerto 8757: cámbialo en <code>config\orquestador.yaml</code></td></tr>
+    <tr><td>Quiero empezar de cero</td><td>Desinstala desde Windows; <code>datos\</code> y <code>contexto\</code> se conservan hasta que los borres tú</td></tr>
+  </table>
+  <p class="sub" style="margin-top:16px">¿Funcionó? ¿Algo confuso? Cuéntaselo a quien te pasó Neutron: cada prueba lo mejora.</p>
+</div></section>
+
+</main>
+<script>
+const main = document.getElementById("laminas"), secciones = [...document.querySelectorAll("section")];
+const nav = document.getElementById("puntos");
+nav.innerHTML = secciones.map((s, i) => `<a href="#${s.id}" aria-label="Lámina ${i + 1}"></a>`).join("");
+const puntos = [...nav.children];
+const obs = new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) puntos.forEach((p, i) => p.classList.toggle("activa", secciones[i] === x.target)); }), {root: main, threshold: .6});
+secciones.forEach(s => obs.observe(s));
+const actual = () => secciones.findIndex(s => Math.abs(s.getBoundingClientRect().top) < innerHeight / 2);
+document.addEventListener("keydown", e => {
+  const i = actual(), d = ["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key) ? 1 : ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 0;
+  if (!d) return;
+  e.preventDefault();
+  secciones[Math.max(0, Math.min(secciones.length - 1, i + d))].scrollIntoView();
+});
+const ORDEN = ["auto", "claro", "oscuro"], NOMBRE = {auto: "automático", claro: "claro", oscuro: "oscuro"};
+document.getElementById("tema").onclick = ev => {
+  const r = document.documentElement, n = ORDEN[(ORDEN.indexOf(r.dataset.tema) + 1) % 3];
+  r.dataset.tema = n; ev.currentTarget.textContent = `Tema: ${NOMBRE[n]}`;
+};
+</script>
+</body>
+</html>

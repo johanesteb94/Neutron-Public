@@ -1,0 +1,22 @@
+# Comprobaciones obligatorias de esta plantilla. Neutron las ejecuta al terminar
+# un cambio: si alguna falla, la tarea se considera fallida. No las edites.
+
+checks:
+  - nombre: "Las pruebas pasan"
+    tipo: comando
+    comando: "python -m pytest -q"
+    critico: true
+  - nombre: "Procesa el ejemplo"
+    tipo: comando
+    comando: "python procesar.py --entrada ejemplo/entrada --salida salida"
+    critico: true
+  - nombre: "Deja el resumen"
+    tipo: archivo
+    ruta: "salida/resumen.csv"
+    critico: true
+
+# Rutas que el agente no puede modificar.
+protegidos:
+  - tests/
+  - checks.yaml
+  - neutron.yaml

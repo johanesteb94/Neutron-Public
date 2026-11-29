@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirar a la IA local</title>
+<style>
+:root{
+  --fondo:#f6f3ec; --superficie:#fffdf8; --superficie-2:#f0ebe0; --borde:#ddd5c7; --texto:#2a2520;
+  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff; --ok:#2f6b3a; --aviso:#8a6100; --error:#a3332a;
+  --marca:#ffe27a; --foco:#8a5a2b;
+}
+:root[data-tema="noche"]{
+  --fondo:#17161c; --superficie:#232128; --superficie-2:#2c2932; --borde:#413c48; --texto:#f2eee8;
+  --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c; --ok:#8fd19e; --aviso:#f0c674; --error:#ff9b8f;
+  --marca:#6b5a12; --foco:#e0b07a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="dia"]){
+    --fondo:#17161c; --superficie:#232128; --superficie-2:#2c2932; --borde:#413c48; --texto:#f2eee8;
+    --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c; --ok:#8fd19e; --aviso:#f0c674; --error:#ff9b8f;
+    --marca:#6b5a12; --foco:#e0b07a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.marco{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.15;margin:0}
+h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:0}
+.suave{color:var(--texto-suave)}
+header p{margin-top:6px;max-width:72ch}
+.tarjeta{background:var(--superficie);border:1px solid var(--borde);border-radius:16px;padding:16px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+input[type=text]{flex:1 1 320px;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);
+  background:var(--superficie);color:var(--texto);font:inherit}
+button,select{font:inherit;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--borde);
+  background:var(--superficie);color:var(--texto);cursor:pointer}
+button.principal{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento);font-weight:600}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.nota{font-size:.9rem;color:var(--texto-suave);margin-bottom:16px}
+.rejilla{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:16px;align-items:start}
+@media (max-width:900px){.rejilla{grid-template-columns:1fr} ol.pasos{max-height:none}}
+a{color:var(--acento);text-underline-offset:3px}
+ol.pasos{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:70vh;overflow:auto}
+ol.pasos li{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:.92rem;padding:6px 0;border-top:1px solid var(--borde)}
+ol.pasos li:first-child{border-top:0}
+ol.pasos .t{display:block;color:var(--texto-suave);font-size:.8rem}
+.ok{color:var(--ok)} .mal{color:var(--error)} .aviso{color:var(--aviso)}
+.fuentes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fuentes button{min-height:40px;padding:6px 12px;font-size:.9rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fuentes button[aria-pressed=true]{border-color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}
+.estado{font-weight:600;margin:4px 0 10px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--texto-suave);margin-bottom:10px}
+mark{background:var(--marca);color:inherit;padding:0 2px;border-radius:3px}
+.trozo{white-space:pre-wrap;word-break:break-word;font-size:.92rem;padding:10px 12px;border-left:4px solid transparent;
+  background:var(--superficie-2);border-radius:8px;margin-bottom:10px;max-height:46vh;overflow:auto}
+.trozo.leyendo{border-left-color:var(--acento)}
+.trozo .rotulo{display:block;font-size:.8rem;font-weight:600;color:var(--texto-suave);margin-bottom:4px;white-space:normal}
+.inventadas li{text-decoration:line-through;color:var(--error);margin-bottom:4px}
+.respuesta{border-left:4px solid var(--acento);padding:6px 12px;margin:10px 0;background:var(--superficie-2);border-radius:8px}
+details{margin:8px 0 12px}
+details img{max-width:100%;border:1px solid var(--borde);border-radius:8px;margin-top:8px}
+summary{cursor:pointer;min-height:32px}
+.vacio{padding:24px 8px;text-align:center;color:var(--texto-suave)}
+.fila-sesiones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.fila-sesiones select{flex:1 1 240px;max-width:100%}
+@media (prefers-reduced-motion:no-preference){.pulso{animation:pulso 1.2s ease-in-out infinite}
+  @keyframes pulso{50%{opacity:.45}}}
+</style>
+</head>
+<body>
+<main class="marco">
+  <header>
+    <h1>👀 Mirar a la IA local investigar</h1>
+    <p class="suave">La IA local no maneja el navegador: Neutron busca y abre cada página, y le pasa el texto. Aquí ves
+      ese mismo texto, lo que la IA subrayó como prueba (en amarillo) y lo que dijo sin que estuviera en la página
+      (tachado: Neutron lo descarta).</p>
+  </header>
+  <form id="formulario">
+    <input id="pregunta" type="text" placeholder="¿Qué quieres averiguar? Por ejemplo: ¿cómo leo un CSV con pandas?"
+           aria-label="Pregunta" autocomplete="off">
+    <button id="empezar" class="principal" type="submit">Investigar y mirar</button>
+  </form>
+  <p class="nota" id="sitios">Cargando…</p>
+  <div class="fila-sesiones">
+    <label for="sesiones" class="suave">Ver otra vez:</label>
+    <select id="sesiones" aria-label="Investigaciones anteriores"></select>
+  </div>
+  <div class="rejilla">
+    <section class="tarjeta" aria-live="polite">
+      <h2>Paso a paso</h2>
+      <ol class="pasos" id="pasos"><li class="vacio">Escribe una pregunta para empezar.</li></ol>
+    </section>
+    <section class="tarjeta">
+      <h2>Lo que está leyendo</h2>
+      <div class="fuentes" id="fuentes" role="group" aria-label="Páginas"></div>
+      <div id="lectura"><p class="vacio">Aquí aparece la página que la IA está leyendo.</p></div>
+    </section>
+  </div>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var estado = {id: "", desde: 0, fuentes: {}, orden: [], elegida: "", reloj: null, terminado: false};
+
+  function api(url, cuerpo){
+    return fetch(url, {method: cuerpo ? "POST" : "GET",
+      headers: cuerpo ? {"X-Orq": "1", "Content-Type": "application/json"} : {"X-Orq": "1"},
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined})
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){
+        if (!r.ok) throw new Error(d.detail || "No se pudo"); return d; }); });
+  }
+  function el(tag, clase, texto){ var n = document.createElement(tag); if (clase) n.className = clase;
+    if (texto !== undefined) n.textContent = texto; return n; }
+  function corto(url){ try { var u = new URL(url); return u.hostname + u.pathname.slice(0, 40); } catch(e){ return url; } }
+
+  function cargarSesiones(seleccion){
+    api("/api/mirar").then(function(d){
+      $("sitios").textContent = "Busca solo en: " + (d.sitios || []).join(", ") +
+        ". Lo demás se pregunta a las IAs web. Una investigación tarda de 30 segundos a 2 minutos.";
+      var s = $("sesiones"); s.textContent = "";
+      var vacia = el("option", "", d.sesiones.length ? "Elige una…" : "Todavía no hay investigaciones"); vacia.value = "";
+      s.appendChild(vacia);
+      d.sesiones.forEach(function(x){ var o = el("option", "", x.pregunta + (x.terminado ? "" : " (en curso)"));
+        o.value = x.id; if (x.id === seleccion) o.selected = true; s.appendChild(o); });
+      if (d.ocupado && !estado.id && d.sesiones[0] && !d.sesiones[0].terminado) seguir(d.sesiones[0].id);
+    }).catch(function(e){ $("sitios").textContent = "No pude leer el estado: " + e.message; });
+  }
+
+  function seguir(id){
+    if (estado.reloj) clearTimeout(estado.reloj);
+    estado = {id: id, desde: 0, fuentes: {}, orden: [], elegida: "", reloj: null, terminado: false};
+    $("pasos").textContent = ""; $("fuentes").textContent = "";
+    $("lectura").innerHTML = '<p class="vacio pulso">Empezando…</p>';
+    try { history.replaceState(null, "", "/mirar?id=" + encodeURIComponent(id)); } catch(e){}
+    pedir();
+  }
+
+  function pedir(){
+    var id = estado.id;
+    api("/api/mirar/" + encodeURIComponent(id) + "?desde=" + estado.desde).then(function(d){
+      if (id !== estado.id) return;
+      d.eventos.forEach(aplicar);
+      estado.desde = d.siguiente;
+      pintarLectura();
+      if (d.terminado){ estado.terminado = true; $("empezar").disabled = false; cargarSesiones(id); }
+      else estado.reloj = setTimeout(pedir, 800);
+    }).catch(function(e){ paso("⚠", "No pude seguir la investigación: " + e.message, "", "mal"); });
+  }
+
+  function paso(icono, texto, t, clase){
+    var li = el("li"); li.appendChild(el("span", "", icono));
+    var cuerpo = el("span", clase || ""); cuerpo.textContent = texto;
+    if (t !== "" && t !== undefined) cuerpo.appendChild(el("span", "t", t + " s"));
+    li.appendChild(cuerpo); $("pasos").appendChild(li); li.scrollIntoView({block: "nearest"});
+  }
+
+  function fuente(url){
+    if (!estado.fuentes[url]){
+      estado.fuentes[url] = {url: url, titulo: "", texto: "", captura: 0, citas: [], respuestas: [], trozo: 0,
+        trozos: [], estado: "abriendo"};
+      estado.orden.push(url);
+    }
+    return estado.fuentes[url];
+  }
+
+  function aplicar(e){
+    var f;
+    switch (e.tipo){
+      case "inicio": paso("❓", "Pregunta: " + e.pregunta, e.t); $("pregunta").value = e.pregunta; break;
+      case "buscar": paso("🔎", "Neutron busca «" + e.consulta + "» en " + (e.sitios || []).join(", "), e.t); break;
+      case "candidatas":
+        var buenas = e.lista.filter(function(c){ return !c.error; });
+        paso("📋", buenas.length ? "Encontró " + buenas.length + " página(s): " + buenas.map(function(c){
+          return c.titulo || corto(c.url); }).join(" · ") : "No encontró páginas.", e.t, buenas.length ? "" : "aviso");
+        break;
+      case "abrir": f = fuente(e.url); f.titulo = e.titulo || f.titulo;
+        paso("🌐", "Abre " + (e.titulo || corto(e.url)), e.t);
+        if (!estado.elegida || estado.fuentes[estado.elegida].estado === "lista") estado.elegida = e.url;
+        break;
+      case "leida": f = fuente(e.url); f.titulo = e.titulo || f.titulo; f.texto = e.texto || ""; f.captura = e.captura || 0;
+        f.estado = "leyendo"; estado.elegida = e.url;
+        paso("📄", "Sacó el texto de la página (" + f.texto.length.toLocaleString("es") + " caracteres) y se lo pasa a la IA", e.t);
+        break;
+      case "pensando": f = fuente(e.url); f.trozo = e.trozo; f.trozos[e.trozo - 1] = [e.desde, e.hasta];
+        paso("🧠", "La IA lee el trozo " + e.trozo + " de " + e.de + " y busca la respuesta", e.t); break;
+      case "sin_respuesta": paso("…", "La IA no respondió en ese trozo (" + e.error + ")", e.t, "aviso"); break;
+      case "cita": f = fuente(e.url); f.citas.push({cita: e.cita, comprobada: e.comprobada});
+        paso(e.comprobada ? "✅" : "❌", (e.comprobada ? "Cita comprobada: «" : "Inventada, se descarta: «") +
+          e.cita.slice(0, 140) + (e.cita.length > 140 ? "…" : "") + "»", e.t, e.comprobada ? "ok" : "mal");
+        break;
+      case "respuesta": f = fuente(e.url); f.respuestas.push({texto: e.respuesta, vale: e.vale}); break;
+      case "fuente": f = fuente(e.url); f.estado = "lista";
+        paso(e.responde ? "📌" : "🤷", e.responde ? "Esta página sí responde (" + e.citas.length + " cita(s) comprobada(s))"
+          : "Esta página no responde la pregunta", e.t, e.responde ? "ok" : "");
+        break;
+      case "error": f = fuente(e.url); f.estado = "error"; f.error = e.error;
+        paso("🚫", "No se pudo leer " + corto(e.url) + ": " + e.error, e.t, "mal"); break;
+      case "fin":
+        if (e.error) paso("⚠", "Se detuvo: " + e.error, e.t, "mal");
+        else paso("🏁", "Terminó: " + e.utiles + " de " + e.total + " página(s) respondieron con pruebas", e.t,
+          e.utiles ? "ok" : "aviso");
+        break;
+    }
+  }
+
+  function marcas(texto, citas){
+    // Rangos donde aparece cada cita comprobada (espacios flexibles, sin importar mayúsculas)
+    var rangos = [];
+    citas.forEach(function(c){
+      if (!c.comprobada) return;
+      var patron = c.cita.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+      if (!patron) return;
+      try { var re = new RegExp(patron, "gi"), m; while ((m = re.exec(texto))){ rangos.push([m.index, m.index + m[0].length]);
+        if (!m[0].length) break; } } catch(e){}
+    });
+    rangos.sort(function(a, b){ return a[0] - b[0]; });
+    var frag = document.createDocumentFragment(), pos = 0;
+    rangos.forEach(function(r){ if (r[0] < pos) return;
+      frag.appendChild(document.createTextNode(texto.slice(pos, r[0])));
+      frag.appendChild(el("mark", "", texto.slice(r[0], r[1]))); pos = r[1]; });
+    frag.appendChild(document.createTextNode(texto.slice(pos)));
+    return frag;
+  }
+
+  function pintarLectura(){
+    var caja = $("fuentes"); caja.textContent = "";
+    estado.orden.forEach(function(url){
+      var f = estado.fuentes[url];
+      var b = el("button", "", (f.estado === "lista" ? "✓ " : f.estado === "error" ? "✗ " : "… ") + (f.titulo || corto(url)));
+      b.type = "button"; b.title = url; b.setAttribute("aria-pressed", url === estado.elegida ? "true" : "false");
+      b.addEventListener("click", function(){ estado.elegida = url; pintarLectura(); });
+      caja.appendChild(b);
+    });
+    var lectura = $("lectura"), f = estado.fuentes[estado.elegida];
+    lectura.textContent = "";
+    if (!f){ lectura.appendChild(el("p", "vacio" + (estado.terminado ? "" : " pulso"),
+      estado.terminado ? "No se leyó ninguna página." : "Buscando páginas…")); return; }
+    var titulo = el("p", "estado"); var enlace = el("a", "", f.titulo || f.url); enlace.href = f.url;
+    enlace.target = "_blank"; enlace.rel = "noopener noreferrer"; titulo.appendChild(enlace); lectura.appendChild(titulo);
+    var linea = f.estado === "error" ? "No se pudo leer: " + (f.error || "")
+      : f.estado === "lista" ? "Terminó de leer esta página."
+      : f.trozo ? "La IA está leyendo el trozo " + f.trozo + "…" : "Abriendo la página…";
+    lectura.appendChild(el("p", f.estado === "lista" || f.estado === "error" ? "suave" : "suave pulso", linea));
+    if (f.captura){
+      var det = el("details"); det.appendChild(el("summary", "", "Cómo se veía la página (la IA no ve esto)"));
+      var img = el("img"); img.alt = "Captura de " + (f.titulo || f.url); img.loading = "lazy";
+      img.src = "/mirar/captura/" + encodeURIComponent(estado.id) + "/" + f.captura; det.appendChild(img);
+      lectura.appendChild(det);
+    }
+    if (f.texto){
+      var ley = el("div", "leyenda");
+      ley.appendChild(el("span", "", "Lo que la IA recibe: solo este texto"));
+      var m = el("span"); m.appendChild(el("mark", "", "amarillo")); m.appendChild(document.createTextNode(" = su prueba, está en la página"));
+      ley.appendChild(m); lectura.appendChild(ley);
+      var trozos = f.trozos.length ? f.trozos : [[0, f.texto.length]];
+      trozos.forEach(function(r, i){
+        if (!r) return;
+        var bloque = el("div", "trozo" + (f.estado !== "lista" && f.trozo === i + 1 ? " leyendo" : ""));
+        bloque.appendChild(el("span", "rotulo", "Trozo " + (i + 1) + (f.estado !== "lista" && f.trozo === i + 1 ? " · leyendo ahora" : "")));
+        bloque.appendChild(marcas(f.texto.slice(r[0], r[1]), f.citas));
+        lectura.appendChild(bloque);
+      });
+    }
+    f.respuestas.filter(function(r){ return r.texto; }).forEach(function(r){
+      var p = el("p", "respuesta", (r.vale ? "La IA dice (con prueba): " : "La IA dijo, SIN prueba (no cuenta): ") + r.texto);
+      if (!r.vale) p.classList.add("mal");
+      lectura.appendChild(p);
+    });
+    var malas = f.citas.filter(function(c){ return !c.comprobada; });
+    if (malas.length){
+      lectura.appendChild(el("p", "estado mal", "Lo que dijo y no está en la página (se descarta):"));
+      var ul = el("ul", "inventadas"); malas.forEach(function(c){ ul.appendChild(el("li", "", c.cita)); });
+      lectura.appendChild(ul);
+    }
+  }
+
+  $("formulario").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var pregunta = $("pregunta").value.trim();
+    if (pregunta.length < 5){ $("pregunta").focus(); return; }
+    $("empezar").disabled = true;
+    api("/api/mirar/investigar", {pregunta: pregunta}).then(function(d){ seguir(d.id); cargarSesiones(d.id); })
+      .catch(function(e){ $("empezar").disabled = false; paso("⚠", e.message, "", "mal"); });
+  });
+  $("sesiones").addEventListener("change", function(){ if (this.value) seguir(this.value); });
+
+  var inicial = new URLSearchParams(location.search).get("id");
+  cargarSesiones(inicial || "");
+  if (inicial) seguir(inicial);
+})();
+</script>
+</body>
+</html>

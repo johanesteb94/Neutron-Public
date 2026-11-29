@@ -1,0 +1,27 @@
+# Secretos y entorno: nunca al repositorio
+.env
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+
+# Estado de cada equipo
+datos/
+worktrees/
+cache-uv/
+
+# Lo que se genera o es personal
+dist/
+releases/
+bandeja/
+contexto/
+memorias-claude/
+sandbox/
+
+# De cada dueño: su configuración, sus proyectos y lo que se construye
+equipo.yaml
+mis-proyectos/
+app/
+app-viejo-*/
+build/
+.venv-*/

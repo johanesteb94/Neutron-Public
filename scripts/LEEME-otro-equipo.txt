@@ -1,0 +1,28 @@
+NEUTRON PARA LLEVAR — cómo dejarlo andando en otro equipo
+==========================================================
+
+En esta carpeta va el instalador de Neutron. Es todo lo que necesitas llevar: tus llaves,
+proyectos, memorias, tablero y lecciones llegan solos por OneDrive (carpeta «Neutron memorias»).
+
+1. Instala Neutron
+   - Abre NeutronSetup-<fecha>.exe. No pide administrador.
+   - Elige una carpeta que NO esté en C: si el equipo tiene otro disco (por ejemplo E:\Neutron).
+   - Si ya tenías Neutron en ese equipo, instala encima: tus datos se conservan.
+
+2. Ábrelo una vez con OneDrive encendido
+   - La primera vez trae de OneDrive tus llaves, proyectos, memorias, tablero y lecciones.
+   - Si un proyecto está en otra carpeta en este equipo, Neutron lo pregunta en Proyectos.
+
+3. Revisa el Doctor (menú Doctor del panel)
+   - «Modelos locales»: si faltan, pulsa «Descargar». Son unos GB y necesita internet;
+     sigue en segundo plano. Sin ellos Neutron funciona, pero sin vigilantes, lecciones
+     ni encargos preparados.
+   - «Ollama no responde»: instálalo desde https://ollama.com y vuelve a revisar.
+   - «Claude Code»: pulsa el arreglo para conectar Neutron con Claude Code en este equipo.
+
+4. Lo que se hace a mano, una sola vez
+   - Asesores (ChatGPT, Gemini…): abre el Navegador de asesores e inicia sesión en cada uno.
+     Las sesiones no viajan entre equipos.
+   - Colibri (opcional, modelo local grande): en Resumen → Tu equipo, «Traer Colibri».
+
+Si algo no funciona, el Doctor dice qué falta y casi siempre tiene un botón para arreglarlo.

@@ -1,0 +1,207 @@
+"""Skills a demanda para las tareas de OpenCode (el dueño, 2026-11-23: «skills que se activen según la necesidad»).
+
+A OpenCode se le apagan las skills de Claude (OPENCODE_DISABLE_CLAUDE_CODE_SKILLS): cargarlas todas en cada turno era
+caro (una obra gastó 5,5 M tokens). Aquí se eligen SOLO las que pide la tarea, sin modelo grande:
+- si el encargo nombra una skill («video-por-codigo», «skill diseno»), entra;
+- si no, se compara el encargo con la descripción de cada skill con los embeddings locales (embeddinggemma, el mismo
+  de semantica.py) y entran como mucho `maximo`, con un umbral RELATIVO (DeepSeek, 2026-11-23: un umbral fijo sobre
+  descripciones cortas falla con encargos ambiguos): por encima del mínimo y claramente por encima del promedio.
+Las elegidas se copian a <copia de trabajo>/.neutron/skills/<nombre>/ (git lo ignora) y el encargo lleva solo un índice
+corto: el ejecutor lee la skill completa únicamente si la necesita. Si Ollama no responde, solo entran las nombradas.
+"""
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+from . import modelos
+from .config import CONFIG, DATOS, RAIZ
+
+CARPETA = RAIZ / "skill"
+CACHE = DATOS / "vectores" / "skills.json"
+# Las que sirven a quien ESCRIBE código. Las demás usan herramientas MCP que dentro de una tarea no existen
+# (neutron, leer-repos, investigar-mercados, ias-web) o son de Claude (preparar-encargo, codex).
+CANDIDATAS = ("diseno", "frontend-design", "ui-ux-pro-max", "video-por-codigo", "desarrollo-seguro",
+              "direccion-de-arte", "estilos-visuales", "control-visual")
+# Las que van juntas (2026-11-23, el dueño: «se deben activar a demanda, genérica o con estilo especial o propio»): un video
+# sin dirección de arte ni control visual salió «genérico y fuera de límites». Las acompañantes no cuentan en `maximo`.
+ACOMPANAN = {"video-por-codigo": ("direccion-de-arte", "control-visual"),
+             "estilos-visuales": ("direccion-de-arte",),
+             "direccion-de-arte": ("estilos-visuales",)}
+ESTILOS = CARPETA / "estilos-visuales" / "estilos"
+MAXIMO = 2
+MINIMO = 0.35        # similitud coseno mínima
+SOBRE_PROMEDIO = 0.05  # y al menos esto por encima del promedio de las candidatas
+
+
+def _conf() -> dict:
+    return CONFIG.get("skills_tarea") or {}
+
+
+def catalogo(carpeta: Path | None = None) -> list[dict]:
+    """Las skills candidatas que existen: nombre, descripción (del frontmatter) y carpeta."""
+    carpeta = carpeta or CARPETA
+    salida = []
+    for nombre in _conf().get("candidatas", CANDIDATAS):
+        archivo = carpeta / nombre / "SKILL.md"
+        try:
+            texto = archivo.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        m = re.search(r"^description:\s*(.+)$", texto, re.M)
+        salida.append({"nombre": nombre, "descripcion": (m.group(1).strip() if m else "")[:600],
+                       "carpeta": archivo.parent})
+    return salida
+
+
+def _nombradas(texto: str, skills: list[dict]) -> list[str]:
+    bajo = texto.lower().replace("ñ", "n")
+    return [s["nombre"] for s in skills
+            if re.search(r"(?<![\w-])" + re.escape(s["nombre"].lower()) + r"(?![\w-])", bajo)]
+
+
+def estilos_disponibles(carpeta: Path | None = None) -> list[str]:
+    """Los estilos del catálogo (estilos-visuales/estilos/<nombre>.md; la _plantilla no cuenta)."""
+    carpeta = carpeta or ESTILOS
+    try:
+        return sorted(a.stem for a in carpeta.glob("*.md") if not a.stem.startswith("_"))
+    except OSError:
+        return []
+
+
+def estilo_pedido(texto: str, estilos: list[str] | None = None) -> str:
+    """El estilo que nombra el encargo («estilo: plano-tecnico», «en plano técnico»), «propio» o ""."""
+    estilos = estilos_disponibles() if estilos is None else estilos
+    bajo = texto.lower()
+    for a, b in (("á", "a"), ("é", "e"), ("í", "i"), ("ó", "o"), ("ú", "u"), ("ñ", "n")):
+        bajo = bajo.replace(a, b)
+    for nombre in estilos:
+        patron = re.escape(nombre).replace(r"\-", r"[-\s]")
+        if re.search(r"(?<![\w-])" + patron + r"(?![\w-])", bajo):
+            return nombre
+    if re.search(r"estilo\s+propio|estilo:\s*propio", bajo):
+        return "propio"
+    return ""
+
+
+def _coseno(a, b) -> float:
+    num = sum(x * y for x, y in zip(a, b))
+    den = (sum(x * x for x in a) ** 0.5) * (sum(y * y for y in b) ** 0.5)
+    return num / den if den else 0.0
+
+
+def _vectores_skills(skills: list[dict], modelo: str, vectores) -> list:
+    """Los vectores de las descripciones, guardados por texto (cambian solo si cambia la descripción)."""
+    try:
+        guardado = json.loads(CACHE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        guardado = {}
+    clave = lambda s: f"{modelo}|{s['descripcion']}"
+    faltan = [s for s in skills if clave(s) not in guardado]
+    if faltan:
+        for s, v in zip(faltan, vectores([s["descripcion"] for s in faltan], modelo)):
+            guardado[clave(s)] = v
+        try:
+            CACHE.parent.mkdir(parents=True, exist_ok=True)
+            CACHE.write_text(json.dumps(guardado), encoding="utf-8")
+        except OSError:
+            pass
+    return [guardado[clave(s)] for s in skills]
+
+
+def _vectores_ollama(textos: list[str], modelo: str) -> list:
+    return modelos.ollama_vectores(textos, modelo=modelo, tiempo_max=20)
+
+
+def elegir(texto: str, skills: list[dict] | None = None, vectores=None) -> list[dict]:
+    """[{nombre, motivo, puntaje}] de las skills que pide la tarea (como mucho `maximo`)."""
+    skills = catalogo() if skills is None else skills
+    if not skills or not texto.strip():
+        return []
+    maximo = int(_conf().get("maximo", MAXIMO))
+    # Las que nombra el encargo entran todas: quien lo escribió ya decidió.
+    elegidas = [{"nombre": n, "motivo": "la nombra el encargo", "puntaje": 1.0} for n in _nombradas(texto, skills)]
+    disponibles = {s["nombre"] for s in skills}
+    if estilo_pedido(texto) and "estilos-visuales" in disponibles and             "estilos-visuales" not in {e["nombre"] for e in elegidas}:
+        elegidas.append({"nombre": "estilos-visuales", "motivo": "pide un estilo", "puntaje": 1.0})
+    if len(elegidas) < maximo:
+        _por_parecido(texto, skills, elegidas, maximo, vectores)
+    for e in elegidas:  # la lista crece mientras se recorre: la acompañante de una acompañante también entra
+        for compa in ACOMPANAN.get(e["nombre"], ()):
+            if compa in disponibles and compa not in {x["nombre"] for x in elegidas}:
+                elegidas.append({"nombre": compa, "motivo": f"acompaña a {e['nombre']}", "puntaje": e["puntaje"]})
+    return elegidas
+
+
+def _por_parecido(texto: str, skills: list[dict], elegidas: list[dict], maximo: int, vectores=None) -> None:
+    """Completa `elegidas` (hasta `maximo`) con las que más se parecen al encargo por embeddings locales."""
+    modelo = (CONFIG.get("ollama") or {}).get("modelo_vectores", "")
+    if not modelo:
+        return
+    vectores = vectores or _vectores_ollama
+    try:
+        [consulta] = vectores([texto[:4000]], modelo)
+        puntajes = [(_coseno(consulta, v), s["nombre"]) for v, s in zip(_vectores_skills(skills, modelo, vectores), skills)]
+    except Exception:  # noqa: BLE001 — sin Ollama la tarea sigue con las nombradas (o ninguna)
+        return
+    promedio = sum(p for p, _ in puntajes) / len(puntajes)
+    minimo = float(_conf().get("minimo", MINIMO))
+    for puntaje, nombre in sorted(puntajes, reverse=True):
+        if len(elegidas) >= maximo:
+            break
+        if nombre in {e["nombre"] for e in elegidas}:
+            continue
+        if puntaje >= minimo and puntaje - promedio >= SOBRE_PROMEDIO:
+            elegidas.append({"nombre": nombre, "motivo": "se parece al encargo", "puntaje": round(puntaje, 3)})
+
+
+def _ignorar(reglas: list):
+    """Une patrones de nombre y funciones (carpeta, nombres) -> nombres a ignorar, para copytree."""
+    patrones = shutil.ignore_patterns(*[r for r in reglas if isinstance(r, str)])
+    funciones = [r for r in reglas if callable(r)]
+
+    def ignorar(carpeta, nombres):
+        fuera = set(patrones(carpeta, nombres))
+        for f in funciones:
+            fuera.update(f(str(carpeta), nombres))
+        return fuera
+    return ignorar
+
+
+def preparar(copia: str | Path, texto: str, skills: list[dict] | None = None, vectores=None) -> tuple[str, list[dict]]:
+    """Copia las skills elegidas a <copia>/.neutron/skills/ y devuelve (índice para el encargo, elegidas)."""
+    if not _conf().get("activo", True):
+        return "", []
+    skills = catalogo() if skills is None else skills
+    elegidas = elegir(texto, skills, vectores)
+    if not elegidas:
+        return "", []
+    por_nombre = {s["nombre"]: s for s in skills}
+    destino = Path(copia) / ".neutron" / "skills"
+    estilo = estilo_pedido(texto)
+    lineas = []
+    for e in elegidas:
+        s = por_nombre[e["nombre"]]
+        ignorar = ["__pycache__", "*.pyc"]
+        lectura = f".neutron/skills/{s['nombre']}/SKILL.md"
+        if s["nombre"] == "estilos-visuales" and estilo:
+            # Con un estilo pedido va SOLO su archivo (y la plantilla si es el propio): el resto del catálogo distrae.
+            quedan = {"_plantilla.md"} if estilo == "propio" else {f"{estilo}.md"}
+            ignorar.append(lambda _d, nombres, q=quedan: [n for n in nombres if n.endswith(".md") and n != "SKILL.md"
+                                                          and n != "NOTICE.md" and n not in q]
+                           if _d.replace("\\", "/").endswith("/estilos") else [])
+            lectura += (" y .neutron/skills/estilos-visuales/estilos/_plantilla.md (estilo propio: llénala con la "
+                        "identidad de directorio/PROYECTO.md)" if estilo == "propio"
+                        else f" y .neutron/skills/estilos-visuales/estilos/{estilo}.md (EL estilo de esta pieza)")
+        try:
+            if (destino / s["nombre"]).exists():
+                shutil.rmtree(destino / s["nombre"], ignore_errors=True)
+            shutil.copytree(s["carpeta"], destino / s["nombre"], ignore=_ignorar(ignorar))
+        except OSError:
+            continue
+        lineas.append(f"- {s['nombre']}: {s['descripcion'][:160]} → {lectura}")
+    if not lineas:
+        return "", []
+    return ("\n\nSKILLS PARA ESTA TAREA (guías del proyecto; ábrelas SOLO si las necesitas, con read):\n"
+            + "\n".join(lineas) + "\n"), elegidas

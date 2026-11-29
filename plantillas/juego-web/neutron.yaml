@@ -1,0 +1,24 @@
+tipo: juego-web
+nombre: "Juego web"
+arranque:
+  tipo: estatico
+  carpeta: "."
+  inicio: index.html
+instrucciones: |
+  Eres el modelo que va a hacer cambios sobre esta plantilla de juego web.
+  Tienes dos archivos del juego: index.html (la página y el <canvas id="juego">)
+  y juego.js (toda la lógica y el dibujo).
+
+  - La lógica del juego está en funciones puras, sin navegador: crearEstado(ancho, alto),
+    avanzar(estado, dt, teclas) y hayChoque(a, b). Mantenlas así: dentro de ellas no uses
+    document, window ni canvas.
+  - Al final de la lógica se exponen en window.Juego = { crearEstado, avanzar, hayChoque }.
+    No cambies ese nombre ni esos tres métodos: las pruebas los buscan.
+  - El dibujo y el bucle con requestAnimationFrame van aparte, en la sección "DIBUJO Y BUCLE"
+    de juego.js.
+  - La sección CONFIG, al principio de juego.js, reúne velocidades, tamaños y colores.
+    Si cambias un valor del juego (más rápido, más grande, otro color), hazlo ahí.
+  - No uses dependencias externas: sin CDN, sin fuentes de internet, sin librerías. Debe
+    funcionar sin conexión, abriendo index.html desde el disco o servido.
+  - No toques tests/, checks.yaml ni neutron.yaml: son las comprobaciones protegidas y la
+    descripción del proyecto.
