@@ -74,7 +74,9 @@ CARPETAS_INTERNAS = {"publicacion", "historial", "Modelo", ".claude", "mis-proye
                      "borradores", "decisiones", "obras", "directorio"}
 # Rutas que tampoco van: el disco del encuentro (dos equipos de una misma persona) y .env.ejemplo (setup.ps1 crea el
 # .env solo; las llaves se ponen en el panel). proyectos.yaml lo crea Neutron desde proyectos.ejemplo.yaml.
-RUTAS_INTERNAS = ("plantillas/encuentro/", "Sincronizar.bat", ".env.ejemplo")
+RUTAS_INTERNAS = ("plantillas/encuentro/", "Sincronizar.bat", ".env.ejemplo",
+                  # Pruebas de los documentos internos que no van (directorio/ y obras/).
+                  "tests/test_directorio_neutron.py", "tests/test_obra_ayuda.py")
 # Lo que la copia pública trae aparte de los archivos versionados (README con GIF, imágenes): publicacion/plantilla/medios.
 MEDIOS = "medios"
 
