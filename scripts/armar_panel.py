@@ -1,5 +1,5 @@
 """Arma puente/panel/index.html: los estilos del boceto aprobado + la plantilla con datos reales.
-Así el diseño vive en un solo sitio (borradores/panel.html) y el panel no se desvía de él.
+Así el diseño vive en un solo sitio (puente/panel/estilos.html) y el panel no se desvía de él.
 
   .venv\\Scripts\\python.exe scripts\\armar_panel.py
 """
@@ -87,7 +87,7 @@ input.llave{margin-top:8px;width:100%;font-family:Consolas,monospace}
 .visor iframe{flex:1;width:100%;border:0;border-radius:10px;background:var(--fondo)}
 """
 
-boceto = (RAIZ / "borradores" / "panel.html").read_text(encoding="utf-8")
+boceto = (RAIZ / "puente" / "panel" / "estilos.html").read_text(encoding="utf-8")
 estilo = re.search(r"<style>.*?</style>", boceto, re.S).group(0).replace("</style>", EXTRA + "</style>")
 plantilla = (RAIZ / "puente" / "panel" / "plantilla.html").read_text(encoding="utf-8")
 (RAIZ / "puente" / "panel" / "index.html").write_text(plantilla.replace("/*ESTILO*/", estilo), encoding="utf-8")

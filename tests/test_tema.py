@@ -27,7 +27,7 @@ def _texto(segmento: str) -> str:
     if segmento == "armar":
         fuente = (RAIZ / "scripts" / "armar_panel.py").read_text(encoding="utf-8")
         return re.search(r'EXTRA = """(.*?)"""', fuente, re.S).group(1)
-    ruta = {"panel": "borradores/panel.html", "simple": "puente/panel/simple.html",
+    ruta = {"panel": "puente/panel/estilos.html", "simple": "puente/panel/simple.html",
             "plantilla": "puente/panel/plantilla.html"}[segmento]
     return (RAIZ / ruta).read_text(encoding="utf-8")
 

@@ -56,7 +56,7 @@ def test_copia_limpia(tmp_path, monkeypatch):
     assert r["bloqueantes"] == []
     # El README de la plantilla reemplaza al interno.
     assert (destino / "README.md").read_text(encoding="utf-8") == "# README público\n"
-    assert (destino / "proyectos.yaml").read_text(encoding="utf-8") == empaquetar.PROYECTOS_EJEMPLO
+    assert not (destino / "proyectos.yaml").exists()  # Neutron lo crea desde proyectos.ejemplo.yaml
     assert (destino / ".gitignore").read_text(encoding="utf-8") == ".env\n.venv/\n"
     assert (destino / "puente" / "hola.py").exists()
     # Lo que NO debe quedar.
@@ -146,15 +146,19 @@ def test_solo_sale_lo_versionado_y_permitido(tmp_path, monkeypatch):
     (src / "sin_versionar.py").write_text("x = 1\n", encoding="utf-8")
     (src / "mis-proyectos" / "juego").mkdir(parents=True)
     (src / "borradores").mkdir()
+    for d in ("decisiones", "obras", "directorio", "plantillas/encuentro"):
+        (src / d).mkdir(parents=True)
     for nombre in ("borradores/panel.html", "borradores/idea.html", "TABLERO.md", "COLABORAR.md", "OBJETIVO.md",
-                   "DISENO_NEUTRON_V2.md", "DISENO_OTRO.md", "plan.docx", "mis-proyectos/juego/a.py"):
+                   "DISENO_NEUTRON_V2.md", "DISENO_OTRO.md", "plan.docx", "mis-proyectos/juego/a.py",
+                   "decisiones/ADR-0001.md", "obras/README.md", "directorio/PROYECTO.md",
+                   "plantillas/encuentro/a.bat", "Sincronizar.bat", ".env.ejemplo"):
         (src / nombre).write_text("x\n", encoding="utf-8")
         versionados.add(nombre)
     destino = tmp_path / "neutron"
     publicar.publicar(destino)
-    assert (destino / "borradores" / "panel.html").exists()
-    for ausente in ("sin_versionar.py", "mis-proyectos", "borradores/idea.html", "TABLERO.md", "COLABORAR.md",
-                    "OBJETIVO.md", "DISENO_NEUTRON_V2.md", "DISENO_OTRO.md", "plan.docx"):
+    for ausente in ("sin_versionar.py", "mis-proyectos", "borradores", "TABLERO.md", "COLABORAR.md",
+                    "OBJETIVO.md", "DISENO_NEUTRON_V2.md", "DISENO_OTRO.md", "plan.docx", "decisiones", "obras",
+                    "directorio", "plantillas/encuentro", "Sincronizar.bat", ".env.ejemplo"):
         assert not (destino / ausente).exists(), ausente
 
 
@@ -185,9 +189,12 @@ def test_sin_git_no_publica(monkeypatch):
         publicar._git_ls_files()
 
 
-def test_llevar_al_repo_publico_sin_historial_del_privado(tmp_path):
+def test_llevar_al_repo_publico_sin_historial_del_privado(tmp_path, monkeypatch):
     import subprocess
     import publicar
+    equipo = tmp_path / "equipo.yaml"
+    equipo.write_text("publicar:\n  nombre: Ana\n  correo: 123+ana@users.noreply.github.com\n", encoding="utf-8")
+    monkeypatch.setattr(publicar, "EQUIPO_YAML", equipo)
     copia, repo = tmp_path / "copia", tmp_path / "Neutron-publico"
     (copia / "puente").mkdir(parents=True)
     (copia / "README.md").write_text("hola", encoding="utf-8")
@@ -196,7 +203,7 @@ def test_llevar_al_repo_publico_sin_historial_del_privado(tmp_path):
     assert r["commit"] and r["cambios"] == 2
     autor = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%an <%ae>"], capture_output=True,
                            text=True).stdout.strip()
-    assert autor == "Neutron <neutron@users.noreply.github.com>"
+    assert autor == "Ana <123+ana@users.noreply.github.com>"
     assert publicar.llevar_al_repo(copia, repo)["commit"] == ""  # sin cambios, sin commit
     (copia / "puente" / "a.py").unlink()
     (copia / "b.md").write_text("nuevo", encoding="utf-8")
@@ -204,3 +211,14 @@ def test_llevar_al_repo_publico_sin_historial_del_privado(tmp_path):
     assert r["commit"] and not (repo / "puente" / "a.py").exists() and (repo / "b.md").exists()
     assert subprocess.run(["git", "-C", str(repo), "rev-list", "--count", "HEAD"], capture_output=True,
                           text=True).stdout.strip() == "2"
+
+
+def test_sin_firma_propia_no_se_firma_nada(tmp_path):
+    import publicar
+    vacio = tmp_path / "equipo.yaml"
+    vacio.write_text("persona: Ana\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="noreply"):
+        publicar.autor_publico(vacio)
+    vacio.write_text("publicar:\n  nombre: Ana\n  correo: neutron@users.noreply.github.com\n", encoding="utf-8")
+    with pytest.raises(RuntimeError):  # sin el id: GitHub lo daría a la cuenta «neutron», que es de otra persona
+        publicar.autor_publico(vacio)

@@ -9,6 +9,7 @@ __pycache__/
 datos/
 worktrees/
 cache-uv/
+cache-npm/
 
 # Lo que se genera o es personal
 dist/

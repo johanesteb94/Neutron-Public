@@ -1,78 +1,124 @@
 # Neutron ⚛
 
-Pasa de una idea a algo que funciona usando IAs gratis o baratas, sin perder el control.
+**Crea y arregla programas con varias inteligencias artificiales, aunque no sepas programar.**
+Tú pides con tus palabras; las IAs trabajan en una copia aparte; tú ves todo y decides con un botón.
 
-> **Versión preliminar.** Funciona a diario en el equipo de su autor, pero todavía no se ha probado con
-> personas no técnicas ni en un Windows recién instalado. Antes de empezar, lee
-> **[ALCANCE.md](ALCANCE.md)**: qué hace, qué necesitas y qué no hace.
+### ⬇ [Descargar el instalador para Windows](https://github.com/johanesteb94/Neutron-Public/releases/latest)
 
-Neutron reparte el trabajo entre varias IAs. Las gratis o muy baratas escriben el código y, si quieres, una
-IA principal como Claude coordina y revisa. Tú ves todo en un **panel**: qué se pidió, qué respondió cada
-IA, si el resultado funciona y cuánto costó. **Nada entra a tu proyecto sin tu aprobación**: cada tarea se
-hace en una copia aparte.
+Doble clic en `NeutronSetup-….exe`, siguiente, siguiente. No pide permisos de administrador. Al abrirlo,
+el **Doctor** te dice qué le falta a tu equipo y cómo conseguirlo.
 
-Licencia: **MIT** — libre para usar, modificar y compartir, incluso
-comercialmente, conservando el aviso de autoría de [LICENSE](LICENSE).
+[![Ver el video de presentación (1 minuto)](medios/video-portada.jpg)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)
 
-## Qué hace por ti
+▶ **[Ver el video de presentación (1 minuto, con voz y subtítulos)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)**
+— hecho por el propio Neutron, en un computador, sin servicios de video en la nube.
 
-- **Laboratorio**: cada tarea se hace en una copia aparte de tu proyecto. Ves
-  los cambios, los tests en verde o en rojo y, si es una página web, la vista
-  previa funcionando. Si sirve, «Integrar»; si no, «Reintentar» con otro modelo
-  o «Descartar». Tu proyecto no cambia hasta que tú lo decides.
-- **Escalera de modelos**: empieza con un modelo gratis. Si falla o no pasa los
-  tests, pasa solo al siguiente escalón; lo de pago (centavos) se usa únicamente
-  si hace falta, y con un tope de gasto.
-- **Privacidad `solo_local`**: marca un proyecto como `solo_local` y nada de su
-  contenido sale a internet (ni APIs ni IAs web).
-- **Consejo de IAs**: pide a varias IAs gratis que critiquen una idea o un plan
-  en paralelo, para tener una segunda (y tercera) opinión antes de decidir.
-- **Auditoría local**: revisa tu código en busca de llaves, contraseñas y
-  problemas de seguridad, con modelos que corren en tu propio equipo (nada sale
-  a internet).
-- **Memoria**: guarda el contexto de cada proyecto para retomar el trabajo sin
-  releerlo todo desde cero.
-- **Doctor**: revisa tu equipo y te dice qué falta y cómo arreglarlo.
-- **Úsalo desde OpenCode**: también puedes pedirle a Neutron desde OpenCode y,
-  al terminar, «entregar a Claude» lo avanzado para que lo revise.
+![La oficinita de Neutron: los ayudantes trabajando](medios/oficinita.gif)
 
-## Qué necesitas
+*La oficinita: cada personaje es una IA o un ayudante de Neutron. Ves quién trabaja, en qué y cómo le fue.*
 
-- Windows 10 u 11.
-- [Python 3.12](https://www.python.org/downloads/).
-- [Git](https://git-scm.com/download/win).
-- [Node.js LTS](https://nodejs.org/) (para instalar OpenCode, el que escribe el código).
-- La app de escritorio de **OpenCode 2**, desde [opencode.ai](https://opencode.ai) (con ella funcionan los modelos gratis).
-- Opcional: [Ollama](https://ollama.com) para resúmenes y auditorías 100 % locales.
-- Opcional: [Claude Code](https://claude.com/claude-code) u otra IA que hable MCP, para coordinar desde ella.
-- Llaves, según lo que uses ([ALCANCE.md](ALCANCE.md)). Las tareas de código funcionan sin llaves con los modelos
-  gratis de OpenCode; **el modo simple necesita hoy una llave de DeepSeek o de OpenCode Go**.
+> **Versión preliminar.** Se usa a diario, pero todavía se está probando con personas que no programan.
+> Si algo falla, el Doctor tiene un botón «Copiar diagnóstico» para pedir ayuda.
 
-## Instalación rápida
+---
 
-1. Descomprime la carpeta `Neutron` donde quieras (también sirve en una USB).
-2. Doble clic en **`Neutron.bat`**. La primera vez tarda unos minutos: instala lo
-   que falta y abre el panel en tu navegador.
-3. En el panel, entra a **Doctor**: si algo sale en rojo, dice cómo arreglarlo.
-4. Sigue [USO.md](USO.md) para tu primer proyecto.
+## ¿Qué hace?
 
-Cada vez que quieras usarlo, doble clic en `Neutron.bat` y deja esa ventana abierta.
-Si prefieres una ventana de app en vez del navegador, usa **`Neutron-app.bat`**
-(pywebview; si falta WebView2 o la ventana no abre, cae al navegador).
+1. **Pides algo con tus palabras.** «Haz una página para mi tienda», «arregla este error», «un juego para
+   el navegador».
+2. **Claude arma el plan y reparte el trabajo.** Las IAs gratis o de bajo costo escriben el código.
+3. **Todo se hace en una copia aparte de tu proyecto.** Lo tuyo no se toca hasta que tú lo apruebas.
+4. **Las pruebas corren solas** y ves el resultado: en verde si funciona, en rojo si no.
+5. **Tú decides:** «Sirve», «Otro intento» (con otra IA) o «Descartar».
 
-## Documentación
+Además: un **modo simple** para empezar sin saber nada, un **tablero** de pendientes, **asesores**
+(otras IAs web que opinan sobre una idea), **memoria** de cada proyecto para no empezar de cero y el
+**Doctor**, que revisa tu equipo.
 
-- [ALCANCE.md](ALCANCE.md) — qué hace, qué necesita y qué no hace.
-- [INSTALAR.md](INSTALAR.md) — instalación paso a paso.
-- [USO.md](USO.md) — cómo usarlo día a día.
-- [SEGURIDAD.md](SEGURIDAD.md) — privacidad y límites.
-- [CONTRIBUIR.md](CONTRIBUIR.md) — para quien quiera aportar código.
-- [LICENSE](LICENSE) — licencia MIT: libre, conservando la firma del autor.
+## ¿Cómo se usa?
+
+1. Instala Neutron (arriba) y ábrelo.
+2. En **Doctor**, sigue lo que marque en rojo (por ejemplo, instalar OpenCode).
+3. En **Proyectos**, agrega la carpeta de tu proyecto, o crea uno nuevo desde el **modo simple**.
+4. Pide lo que quieras desde **Claude Code** (escribe «Neutron, …») o desde el panel.
+5. Mira el avance en el **Laboratorio** o en la **oficinita**, y aprueba lo que te sirva.
+
+Guía paso a paso: [USO.md](USO.md) · Instalación detallada: [INSTALAR.md](INSTALAR.md)
+
+## ¿Por qué es seguro?
+
+- **Nada entra a tu proyecto sin tu aprobación.** Cada tarea trabaja en su propia copia (una rama de git
+  aparte). Si no sirve, se borra y tu proyecto queda igual.
+- **Las pruebas corren en una «jaula»**: sin tus llaves, con internet frenado y con límites de memoria y
+  de procesos. Es un freno, no una caja fuerte: lee [SEGURIDAD.md](SEGURIDAD.md).
+- **Tus llaves nunca las ve la IA.** Se guardan en tu equipo y Neutron las pone por ella al conectarse.
+- **Lo privado no sale.** Marca un proyecto como `solo_local` y nada de él va a internet.
+- **Tope de gasto.** Lo de pago solo se usa si hace falta, con un límite por día y por mes.
+- **Antes de traer algo a tu proyecto**, Neutron te da un solo veredicto: «Puedes traerlo», «Revisa esto
+  antes» o «No lo traigas» (pruebas, dependencias nuevas, posibles secretos y qué podría romperse).
+
+## ¿Dónde pasa cada cosa?
+
+| Qué | Dónde |
+|---|---|
+| El código que escriben las IAs | En una copia aparte de tu proyecto (el **Laboratorio**) |
+| Las pruebas | En la jaula, dentro de esa copia |
+| Bocetos y diseños (páginas de prueba) | En la **vista previa** del Laboratorio, aislada de todo |
+| Las opiniones de otras IAs | En **Asesores**, con la decisión que se tomó |
+| Lo que está listo | En la **zona de pruebas**, hasta que eliges «Traer a mi proyecto» |
+| Videos, voz y música | En el **Estudio** |
+
+## Lo que necesitas
+
+- **Windows 10 u 11.**
+- **[Claude Code](https://claude.com/claude-code)** con tu cuenta: es quien coordina.
+- **[OpenCode](https://opencode.ai)** (gratis): es quien escribe el código. Con su plan **Go** rinde mucho más.
+- El Doctor te avisa de lo demás (Git, Python) y lo puede instalar.
+
+**Recomendado:** Claude y OpenCode Go. Con eso Neutron hace el trabajo pesado bien y barato. Sin planes
+de pago también funciona, con las versiones gratis (y sus límites).
+
+## Extras opcionales (compatibles, se instalan cuando los quieras)
+
+| Extra | Para qué sirve |
+|---|---|
+| **[Ollama](https://ollama.com)** (IA local) | Tareas pequeñas en tu propio equipo, sin internet: resumir, clasificar, revisar seguridad. Limitado por tu tarjeta de video |
+| **Voz** (Piper y Kokoro) | Narrar videos con voz natural en español, sin internet. Estudio → «Instalar voz» |
+| **Música** (ACE-Step) | Componer música para tus videos en tu equipo. Pide una tarjeta de video. Estudio → «Instalar música» |
+| **Efectos y música libre** | Efectos de sonido hechos en tu equipo y música con licencia abierta (con su crédito) |
+| **Video por código** | Animaciones y videos como el de presentación, hechos en tu computador. FFmpeg los une |
+| **Otras APIs** | Agrega cualquier IA compatible (por ejemplo, una gratis con límite) desde Doctor → «Otras APIs» |
+| **Asesores web** | Pregunta a ChatGPT, Gemini o DeepSeek con tu propia sesión. Úsalo según los términos de cada servicio |
+
+## Habilidades incluidas (skills)
+
+Neutron trae instrucciones listas para que Claude y OpenCode trabajen mejor:
+
+- **neutron** — cómo repartir el trabajo entre las IAs y revisarlo.
+- **preparar-encargo** — pedir las cosas para que salgan al primer intento.
+- **desarrollo-seguro** — 13 reglas para construir para quien no programa.
+- **recuperar-proyecto** — cuando «ya no funciona»: que vuelva a servir y arreglarlo bien.
+- **entregar** — terminar en algo que puedas abrir y usar.
+- **documentar-para-usuarios** — guías y mensajes que entiende cualquiera.
+- **diseno**, **frontend-design**, **ui-ux-pro-max** — que lo que construye se vea bien.
+- **direccion-de-arte**, **estilos-visuales**, **control-visual**, **video-por-codigo** — videos y
+  presentaciones que no parecen de aficionado.
+- **ias-web** — pedir segundas opiniones a otras IAs.
+- **leer-repos** — revisar un proyecto de GitHub sin instalarlo.
+- **investigar-mercados** — investigación con cifras verificables.
+- **codex** — usar Codex de OpenAI para lo más difícil, si tienes su plan.
+
+## Más
+
+- [ALCANCE.md](ALCANCE.md) — qué hace, qué no hace y sus límites.
+- [SEGURIDAD.md](SEGURIDAD.md) — privacidad y seguridad, con honestidad.
+- [CONTRIBUIR.md](CONTRIBUIR.md) — para quien quiera aportar. Si copias el repositorio en vez de usar el
+  instalador, abre `Neutron.bat`: prepara todo solo.
+- [LICENSE](LICENSE) — MIT: libre para usar, cambiar y compartir, conservando la firma del autor.
 
 ## In English
 
-Neutron is an early preview that helps you go from an idea to something that works, using free or cheap
-AIs. They write the code in a separate copy; you watch everything in a local panel, and nothing reaches your
-project without approval. It works on Windows 10/11 and starts with `Neutron.bat`.
-Projects marked `solo_local` never send their content to the internet. See the
-other files for installation, usage, security and contribution guides.
+Neutron lets non-programmers build and fix software with several AIs. You ask in plain words; Claude plans
+and delegates; free or low-cost models write the code in a separate copy; tests run in a sandbox; you
+approve with one click. Windows 10/11. Download the installer from
+[Releases](https://github.com/johanesteb94/Neutron-Public/releases/latest).

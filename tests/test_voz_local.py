@@ -342,3 +342,24 @@ def test_kokoro_hablar_manda_el_texto_por_stdin_en_su_carpeta(voz_instalada, tmp
     r = voz_local.hablar("Hola, soy Neutron.", tmp_path / "v.wav", voz=None, correr=correr)
     assert r["ok"] and vistos["input"] == "Hola, soy Neutron." and vistos["cwd"] == str(k)
     assert "ef_dora" in vistos["argv"]   # sin voz: la de por omisión (Dora)
+
+
+def test_kokoro_usa_un_python_propio_y_comprueba_onnxruntime(tmp_path, monkeypatch):
+    """2026-11-29: con el Python de Anaconda, onnxruntime se caía al importarse (0xC0000005)."""
+    from puente import voz_local
+    vistos = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    def correr(argv, **kw):
+        vistos.append((argv, kw.get("env", {})))
+        return R()
+    monkeypatch.setattr(voz_local, "_uv", lambda: "uv")
+    monkeypatch.setattr(voz_local, "KOKORO_ARCHIVOS", {})
+    r = voz_local.instalar_kokoro(tmp_path, correr=correr)
+    assert r["ok"]
+    venv, _, chequeo = [a for a, _ in vistos]
+    assert "--python-preference" in venv and "only-managed" in venv
+    assert chequeo[-2:] == ["-c", "import onnxruntime"]
+    assert vistos[0][1]["UV_PYTHON_INSTALL_DIR"].startswith(str(tmp_path))

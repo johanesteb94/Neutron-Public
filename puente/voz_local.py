@@ -324,12 +324,17 @@ def instalar_kokoro(base, avisar=lambda nombre: None, cliente=None, correr=subpr
     if not uv:
         return {"ok": False, "error": "falta uv para instalar la voz natural (Kokoro); la voz Piper sí quedó"}
     k.mkdir(parents=True, exist_ok=True)
-    env = {**__import__("os").environ, "UV_CACHE_DIR": str(Path(base) / "uv-cache")}
+    # Python propio de uv (no el del equipo) y guardado junto a la voz: con el de Anaconda, onnxruntime se caía al
+    # importarse (0xC0000005, 2026-11-29) por sus librerías de C++. Así sirve igual en cualquier equipo.
+    env = {**__import__("os").environ, "UV_CACHE_DIR": str(Path(base) / "uv-cache"),
+           "UV_PYTHON_INSTALL_DIR": str(Path(base) / "uv-python")}
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     python = k / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     avisar("voz natural: entorno")
-    for argv in ([uv, "venv", "-q", "-p", "3.12", str(k / "venv")] if not python.is_file() else [],
-                 [uv, "pip", "install", "-q", "-p", str(python), *KOKORO_PAQUETES]):
+    for argv in ([uv, "venv", "-q", "-p", "3.12", "--python-preference", "only-managed", str(k / "venv")]
+                 if not python.is_file() else [],
+                 [uv, "pip", "install", "-q", "-p", str(python), *KOKORO_PAQUETES],
+                 [str(python), "-c", "import onnxruntime"]):
         if not argv:
             continue
         try:

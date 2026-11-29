@@ -40,13 +40,18 @@ intermediario local (el «broker») que pone la llave en cada petición.
 
 ## 3. Primer arranque
 
-1. Descomprime la carpeta `Neutron` donde quieras (también sirve en una USB).
-2. Doble clic en **`Neutron.bat`**.
-3. La primera vez tarda unos minutos: revisa el equipo, instala lo que falta y
+**Lo más fácil: el instalador.** Descarga `NeutronSetup-….exe` desde
+[Releases](https://github.com/johanesteb94/Neutron-Public/releases/latest), ábrelo y sigue los pasos (no pide
+administrador). Al terminar, abre **Neutron** desde el menú Inicio. Para actualizar, instala el nuevo encima:
+conserva tus proyectos, llaves y datos.
+
+**Si copiaste el repositorio** (para aportar código):
+
+1. Doble clic en **`Neutron.bat`**.
+2. La primera vez tarda unos minutos: revisa el equipo, instala lo que falta, crea tu `.env` y
    abre el panel en tu navegador. Si prefieres una ventana propia, doble clic en
-   **`Neutron-app.bat`** (lo mismo, con ventana nativa; si falta WebView2, usa el
-   navegador).
-4. Deja esa ventana abierta mientras uses Neutron.
+   **`Neutron-app.bat`** (lo mismo, con ventana nativa; si falta WebView2, usa el navegador).
+3. Deja esa ventana abierta mientras uses Neutron.
 
 ## 4. Si el Doctor marca algo en rojo
 

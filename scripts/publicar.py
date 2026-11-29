@@ -27,7 +27,6 @@ import sys
 import time
 from pathlib import Path
 
-import empaquetar  # De aquí sale PROYECTOS_EJEMPLO.
 
 RAIZ = Path(__file__).resolve().parent.parent
 PLANTILLA = RAIZ / "publicacion" / "plantilla"
@@ -36,7 +35,26 @@ DESTINO_POR_DEFECTO = RAIZ / "publicacion" / "neutron"
 REPO_PUBLICO = RAIZ.parent / "Neutron-publico"
 # Datos de terceros con nombres propios que no son del dueño (autores de tipografías de Google).
 EXENTOS = ("skill/ui-ux-pro-max/data/",)
-AUTOR_PUBLICO = ("-c", "user.name=Neutron", "-c", "user.email=neutron@users.noreply.github.com")
+EQUIPO_YAML = RAIZ / "equipo.yaml"
+
+
+def autor_publico(archivo: Path | None = None) -> tuple[str, ...]:
+    """Con qué se firman los commits públicos: `publicar: {nombre, correo}` de equipo.yaml (no viaja por git). El
+    correo debe ser el noreply de la cuenta del dueño, «<id>+<usuario>@users.noreply.github.com»: GitHub atribuye
+    «<usuario>@users.noreply.github.com» a la cuenta que se llame así (2026-11-29: «neutron@…» puso de contribuidor a
+    un desconocido, la cuenta «Neutron»). Sin configurar, no se firma nada."""
+    import yaml
+    try:
+        datos = yaml.safe_load((archivo or EQUIPO_YAML).read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        datos = {}
+    conf = datos.get("publicar") or {} if isinstance(datos, dict) else {}
+    nombre, correo = str(conf.get("nombre") or "").strip(), str(conf.get("correo") or "").strip()
+    if not nombre or not re.fullmatch(r"\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com", correo):
+        raise RuntimeError("Falta con qué firmar la versión pública: en equipo.yaml, «publicar: {nombre: …, correo: "
+                           "<id>+<usuario>@users.noreply.github.com}» (el noreply de TU cuenta; lo ves en GitHub → "
+                           "Settings → Emails).")
+    return ("-c", f"user.name={nombre}", "-c", f"user.email={correo}")
 
 # Documentación que va a la raíz de la copia (README reemplaza al interno).
 DOCS = ("README.md", "ALCANCE.md", "INSTALAR.md", "USO.md", "SEGURIDAD.md", "CONTRIBUIR.md", "LICENSE")
@@ -50,7 +68,15 @@ INTERNOS = {
     "PLAN.md", "PROGRESO.md", "PLAN_LABORATORIO.md", "CLAUDE.md", "AGENTS.md",
     "TABLERO.md", "COLABORAR.md", "DISENO_NEUTRON_V2.md", "OBJETIVO.md", "proyectos.yaml",
 }
-CARPETAS_INTERNAS = {"publicacion", "historial", "Modelo", ".claude", "mis-proyectos", "sandbox"}
+CARPETAS_INTERNAS = {"publicacion", "historial", "Modelo", ".claude", "mis-proyectos", "sandbox",
+                     # 2026-11-29, revisión del dueño: bocetos, decisiones, obras y el directorio son del trabajo de
+                     # este equipo, no de quien descarga Neutron.
+                     "borradores", "decisiones", "obras", "directorio"}
+# Rutas que tampoco van: el disco del encuentro (dos equipos de una misma persona) y .env.ejemplo (setup.ps1 crea el
+# .env solo; las llaves se ponen en el panel). proyectos.yaml lo crea Neutron desde proyectos.ejemplo.yaml.
+RUTAS_INTERNAS = ("plantillas/encuentro/", "Sincronizar.bat", ".env.ejemplo")
+# Lo que la copia pública trae aparte de los archivos versionados (README con GIF, imágenes): publicacion/plantilla/medios.
+MEDIOS = "medios"
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # Una o dos barras: dentro del código Python las rutas van escapadas; con una sola barra
@@ -89,7 +115,7 @@ def _copiar(destino: Path) -> None:
             continue
         if rel.parts[0] in CARPETAS_INTERNAS:
             continue
-        if rel.parts[0] == "borradores" and rel != Path("borradores/panel.html"):
+        if rel.as_posix().startswith(RUTAS_INTERNAS):
             continue
         if len(rel.parts) == 1 and (rel.name in INTERNOS or rel.name.startswith("DISENO_")
                                    or rel.suffix.lower() == ".docx"):
@@ -99,7 +125,8 @@ def _copiar(destino: Path) -> None:
         final = destino / rel
         final.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RAIZ / rel, final)
-    (destino / "proyectos.yaml").write_text(empaquetar.PROYECTOS_EJEMPLO, encoding="utf-8")
+    if (PLANTILLA / MEDIOS).is_dir():
+        shutil.copytree(PLANTILLA / MEDIOS, destino / MEDIOS)
     for nombre in DOCS:
         shutil.copy2(PLANTILLA / nombre, destino / nombre)
     shutil.copy2(PLANTILLA / "gitignore.txt", destino / ".gitignore")
@@ -208,7 +235,7 @@ def publicar(destino: Path | None = None) -> dict:
 
 
 def _git_pub(repo: Path, *args) -> str:
-    r = subprocess.run(["git", "-C", str(repo), *AUTOR_PUBLICO, *args], capture_output=True, text=True,
+    r = subprocess.run(["git", "-C", str(repo), *autor_publico(), *args], capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
         raise RuntimeError(f"git {' '.join(args[:2])}: {(r.stderr or r.stdout).strip()[:300]}")

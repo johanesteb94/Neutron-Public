@@ -25,7 +25,8 @@ simple pide hoy una llave de pago**, y lo que gastes lo cobra ese proveedor, no 
 ## Para quién es
 
 - **Sirve hoy** a quien se maneja instalando programas y siguiendo una guía, aunque no programe.
-- **Aún no es** para quien nunca ha instalado nada: falta un instalador de un solo paso.
+- **Tiene instalador** de un solo paso; aun así, la primera vez hay que instalar Claude Code y OpenCode
+  (el Doctor dice cómo).
 - **No es** para equipos de desarrollo con su propio flujo ni para software con garantías.
 
 ## Qué hace

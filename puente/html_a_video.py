@@ -136,7 +136,7 @@ def capturar(html, carpeta_cuadros, fps=30, ancho=1080, alto=1920, desde=0.0, ha
 
 
 def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.25, ducking=True,
-               quemar_subtitulos=True, fundido_s=1.5, duracion=None) -> list[str]:
+               quemar_subtitulos=True, fundido_s=1.5, duracion=None, tamano_subtitulos=7) -> list[str]:
     """El comando fijo que arma el MP4 final: video + voz + música (con ducking) + subtítulos.
 
     `video` es el MP4 mudo (entrada 0). La voz y la música son opcionales; si hay las dos y `ducking`,
@@ -193,7 +193,9 @@ def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.
     # Video: quema los subtítulos si hace falta; si no, el video va tal cual.
     if srt is not None and quemar_subtitulos:
         ruta = _ruta_filtro(Path(srt).resolve())
-        grafos.append(f"[0:v]subtitles='{ruta}':force_style='{_FUERZA}'[v]")
+        # El tamaño va en la escala de libass (288 de alto): 7 sirve al vertical; un video apaisado pide más.
+        estilo = _FUERZA.replace("FontSize=7", f"FontSize={int(tamano_subtitulos)}")
+        grafos.append(f"[0:v]subtitles='{ruta}':force_style='{estilo}'[v]")
         mapeos += ["-map", "[v]"]
     else:
         mapeos += ["-map", "0:v"]

@@ -114,7 +114,7 @@ def a_video(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_traba
         if not html_a_video._correr_ffmpeg(argv_video(cuadros, mudo, fps), correr):
             resultado["error"] = "no se pudo unir los cuadros en un video"
             return resultado
-        final = html_a_video.argv_final(mudo, salida, voz=voz, musica=musica, srt=srt,
+        final = html_a_video.argv_final(mudo, salida, voz=voz, musica=musica, srt=srt, tamano_subtitulos=11,
                                         duracion=capturado["duracion"])
         if not html_a_video._correr_ffmpeg(final, correr):
             resultado["error"] = "no se pudo armar el video final"

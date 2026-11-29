@@ -123,8 +123,9 @@ BorrarApartados $raiz
 # 2. Llaves
 Paso "Llaves (.env)"
 if (-not (Test-Path .env)) {
-    Copy-Item .env.ejemplo .env
-    Write-Host "  .env creado. Las llaves son opcionales: sin ellas funciona con lo gratuito (ver .env.ejemplo)."
+    if (Test-Path .env.ejemplo) { Copy-Item .env.ejemplo .env }
+    else { Set-Content .env "# Tus llaves (opcionales). Ponlas desde el panel: Doctor, Tus llaves." -Encoding ascii }
+    Write-Host "  .env creado. Las llaves son opcionales: sin ellas funciona con lo gratuito; se ponen en el panel (Doctor, Tus llaves)."
 }
 if (-not (Select-String -Path .env -Pattern '^OPENCODE_SERVER_PASSWORD=.+' -Quiet)) {
     $clave = & $py -c "import secrets;print(secrets.token_urlsafe(24))"

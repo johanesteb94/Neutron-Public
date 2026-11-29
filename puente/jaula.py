@@ -78,12 +78,25 @@ def entorno(tid, red: bool = False) -> dict:
         local = "127.0.0.1,localhost,::1"
         env.update(NO_PROXY=local, no_proxy=local, PIP_NO_INDEX="1", npm_config_offline="true", NEUTRON_SIN_RED="1",
                    CARGO_NET_OFFLINE="true")
-    # pytest, con su carpeta temporal fija dentro de la jaula: sin --basetemp crea carpetas numeradas con un enlace
-    # «pytest-current» y, al salir, recorrerlo daba WinError 448 («punto de montaje no confiable»): la tarea 291
-    # pasaba sus pruebas y la verificación salía «fallo» (2026-11-24). Barras normales: pytest lee esto con shlex.
+    # pytest crea enlaces «<prueba>current» en sus carpetas temporales y, al terminar, los recorre: dentro de la jaula
+    # Windows los toma por «punto de montaje no confiable» (WinError 448) y la verificación salía «fallo» con las
+    # pruebas en verde (tareas 291 y 297; --basetemp solo no bastó, 2026-11-29). Un plugin mínimo los apaga (las
+    # carpetas temporales siguen igual) y la carpeta base queda fija en la jaula. Barras normales: pytest usa shlex.
+    plugins = caja / "pytest-plugin"
+    plugins.mkdir(parents=True, exist_ok=True)
+    (plugins / f"{PLUGIN_PYTEST}.py").write_text(CODIGO_PLUGIN, encoding="utf-8")
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (str(plugins), env.get("PYTHONPATH", "")) if p)
     base = str(caja / "tmp" / "pytest").replace("\\", "/")
-    env["PYTEST_ADDOPTS"] = (env.get("PYTEST_ADDOPTS", "") + f' --basetemp="{base}"').strip()
+    env["PYTEST_ADDOPTS"] = (env.get("PYTEST_ADDOPTS", "") + f' -p {PLUGIN_PYTEST} --basetemp="{base}"').strip()
     return env
+
+
+PLUGIN_PYTEST = "neutron_sin_enlaces"
+CODIGO_PLUGIN = '''"""Lo carga Neutron en la jaula: pytest sin los enlaces «...current» de sus carpetas temporales."""
+import _pytest.pathlib
+
+_pytest.pathlib._force_symlink = lambda *args, **kwargs: None
+'''
 
 
 def carpeta(tid) -> Path:
