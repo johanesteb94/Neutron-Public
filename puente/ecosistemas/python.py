@@ -9,7 +9,10 @@ from pathlib import Path
 from . import Deteccion
 
 NOMBRE = "python"
-MANIFIESTOS = ("pyproject.toml", "requirements.txt", "setup.py", "setup.cfg")
+# requirements-dev.txt cuenta (2026-11-30): las plantillas del modo simple (juego web) traen solo ese, para pytest, junto
+# a index.html; sin él se detectaba «estático», dev quedaba sin .venv y la verificación al integrar fallaba con «el
+# sistema no puede encontrar la ruta» (tarea 272: marcada «Sirve», nunca llegó al proyecto).
+MANIFIESTOS = ("pyproject.toml", "requirements.txt", "requirements-dev.txt", "setup.py", "setup.cfg")
 DEPENDENCIAS = ("requirements.txt", "requirements-dev.txt", "pyproject.toml")
 
 

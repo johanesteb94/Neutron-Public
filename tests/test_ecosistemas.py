@@ -30,6 +30,17 @@ def test_estatico_solo_si_no_hay_otro(tmp_path):
     assert [d.ecosistema for d in ecosistemas.detectar(tmp_path)] == ["python"]
 
 
+def test_requirements_dev_solo_es_python(tmp_path):
+    """La plantilla «juego web» del modo simple: index.html + requirements-dev.txt (pytest). Antes salía «estático»,
+    dev quedaba sin .venv y la verificación al integrar fallaba (tarea 272)."""
+    (tmp_path / "index.html").write_text("<h1>gastos</h1>")
+    (tmp_path / "requirements-dev.txt").write_text("pytest==8.3.4\n")
+    assert [d.ecosistema for d in ecosistemas.detectar(tmp_path)] == ["python"]
+    assert aislamiento._es_python(tmp_path)
+    (tmp_path / "requirements-dev.txt").unlink()
+    assert not aislamiento._es_python(tmp_path)
+
+
 def test_monorepo_mira_subcarpetas_y_no_entra_a_lo_ignorado(tmp_path):
     (tmp_path / "api").mkdir()
     (tmp_path / "api" / "pyproject.toml").write_text("[project]\nname='api'\n")

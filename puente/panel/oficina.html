@@ -6,20 +6,14 @@
 <title>La oficinita de Neutron — Diorama 16-bit</title>
 <style>
 :root{
-  --fondo:#efeaf7; --superficie:#fbf9fe; --superficie-2:#e4dcf1; --texto:#2b2540; --texto-suave:#5e5675;
-  --borde:#d3c8e6; --acento:#6a4fc7; --sobre-acento:#ffffff; --ok:#1f7a5a; --aviso:#8a5a00; --error:#b3263c;
-  --foco:#6a4fc7; --r-chico:8px; --r-grande:18px; --sombra:0 12px 32px #2b254026;
+  --fondo:#f5f3ee; --superficie:#ffffff; --superficie-2:#ece8df; --texto:#1b2430; --texto-suave:#4f5a68; --borde:#dad4c8; --acento:#1f5fd1; --sobre-acento:#ffffff; --ok:#1b7046; --aviso:#8f5300; --error:#b42318; --foco:#1f5fd1; --r-chico:8px; --r-grande:18px; --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   --letra:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
 }
 :root[data-tema="oscuro"]{
-  --fondo:#161424; --superficie:#221e33; --superficie-2:#2e2845; --texto:#f2eefb; --texto-suave:#b9b0d4;
-  --borde:#3f375c; --acento:#b39dff; --sobre-acento:#161424; --ok:#7fe0bb; --aviso:#f2cb7a; --error:#ff9aa8;
-  --foco:#c9b8ff; --sombra:0 12px 32px #00000077;
+  --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --texto:#eef2f7; --texto-suave:#a9b4c3; --borde:#344054; --acento:#7aa7ff; --sobre-acento:#0e1726; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86; --foco:#a9c5ff; --sombra:0 1px 2px #0000004d, 0 8px 24px -12px #00000080;
 }
 @media (prefers-color-scheme: dark){:root[data-tema="auto"]{
-  --fondo:#161424; --superficie:#221e33; --superficie-2:#2e2845; --texto:#f2eefb; --texto-suave:#b9b0d4;
-  --borde:#3f375c; --acento:#b39dff; --sobre-acento:#161424; --ok:#7fe0bb; --aviso:#f2cb7a; --error:#ff9aa8;
-  --foco:#c9b8ff; --sombra:0 12px 32px #00000077;
+  --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --texto:#eef2f7; --texto-suave:#a9b4c3; --borde:#344054; --acento:#7aa7ff; --sobre-acento:#0e1726; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86; --foco:#a9c5ff; --sombra:0 1px 2px #0000004d, 0 8px 24px -12px #00000080;
 }}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 var(--letra)}
@@ -84,6 +78,8 @@ dialog::backdrop{background:#1b182866}
 .incrustada .llamados{display:none}
 .incrustada .ticker{font-size:12px;bottom:6px;left:8px;right:8px}
 </style>
+<script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
 </head>
 <body>
 <div class="marco">

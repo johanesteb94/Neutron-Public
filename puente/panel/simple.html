@@ -200,6 +200,8 @@ main{min-width:0}
   .tab{font-size:12px;padding:10px 6px}
 }
 </style>
+<script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
 </head>
 <body>
 <div class="app">
@@ -218,6 +220,7 @@ main{min-width:0}
       <button class="btn small ghost" type="button" data-elegir-tema="noche" aria-pressed="false" onclick="elegirTema('noche')">☾ Noche</button>
       <button class="btn small ghost" id="ayudaSimple" type="button" onclick="alternarAyuda()" aria-haspopup="dialog" aria-expanded="false" aria-controls="ayudaSimplePanel">❓ Ayuda</button>
       <button class="btn small" type="button" onclick="abrirAjustes()" aria-label="Ajustes">⚙ Ajustes</button>
+      <a class="btn small" id="cambiarModo" href="/" title="El panel con todo: Laboratorio, Proyectos, Tablero y más">Modo completo</a>
     </div>
   </header>
 
@@ -369,9 +372,8 @@ main{min-width:0}
     </div>
     <p>Nada se paga sin tu permiso.</p>
 
-    <h4>Modo experto</h4>
-    <p>El panel técnico de siempre, con el Laboratorio y los Proyectos.</p>
-    <div class="acts" style="margin-top:8px"><a class="btn" href="/">Abrir el modo experto</a></div>
+    <h4>Modo completo</h4>
+    <p>El panel con todo: Laboratorio, Proyectos, Tablero y más. Se cambia con el botón «Modo completo» de arriba.</p>
   </div>
 </div>
 

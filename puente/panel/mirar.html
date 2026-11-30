@@ -6,20 +6,20 @@
 <title>Mirar a la IA local</title>
 <style>
 :root{
-  --fondo:#f6f3ec; --superficie:#fffdf8; --superficie-2:#f0ebe0; --borde:#ddd5c7; --texto:#2a2520;
-  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff; --ok:#2f6b3a; --aviso:#8a6100; --error:#a3332a;
-  --marca:#ffe27a; --foco:#8a5a2b;
+  --fondo:#f5f3ee; --superficie:#ffffff; --superficie-2:#ece8df; --borde:#dad4c8; --texto:#1b2430;
+  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff; --ok:#1b7046; --aviso:#8f5300; --error:#b42318;
+  --marca:#ffe27a; --foco:#1f5fd1;
 }
 :root[data-tema="noche"]{
-  --fondo:#17161c; --superficie:#232128; --superficie-2:#2c2932; --borde:#413c48; --texto:#f2eee8;
-  --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c; --ok:#8fd19e; --aviso:#f0c674; --error:#ff9b8f;
-  --marca:#6b5a12; --foco:#e0b07a;
+  --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --borde:#344054; --texto:#eef2f7;
+  --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86;
+  --marca:#6b5a12; --foco:#7aa7ff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-tema="dia"]){
-    --fondo:#17161c; --superficie:#232128; --superficie-2:#2c2932; --borde:#413c48; --texto:#f2eee8;
-    --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c; --ok:#8fd19e; --aviso:#f0c674; --error:#ff9b8f;
-    --marca:#6b5a12; --foco:#e0b07a;
+    --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --borde:#344054; --texto:#eef2f7;
+    --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86;
+    --marca:#6b5a12; --foco:#7aa7ff;
   }
 }
 *{box-sizing:border-box}
@@ -45,6 +45,7 @@ button:disabled{opacity:.6;cursor:wait}
 a{color:var(--acento);text-underline-offset:3px}
 ol.pasos{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:70vh;overflow:auto}
 ol.pasos li{display:grid;grid-template-columns:28px 1fr;gap:6px;font-size:.92rem;padding:6px 0;border-top:1px solid var(--borde)}
+ol.pasos li.vacio{display:block;border-top:0;color:var(--texto-suave)}
 ol.pasos li:first-child{border-top:0}
 ol.pasos .t{display:block;color:var(--texto-suave);font-size:.8rem}
 .ok{color:var(--ok)} .mal{color:var(--error)} .aviso{color:var(--aviso)}
@@ -68,7 +69,31 @@ summary{cursor:pointer;min-height:32px}
 .fila-sesiones select{flex:1 1 240px;max-width:100%}
 @media (prefers-reduced-motion:no-preference){.pulso{animation:pulso 1.2s ease-in-out infinite}
   @keyframes pulso{50%{opacity:.45}}}
+
+/* Misma letra y tamaños que el panel (2026-11-30): estas páginas van dentro de él y se notaba la diferencia. */
+body{font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h2,.barra-medios h2,.tarjeta h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+h3,#sonidos h3{font-size:15px;font-weight:600}
+button,select,input[type=text],input[type="text"],textarea{font:500 14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,select{min-height:40px;padding:8px 14px;border-radius:10px}
+select{border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+input[type=text],input[type="text"],input:not([type]),input[type=search]{min-height:40px;border-radius:10px;font-weight:400;padding:8px 12px;border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+textarea{font-weight:400}
+button.principal,.principal{font-weight:600}
+.nota,.datos,.estado,.leyenda,ol.pasos li,.trozo{font-size:14px}
+ol.pasos .t,.trozo .rotulo,.fuentes button{font-size:13px}
+code,pre,.trozo{font-family:inherit}
+code{font:13px "Cascadia Mono",Consolas,monospace}
+
+/* Dentro del panel: sin título repetido ni marco propio (el panel ya los pone). */
+.incrustada .marco{max-width:none;padding:0 0 24px}
+.incrustada header h1,.incrustada header p{display:none}
+.incrustada header:not(:has(button)){display:none}
+.incrustada body{background:transparent}
 </style>
+<script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
 </head>
 <body>
 <main class="marco">

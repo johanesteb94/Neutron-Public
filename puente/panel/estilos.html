@@ -12,19 +12,16 @@
    pero DERIVADAS de estas 12 con color-mix: cambiar el color de un tema es cambiar 12 valores, no 44.
    Contraste comprobado en los dos temas (texto 4.5:1 o más en cada par usado: texto, botones, etiquetas, insignias). */
 :root{
-  --fondo:#161424;--superficie:#221e33;--superficie-2:#2e2845;--texto:#f2eefb;--texto-suave:#b9b0d4;--borde:#3f375c;
-  --acento:#b39dff;--sobre-acento:#161424;--ok:#7fe0bb;--aviso:#f2cb7a;--error:#ff9aa8;--foco:#c9b8ff;
-  --sombra:0 8px 24px #00000055;
+  --fondo:#141922;--superficie:#1c2330;--superficie-2:#263041;--texto:#eef2f7;--texto-suave:#a9b4c3;--borde:#344054;--acento:#7aa7ff;--sobre-acento:#0e1726;--ok:#5fd39b;--aviso:#f2be5c;--error:#ff8f86;--foco:#a9c5ff;
+  --sombra:0 1px 2px #0000004d, 0 8px 24px -12px #00000080;
   color-scheme:dark}
 :root[data-tema="dia"]{
-  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
-  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
-  --sombra:0 6px 18px #2b25401a;
+  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}
 @media (prefers-color-scheme: light){:root[data-tema="auto"]{
-  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
-  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
-  --sombra:0 6px 18px #2b25401a;
+  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}}
 /* Derivadas: no se les pone color propio. */
 :root{

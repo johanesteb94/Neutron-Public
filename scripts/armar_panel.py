@@ -85,6 +85,90 @@ input.llave{margin-top:8px;width:100%;font-family:Consolas,monospace}
 .visor{position:fixed;inset:10px;z-index:70;display:flex;flex-direction:column;margin:0;box-shadow:var(--sombra-toast)}
 .visor[hidden]{display:none}
 .visor iframe{flex:1;width:100%;border:0;border-radius:10px;background:var(--fondo)}
+
+/* Capa 2026-11-30 (skills diseno + criterio visual; bocetos de Gemini y ChatGPT juntados con el panel de siempre):
+   papel cálido y cobalto, superficies planas con UNA sombra, dos radios, letra legible (nada esencial bajo 13 px),
+   una acción principal («Pedir algo») y la oficinita como la idea memorable. Solo estilos y clases: los id y el JS
+   del panel no cambian. El estilo «8 bits» manda encima con sus propios selectores. */
+:root{--r-chico:10px;--r-grande:14px}
+[hidden]{display:none!important}  /* .btn{display:inline-flex} le ganaba a hidden y aparecían botones ocultos */
+body{font-size:15px;line-height:1.55}
+code{font:13px "Cascadia Mono",Consolas,monospace}
+.sub,.state,.footnote,.stat .label,.stat .foot,.side-bottom p,.page-head p,.brand p,.pill,.notice{font-size:13px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px}
+.sidebar,.card{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-grande);box-shadow:var(--sombra)}
+.card{padding:24px}
+.card-head{margin-bottom:16px}
+.card h3,.card-head h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.logo{background:var(--acento);color:var(--sobre-acento);box-shadow:none;border-radius:12px;width:40px;height:40px}
+.logo svg{width:24px;height:24px}
+.brand h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.btn{min-height:40px;padding:8px 14px;border-radius:var(--r-chico);font-size:14px;font-weight:500;background:var(--superficie);border-color:var(--borde);color:var(--texto);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s cubic-bezier(.2,.8,.2,1),border-color .15s}
+.btn:hover{background:var(--superficie-2)}
+.btn.primary{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
+.btn.primary:hover{background:color-mix(in srgb,var(--acento) 88%,var(--texto))}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn.activo{background:var(--superficie-2);border-color:var(--borde);font-weight:600}
+.segmentado .btn{min-height:40px}
+#pedirAlgo{font-weight:600;padding:8px 18px}
+/* Barra lateral: grupos con nombre, iconos de un trazo, el activo con una barra de acento */
+.sidebar{padding:12px}
+.side-label{font-size:13px;font-weight:600;color:var(--texto-suave);padding:16px 12px 4px}
+.side-label:first-child{padding-top:4px}
+.nav{gap:2px}
+.nav button{min-height:40px;padding:8px 12px;font-size:14px;color:var(--texto);border-radius:var(--r-chico);gap:12px}
+.nav button:hover{background:var(--superficie-2)}
+.nav button.active{background:var(--superficie-2);font-weight:600;box-shadow:inset 3px 0 var(--acento)}
+.nav .ico{width:18px;height:18px;display:inline-grid;place-items:center;color:var(--texto-suave);font-size:0}
+.nav .ico svg,.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button.active .ico{color:var(--acento)}
+.side-bottom{background:var(--superficie-2);border:0;border-radius:var(--r-chico);padding:12px}
+.side-bottom strong{font-size:13px}
+/* Cabecera de la página */
+.page-head{margin:0 0 24px;align-items:flex-end}
+.eyebrow{font-size:13px;font-weight:500}
+.page-head h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+/* Las cuatro cifras: planas; la que espera a la persona es la que se destaca */
+.stats{gap:16px;margin-bottom:24px}
+.stats .stat{padding:20px 24px}
+.stats .stat::before{display:none}
+.stats .stat .value{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:8px 0 4px}
+.stats .s-revisar .ir{display:none}
+.stats .s-revisar.alerta{border:2px solid var(--acento);padding:19px 23px}
+.stats .s-revisar.alerta::before{display:none}
+.stats .s-revisar.alerta .value{color:var(--acento)}
+.stats .s-revisar.alerta .ir{display:inline-flex;margin-top:8px;font-size:14px;font-weight:600;color:var(--acento)}
+.grid2{gap:16px}
+.section .card{margin-bottom:16px}
+.oficina-card .oficina-marco{border-radius:var(--r-chico);max-height:52vh}
+/* Recorrido de una tarea: cuatro pasos en palabras; lo técnico, plegado */
+.recorrido{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:4px 0 12px;padding:0}
+.recorrido li{border-top:4px solid var(--borde);padding-top:8px;font-size:14px;color:var(--texto-suave)}
+.recorrido li.hecho{border-color:var(--ok);color:var(--texto)}
+.recorrido li.ahora{border-color:var(--acento);color:var(--texto);font-weight:600}
+.tecnico{margin-top:16px}.tecnico summary{cursor:pointer;color:var(--texto-suave);font-size:13px}
+.tecnico h4{margin:12px 0 6px;font-size:13px}.tecnico .logbox{max-height:220px}
+#actividad .btn{margin-left:auto}
+.fila{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.fila li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--borde);font-size:14px}
+.fila li:last-child{border-bottom:0}
+.fila li>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.service,.agent{border-radius:var(--r-chico);padding:12px}
+.empty{font-size:14px}
+th,td{font-size:13px}
+.notice{border-radius:var(--r-chico)}
+@media(max-width:980px){
+  .nav button{min-height:56px;font-size:12px;padding:8px 4px;gap:4px}
+  .nav button.active{box-shadow:inset 0 -3px var(--acento)}
+}
+@media(max-width:580px){
+  .card{padding:16px}.stats{gap:12px}.stats .stat{padding:16px}.stats .stat .value{font-size:26px}
+  .page-head h2{font-size:24px}
+  .stats .s-quien .value{font-size:17px!important;overflow-wrap:anywhere}
+  .topmeta{width:100%}#pedirAlgo{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 """
 
 boceto = (RAIZ / "puente" / "panel" / "estilos.html").read_text(encoding="utf-8")

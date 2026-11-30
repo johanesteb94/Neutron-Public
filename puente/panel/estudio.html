@@ -6,21 +6,21 @@
 <title>Estudio de Neutron</title>
 <style>
 :root{
-  --fondo:#f6f3ec; --superficie:#fffdf8; --borde:#ddd5c7; --texto:#2a2520;
-  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff;
+  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
+  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
 }
 :root[data-tema="dia"]{
-  --fondo:#f6f3ec; --superficie:#fffdf8; --borde:#ddd5c7; --texto:#2a2520;
-  --texto-suave:#675e52; --acento:#8a5a2b; --sobre-acento:#ffffff;
+  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
+  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
 }
 :root[data-tema="noche"]{
-  --fondo:#17161c; --superficie:#232128; --borde:#413c48; --texto:#f2eee8;
-  --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c;
+  --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
+  --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-tema="dia"]){
-    --fondo:#17161c; --superficie:#232128; --borde:#413c48; --texto:#f2eee8;
-    --texto-suave:#b9b1a6; --acento:#e0b07a; --sobre-acento:#17161c;
+    --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
+    --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
   }
 }
 *{box-sizing:border-box}
@@ -69,13 +69,13 @@ summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;display:fle
 textarea{width:100%;min-height:90px;margin:8px 0;padding:10px;border-radius:10px;
   border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit;resize:vertical}
 .estado{margin:0;font-size:.92rem;color:var(--texto-suave);overflow-wrap:anywhere}
-.estado.ok{color:#1f7a5a}
-.estado.fallo{color:#b3263c}
-:root[data-tema="noche"] .estado.ok,[data-tema="noche"] .estado.ok{color:#7fe0bb}
-:root[data-tema="noche"] .estado.fallo,[data-tema="noche"] .estado.fallo{color:#ff9aa8}
+.estado.ok{color:#1b7046}
+.estado.fallo{color:#b42318}
+:root[data-tema="noche"] .estado.ok,[data-tema="noche"] .estado.ok{color:#5fd39b}
+:root[data-tema="noche"] .estado.fallo,[data-tema="noche"] .estado.fallo{color:#ff8f86}
 @media (prefers-color-scheme: dark){
-  :root:not([data-tema="dia"]) .estado.ok{color:#7fe0bb}
-  :root:not([data-tema="dia"]) .estado.fallo{color:#ff9aa8}
+  :root:not([data-tema="dia"]) .estado.ok{color:#5fd39b}
+  :root:not([data-tema="dia"]) .estado.fallo{color:#ff8f86}
 }
 .vacio{grid-column:1/-1;text-align:center;color:var(--texto-suave);background:var(--superficie);
   border:1px dashed var(--borde);border-radius:14px;padding:36px 20px;font-size:1.05rem}
@@ -84,7 +84,31 @@ textarea{width:100%;min-height:90px;margin:8px 0;padding:10px;border-radius:10px
   .rejilla{grid-template-columns:1fr}
   .acciones button{width:100%}
 }
+
+/* Misma letra y tamaños que el panel (2026-11-30): estas páginas van dentro de él y se notaba la diferencia. */
+body{font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h2,.barra-medios h2,.tarjeta h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+h3,#sonidos h3{font-size:15px;font-weight:600}
+button,select,input[type=text],input[type="text"],textarea{font:500 14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,select{min-height:40px;padding:8px 14px;border-radius:10px}
+select{border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+input[type=text],input[type="text"],input:not([type]),input[type=search]{min-height:40px;border-radius:10px;font-weight:400;padding:8px 12px;border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+textarea{font-weight:400}
+button.principal,.principal{font-weight:600}
+.nota,.datos,.estado,.leyenda,ol.pasos li,.trozo{font-size:14px}
+ol.pasos .t,.trozo .rotulo,.fuentes button{font-size:13px}
+code,pre,.trozo{font-family:inherit}
+code{font:13px "Cascadia Mono",Consolas,monospace}
+
+/* Dentro del panel: sin título repetido ni marco propio (el panel ya los pone). */
+.incrustada .marco{max-width:none;padding:0 0 24px}
+.incrustada header h1,.incrustada header p{display:none}
+.incrustada header:not(:has(button)){display:none}
+.incrustada body{background:transparent}
 </style>
+<script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
 </head>
 <body>
 <div class="marco">

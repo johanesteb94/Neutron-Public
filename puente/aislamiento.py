@@ -308,6 +308,16 @@ def _preparar_y_enlazar(repo: Path, destino: Path, entorno: str = "") -> tuple[d
     return env, ([] if node_propio else _enlazar(repo, destino, ("node_modules",)))
 
 
+def _es_python(carpeta: Path) -> bool:
+    """¿La raíz de la copia es un proyecto de Python (requirements, pyproject…)? Entonces necesita su .venv: un dev sin
+    él hacía fallar la verificación al integrar aunque el proyecto real tampoco tenga uno (proyectos del modo simple)."""
+    try:
+        from . import ecosistemas
+        return any(x.ecosistema == "python" and x.carpeta == "." for x in ecosistemas.detectar(carpeta))
+    except Exception:  # noqa: BLE001 — si no se puede saber, se deja como estaba
+        return False
+
+
 def asegurar_dev(repo: str, proyecto: str) -> Path:
     """El worktree persistente de integración, con su entorno. Si en el proyecto hay commits
     nuevos (del dueño), los trae a dev, para que las tareas partan de lo último."""
@@ -319,7 +329,7 @@ def asegurar_dev(repo: str, proyecto: str) -> Path:
         else:
             _git(repo, "worktree", "add", "-q", "-b", DEV, str(d), "HEAD")
         _entorno_dev(repo, d)
-    elif not venv_sano(d) or ((repo / ".venv").exists() and not (d / ".venv").exists()):
+    elif not venv_sano(d) or (not (d / ".venv").exists() and ((repo / ".venv").exists() or _es_python(d))):
         # dev llegó de otro equipo: su .venv no sirve aquí, o no vino (2026-10-28: la carpeta copiada
         # desde la memoria traía dev sin .venv y la verificación al integrar decía «no encuentra la ruta»)
         shutil.rmtree(d / ".venv", ignore_errors=True)

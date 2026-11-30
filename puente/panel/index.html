@@ -11,19 +11,16 @@
    pero DERIVADAS de estas 12 con color-mix: cambiar el color de un tema es cambiar 12 valores, no 44.
    Contraste comprobado en los dos temas (texto 4.5:1 o más en cada par usado: texto, botones, etiquetas, insignias). */
 :root{
-  --fondo:#161424;--superficie:#221e33;--superficie-2:#2e2845;--texto:#f2eefb;--texto-suave:#b9b0d4;--borde:#3f375c;
-  --acento:#b39dff;--sobre-acento:#161424;--ok:#7fe0bb;--aviso:#f2cb7a;--error:#ff9aa8;--foco:#c9b8ff;
-  --sombra:0 8px 24px #00000055;
+  --fondo:#141922;--superficie:#1c2330;--superficie-2:#263041;--texto:#eef2f7;--texto-suave:#a9b4c3;--borde:#344054;--acento:#7aa7ff;--sobre-acento:#0e1726;--ok:#5fd39b;--aviso:#f2be5c;--error:#ff8f86;--foco:#a9c5ff;
+  --sombra:0 1px 2px #0000004d, 0 8px 24px -12px #00000080;
   color-scheme:dark}
 :root[data-tema="dia"]{
-  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
-  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
-  --sombra:0 6px 18px #2b25401a;
+  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}
 @media (prefers-color-scheme: light){:root[data-tema="auto"]{
-  --fondo:#f4f1fa;--superficie:#fbf9fe;--superficie-2:#ece6f6;--texto:#2b2540;--texto-suave:#5a5272;--borde:#d3c8e6;
-  --acento:#5b3fc0;--sobre-acento:#ffffff;--ok:#17694c;--aviso:#7a4f00;--error:#a8213a;--foco:#5b3fc0;
-  --sombra:0 6px 18px #2b25401a;
+  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}}
 /* Derivadas: no se les pone color propio. */
 :root{
@@ -147,40 +144,129 @@ input.llave{margin-top:8px;width:100%;font-family:Consolas,monospace}
 .visor{position:fixed;inset:10px;z-index:70;display:flex;flex-direction:column;margin:0;box-shadow:var(--sombra-toast)}
 .visor[hidden]{display:none}
 .visor iframe{flex:1;width:100%;border:0;border-radius:10px;background:var(--fondo)}
+
+/* Capa 2026-11-30 (skills diseno + criterio visual; bocetos de Gemini y ChatGPT juntados con el panel de siempre):
+   papel cálido y cobalto, superficies planas con UNA sombra, dos radios, letra legible (nada esencial bajo 13 px),
+   una acción principal («Pedir algo») y la oficinita como la idea memorable. Solo estilos y clases: los id y el JS
+   del panel no cambian. El estilo «8 bits» manda encima con sus propios selectores. */
+:root{--r-chico:10px;--r-grande:14px}
+[hidden]{display:none!important}  /* .btn{display:inline-flex} le ganaba a hidden y aparecían botones ocultos */
+body{font-size:15px;line-height:1.55}
+code{font:13px "Cascadia Mono",Consolas,monospace}
+.sub,.state,.footnote,.stat .label,.stat .foot,.side-bottom p,.page-head p,.brand p,.pill,.notice{font-size:13px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px}
+.sidebar,.card{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--r-grande);box-shadow:var(--sombra)}
+.card{padding:24px}
+.card-head{margin-bottom:16px}
+.card h3,.card-head h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.logo{background:var(--acento);color:var(--sobre-acento);box-shadow:none;border-radius:12px;width:40px;height:40px}
+.logo svg{width:24px;height:24px}
+.brand h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.btn{min-height:40px;padding:8px 14px;border-radius:var(--r-chico);font-size:14px;font-weight:500;background:var(--superficie);border-color:var(--borde);color:var(--texto);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s cubic-bezier(.2,.8,.2,1),border-color .15s}
+.btn:hover{background:var(--superficie-2)}
+.btn.primary{background:var(--acento);border-color:var(--acento);color:var(--sobre-acento)}
+.btn.primary:hover{background:color-mix(in srgb,var(--acento) 88%,var(--texto))}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn.activo{background:var(--superficie-2);border-color:var(--borde);font-weight:600}
+.segmentado .btn{min-height:40px}
+#pedirAlgo{font-weight:600;padding:8px 18px}
+/* Barra lateral: grupos con nombre, iconos de un trazo, el activo con una barra de acento */
+.sidebar{padding:12px}
+.side-label{font-size:13px;font-weight:600;color:var(--texto-suave);padding:16px 12px 4px}
+.side-label:first-child{padding-top:4px}
+.nav{gap:2px}
+.nav button{min-height:40px;padding:8px 12px;font-size:14px;color:var(--texto);border-radius:var(--r-chico);gap:12px}
+.nav button:hover{background:var(--superficie-2)}
+.nav button.active{background:var(--superficie-2);font-weight:600;box-shadow:inset 3px 0 var(--acento)}
+.nav .ico{width:18px;height:18px;display:inline-grid;place-items:center;color:var(--texto-suave);font-size:0}
+.nav .ico svg,.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button.active .ico{color:var(--acento)}
+.side-bottom{background:var(--superficie-2);border:0;border-radius:var(--r-chico);padding:12px}
+.side-bottom strong{font-size:13px}
+/* Cabecera de la página */
+.page-head{margin:0 0 24px;align-items:flex-end}
+.eyebrow{font-size:13px;font-weight:500}
+.page-head h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+/* Las cuatro cifras: planas; la que espera a la persona es la que se destaca */
+.stats{gap:16px;margin-bottom:24px}
+.stats .stat{padding:20px 24px}
+.stats .stat::before{display:none}
+.stats .stat .value{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:8px 0 4px}
+.stats .s-revisar .ir{display:none}
+.stats .s-revisar.alerta{border:2px solid var(--acento);padding:19px 23px}
+.stats .s-revisar.alerta::before{display:none}
+.stats .s-revisar.alerta .value{color:var(--acento)}
+.stats .s-revisar.alerta .ir{display:inline-flex;margin-top:8px;font-size:14px;font-weight:600;color:var(--acento)}
+.grid2{gap:16px}
+.section .card{margin-bottom:16px}
+.oficina-card .oficina-marco{border-radius:var(--r-chico);max-height:52vh}
+/* Recorrido de una tarea: cuatro pasos en palabras; lo técnico, plegado */
+.recorrido{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:4px 0 12px;padding:0}
+.recorrido li{border-top:4px solid var(--borde);padding-top:8px;font-size:14px;color:var(--texto-suave)}
+.recorrido li.hecho{border-color:var(--ok);color:var(--texto)}
+.recorrido li.ahora{border-color:var(--acento);color:var(--texto);font-weight:600}
+.tecnico{margin-top:16px}.tecnico summary{cursor:pointer;color:var(--texto-suave);font-size:13px}
+.tecnico h4{margin:12px 0 6px;font-size:13px}.tecnico .logbox{max-height:220px}
+#actividad .btn{margin-left:auto}
+.fila{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.fila li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--borde);font-size:14px}
+.fila li:last-child{border-bottom:0}
+.fila li>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.service,.agent{border-radius:var(--r-chico);padding:12px}
+.empty{font-size:14px}
+th,td{font-size:13px}
+.notice{border-radius:var(--r-chico)}
+@media(max-width:980px){
+  .nav button{min-height:56px;font-size:12px;padding:8px 4px;gap:4px}
+  .nav button.active{box-shadow:inset 0 -3px var(--acento)}
+}
+@media(max-width:580px){
+  .card{padding:16px}.stats{gap:12px}.stats .stat{padding:16px}.stats .stat .value{font-size:26px}
+  .page-head h2{font-size:24px}
+  .stats .s-quien .value{font-size:17px!important;overflow-wrap:anywhere}
+  .topmeta{width:100%}#pedirAlgo{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
 try{if(localStorage.getItem("neutron.estilo")==="8bit")document.documentElement.dataset.estilo="8bit"}catch{}
 try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","noche"].includes(temaGuardado))document.documentElement.dataset.tema=temaGuardado}catch{}
 </script>
+<script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="logo" title="En honor a Jimmy Neutron">⚛</div><div><h1>Neutron</h1><p>Tus ayudantes de IA · <span id="equipo">…</span></p></div></div>
-  <div class="topmeta"><span id="pills"></span><span class="segmentado" role="group" aria-label="Apariencia"><button type="button" class="btn activo" data-elegir-tema="auto" aria-pressed="true">Automático</button><button type="button" class="btn" data-elegir-tema="dia" aria-pressed="false">☀ Día</button><button type="button" class="btn" data-elegir-tema="noche" aria-pressed="false">☾ Noche</button></span><select id="elegirEstilo" aria-label="Estilo del panel" title="Estilo del panel"><option value="clasico">Estilo clásico</option><option value="8bit">Estilo 8 bits</option></select><button class="btn" id="pararTodo" title="Pausa todo lo que corre o espera en la fila. Nada se borra: queda pausado y puedes retomarlo.">⏸ Parar todo</button><a class="btn primary" href="/simple" id="irSimple" title="Tres pantallas: Crear, Construyendo y Probar">Modo simple</a></div>
+  <div class="brand"><div class="logo" title="En honor a Jimmy Neutron"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></div><div><h1>Neutron</h1><p>Tus ayudantes de IA · <span id="equipo">…</span></p></div></div>
+  <div class="topmeta"><span id="pills"></span><span class="segmentado" role="group" aria-label="Apariencia"><button type="button" class="btn activo" data-elegir-tema="auto" aria-pressed="true">Automático</button><button type="button" class="btn" data-elegir-tema="dia" aria-pressed="false">Día</button><button type="button" class="btn" data-elegir-tema="noche" aria-pressed="false">Noche</button></span><select id="elegirEstilo" aria-label="Estilo del panel" title="Estilo del panel"><option value="clasico">Estilo clásico</option><option value="8bit">Estilo 8 bits</option></select><button class="btn" id="pararTodo" title="Pausa todo lo que corre o espera en la fila. Nada se borra: queda pausado y puedes retomarlo.">Parar todo</button><a class="btn" href="/simple" id="irSimple" title="Tres pantallas: Crear, Construyendo y Probar. Para volver, el mismo botón: «Modo completo»">Modo simple</a><button type="button" class="btn primary" id="pedirAlgo" data-tab="pedir"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Pedir algo</button></div>
 </header>
 <div class="notice" id="aviso" hidden></div>
 <div class="layout">
   <aside class="sidebar">
-    <div class="side-label">Tu Neutron</div>
     <nav class="nav" aria-label="Navegación principal">
-      <button class="active" data-tab="resumen"><span class="ico">◈</span>Resumen</button>
-      <button data-tab="ahora"><span class="ico">▶</span>Ahora<span class="live" id="vivo" hidden title="Hay tareas en curso"></span></button>
-      <button data-tab="pedir"><span class="ico">✍</span>Pedir a Neutron</button>
-      <button data-tab="aprobar"><span class="ico">✓</span>Por aprobar<span class="badge" id="badge"></span></button>
-      <button data-tab="ejecuciones"><span class="ico">⇄</span>Ejecuciones</button>
-      <button data-tab="laboratorio"><span class="ico">⚗</span>Laboratorio</button>
-      <button data-tab="estudio"><span class="ico">🎬</span>Estudio</button>
-      <button data-tab="mirar"><span class="ico">👀</span>Mirar a la IA</button>
-      <button data-tab="tablero"><span class="ico">☰</span>Tablero</button>
-      <button data-tab="agentes"><span class="ico">◎</span>Agentes</button>
-      <button data-tab="proyectos"><span class="ico">▦</span>Proyectos</button>
-      <button data-tab="asesores"><span class="ico">✎</span>Asesores</button>
-      <button data-tab="memoria"><span class="ico">❖</span>Memoria</button>
-      <button data-tab="doctor"><span class="ico">✚</span>Doctor<span class="badge" id="docBadge"></span></button>
-      <button data-tab="ayuda"><span class="ico">❓</span>¿Cómo usarlo?</button>
+      <div class="side-label">Hoy</div>
+      <button class="active" data-tab="resumen"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Resumen</button>
+      <button data-tab="ahora"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ahora<span class="live" id="vivo" hidden title="Hay tareas en curso"></span></button>
+      <button data-tab="pedir"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>Pedir a Neutron</button>
+      <button data-tab="aprobar"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 5-5.5"/></svg></span>Por aprobar<span class="badge" id="badge"></span></button>
+      <div class="side-label">Crear</div>
+      <button data-tab="proyectos"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Proyectos</button>
+      <button data-tab="tablero"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg></span>Tablero</button>
+      <button data-tab="laboratorio"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>Laboratorio</button>
+      <button data-tab="estudio"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span>Estudio</button>
+      <div class="side-label">Tu equipo de IA</div>
+      <button data-tab="agentes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5"/></svg></span>Agentes</button>
+      <button data-tab="asesores"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>Asesores</button>
+      <button data-tab="mirar"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Mirar a la IA</button>
+      <button data-tab="ejecuciones"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Ejecuciones</button>
+      <div class="side-label">Cuidado</div>
+      <button data-tab="memoria"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4M8 14h8M8 17h5"/></svg></span>Memoria</button>
+      <button data-tab="doctor"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Doctor<span class="badge" id="docBadge"></span></button>
+      <button data-tab="ayuda"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg></span>¿Cómo usarlo?</button>
     </nav>
-    <div class="side-bottom"><strong>🔒 Política de privacidad</strong><p>Los proyectos <b>solo_local</b> no envían contenido a la nube: el puente rechaza NVIDIA, OpenAI y asesores para ellos. Lo irreversible lo aprueba el dueño.</p></div>
+    <div class="side-bottom"><strong>Tu privacidad</strong><p>Los proyectos <b>solo_local</b> no envían contenido a la nube: el puente rechaza NVIDIA, OpenAI y asesores para ellos. Lo irreversible lo aprueba el dueño.</p></div>
   </aside>
   <main>
     <div class="page-head"><div><div class="eyebrow">En tu equipo</div><h2 id="pageTitle">Resumen del sistema</h2><p id="pageDesc"></p></div><div class="head-actions"><span class="sub" id="actualizado"></span></div></div>
@@ -190,25 +276,25 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
       <div class="card" id="saludo" role="region" aria-label="Bienvenida" style="margin-bottom:14px" hidden>
         <div class="card-head"><div><h3>¡Hola! ¿Es tu primera vez?</h3><p class="sub">Te muestro en 4 pasos cómo pedir algo. Puedes volver aquí cuando quieras con «❓ ¿Cómo usarlo?».</p></div><div class="head-actions"><button class="btn primary" type="button" id="saludoVer">Ver cómo se usa</button><button class="btn" type="button" id="saludoCerrar">Ya lo sé</button></div></div>
       </div>
+      <div class="stats">
+        <div class="card stat s-curso"><div class="label">Trabajando ahora</div><div class="value" id="sFase">0</div><div class="foot" id="sFaseNombre">nada en curso</div></div>
+        <div class="card stat s-hoy"><div class="label">Hecho hoy</div><div class="value" id="sHoy">0</div><div class="foot" id="sHoyFoot"></div></div>
+        <a class="card stat s-revisar" href="#aprobar" id="sRevisarCard"><div class="label">Espera tu mirada</div><div class="value" id="sAhorro">0</div><div class="foot" id="sAhorroFoot">nada pendiente</div><span class="ir">Revisar y aprobar →</span></a>
+        <div class="card stat s-quien"><div class="label">Quién programa</div><div class="value" style="font-size:20px" id="sModelo">—</div><div class="foot" id="sModeloFoot"></div></div>
+      </div>
       <div class="card oficina-card" id="oficinaCard">
         <div class="card-head"><div><h3>La oficinita</h3><span class="sub">tus ayudantes pequeños trabajando en este equipo · toca a uno para saber qué hace</span></div>
           <div class="head-actions"><button class="btn" type="button" id="oficinaGrande" aria-pressed="false">Ver en grande</button></div></div>
         <iframe id="oficinaMarco" class="oficina-marco" src="/oficina?incrustada=1" title="La oficinita: los agentes de Neutron trabajando"></iframe>
-      </div>
-      <div class="stats">
-        <div class="card stat s-curso"><div class="label">Trabajando ahora</div><div class="value" id="sFase">0</div><div class="foot" id="sFaseNombre">nada en curso</div></div>
-        <div class="card stat s-hoy"><div class="label">Hecho hoy</div><div class="value" id="sHoy">0</div><div class="foot" id="sHoyFoot"></div></div>
-        <a class="card stat s-revisar" href="#aprobar" id="sRevisarCard"><div class="label">Espera tu mirada</div><div class="value" id="sAhorro">0</div><div class="foot" id="sAhorroFoot">nada pendiente</div></a>
-        <div class="card stat s-quien"><div class="label">Quién programa</div><div class="value" style="font-size:20px" id="sModelo">—</div><div class="foot" id="sModeloFoot"></div></div>
       </div>
       <div class="grid2">
         <div class="card"><div class="card-head"><h3>Avance por fases</h3><span class="sub">Según PROGRESO.md</span></div><div class="phase-list" id="fases"></div></div>
         <div class="card"><div class="card-head"><h3>Servicios</h3><span class="sub" title="Ollama y OpenCode se consultan en este equipo; NVIDIA solo lista sus modelos (gratis, sin tokens); DeepSeek y OpenAI no se llaman: solo se revisa que su llave esté en .env">Cada 15 s · sin gasto: las de pago no se llaman</span></div><div class="service-list" id="servicios"></div></div>
       </div>
       <div class="card" style="margin-top:14px" id="hoyCard"><div class="card-head"><h3>Hoy</h3><span class="sub" id="hoyFecha"></span></div><div class="stats" style="margin-bottom:0" id="hoyStats"></div><div id="hoyFila" style="margin-top:12px"></div></div>
-      <div class="card" style="margin-top:14px" id="tuEquipoCard"><div class="card-head"><h3>💻 Tu equipo</h3><span class="sub">cada 30 s mientras lo miras · solo nombres de las demás aplicaciones</span></div><div class="service-list" id="tuEquipo"><div class="empty">Midiendo…</div></div></div>
-      <div class="card" style="margin-top:14px" id="saludCard"><div class="card-head"><h3>🩺 Salud de Neutron</h3><span class="sub">últimos 30 días, con su propio registro</span></div><div class="service-list" id="salud"><div class="empty">Midiendo…</div></div></div>
-      <div class="card" style="margin-top:14px" id="vigilantesCard"><div class="card-head"><h3>👁 Vigilantes</h3><span class="sub">agentes pequeños con IA local: miran una cosa y avisan · no gastan cupo</span></div><div class="service-list" id="vigilantes"><div class="empty">Cargando…</div></div></div>
+      <div class="card" style="margin-top:14px" id="tuEquipoCard"><div class="card-head"><h3>Tu equipo</h3><span class="sub">cada 30 s mientras lo miras · solo nombres de las demás aplicaciones</span></div><div class="service-list" id="tuEquipo"><div class="empty">Midiendo…</div></div></div>
+      <div class="card" style="margin-top:14px" id="saludCard"><div class="card-head"><h3>Salud de Neutron</h3><span class="sub">últimos 30 días, con su propio registro</span></div><div class="service-list" id="salud"><div class="empty">Midiendo…</div></div></div>
+      <div class="card" style="margin-top:14px" id="vigilantesCard"><div class="card-head"><h3>Vigilantes</h3><span class="sub">agentes pequeños con IA local: miran una cosa y avisan · no gastan cupo</span></div><div class="service-list" id="vigilantes"><div class="empty">Cargando…</div></div></div>
     </section>
 
     <section class="section" id="ahora">
@@ -246,17 +332,17 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
     </section>
 
     <section class="section" id="mirar">
-      <div class="card" style="padding:0;overflow:hidden"><iframe id="mirarMarco" title="Mirar cómo investiga la IA local" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;display:block"></iframe></div>
+      <div class="marco-pagina"><iframe id="mirarMarco" title="Mirar cómo investiga la IA local" style="width:100%;height:calc(100vh - 260px);min-height:520px;border:0;display:block;background:transparent"></iframe></div>
     </section>
     <section class="section" id="estudio">
-      <div class="card" style="padding:0;overflow:hidden"><iframe id="estudioMarco" title="Estudio: videos, música e imágenes" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:0;display:block"></iframe></div>
+      <div class="marco-pagina"><iframe id="estudioMarco" title="Estudio: videos, música e imágenes" style="width:100%;height:calc(100vh - 260px);min-height:520px;border:0;display:block;background:transparent"></iframe></div>
     </section>
 
     <section class="section" id="laboratorio">
       <div class="card"><div class="card-head"><h3 id="labTitulo">Laboratorio</h3><div class="head-actions"><select id="labTarea" aria-label="Tarea"></select></div></div>
         <p class="sub" id="labSub">Lo que pidió Claude, lo que respondió la IA, lo que cambió y cómo corre. Si no sirve, se reintenta con otro modelo partiendo de lo que ya hizo.</p>
         <ol class="pasos" id="labPasos" aria-label="En qué va la tarea"></ol>
-        <div class="head-actions" id="labJuicio" style="margin-top:10px"><span id="labEstado"></span><button class="btn ok" data-juicio="correcta">✓ Sirve</button><button class="btn danger" data-juicio="fallida">✗ No sirve</button><button class="btn" id="labPausar" hidden>⏸ Pausar</button><button class="btn primary" id="labRetomar" hidden>▶ Retomar</button><button class="btn primary" id="labIntegrar" hidden>⤵ Integrar en dev</button><button class="btn" id="labDescartar" hidden>🗑 Descartar</button></div>
+        <div class="head-actions" id="labJuicio" style="margin-top:10px"><span id="labEstado"></span><button class="btn primary" id="labVer" hidden>Ver lo que hizo</button><button class="btn ok" data-juicio="correcta" hidden>Sirve</button><button class="btn danger" data-juicio="fallida" hidden>No sirve</button><button class="btn" id="labPausar" hidden>Pausar</button><button class="btn primary" id="labRetomar" hidden>Retomar</button><button class="btn primary" id="labIntegrar" hidden>Integrar en dev</button><button class="btn" id="labDescartar" hidden>Descartar</button></div>
         <div id="labDonde" hidden></div>
         <div class="notice" id="labDeps" hidden style="margin-top:10px"></div>
         <p class="sub" id="labRama" hidden></p>
@@ -725,7 +811,8 @@ function render(){
   // Ahora
   $("vivo").hidden=!E.en_curso.length;
   const activas=E.en_curso.length?E.en_curso:E.historial.filter(t=>t.estado==="por_revisar").slice(0,1);
-  $("enCurso").innerHTML=activas.length?activas.map(t=>`<div class="grid2" style="margin-bottom:14px"><div class="card"><div class="card-head"><h3>${t.estado==="en_curso"?"En curso":"Por revisar"}: «${esc(t.titulo)}»</h3><span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span></div><p class="sub" style="margin-top:-6px">tarea ${t.id} · ${esc(t.proyecto)} · desde ${t.creada.slice(11,16)}${t.directorio?` · <code>${esc(t.directorio)}</code>`:""}</p><div class="head-actions" style="margin-top:12px"><button class="btn" data-lab="${t.id}">⚗ Abrir en el Laboratorio</button>${t.estado==="en_curso"&&t.tipo==="codigo"?`<button class="btn danger" data-abortar="${t.id}">■ Abortar</button>`:""}</div><div class="detail"><h4>Especificación</h4><div class="logbox" style="margin-top:0">${esc(t.especificacion)}</div></div></div><div class="card"><div class="card-head"><h3>Lo que va haciendo</h3><span class="sub">una línea por acción</span></div><div class="logbox bitacora" style="margin-top:0">${esc((t.eventos||[]).map(e=>e.hora+"  "+e.texto).join("\n"))||"esperando…"}</div></div></div>`).join(""):`<div class="card"><div class="empty">Nada en curso. Cuando Claude delegue una tarea, aquí verás cada paso en vivo.</div></div>`;
+  $("enCurso").innerHTML=activas.length?activas.map(tarjetaAhora).join(""):`<div class="card"><div class="empty">Nada en curso. Lo que pidas aparece aquí.</div></div>`;
+  document.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>verLoQueHizo(+b.dataset.ver));
   document.querySelectorAll(".bitacora").forEach(b=>b.scrollTop=1e6);
   document.querySelectorAll("[data-lab]").forEach(b=>b.onclick=()=>abrirLab(+b.dataset.lab));
   document.querySelectorAll("[data-abortar]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Abortar esta tarea?"))return;try{await post(`/api/tareas/${b.dataset.abortar}/abortar`);toast("Abortada.");cargar()}catch(e){toast("No se pudo: "+e.message)}});
@@ -735,8 +822,8 @@ function render(){
   $("badge").textContent=(E.aprobaciones.length+E.historial.filter(x=>x.estado==="por_revisar").length)||"";
   $("aprobaciones").innerHTML=E.aprobaciones.length?E.aprobaciones.map(a=>`<div class="approve"><h4>${esc(a.titulo)}${a.proyecto?` <span class="sub">(${esc(a.proyecto)})</span>`:""}</h4><p class="why" style="white-space:pre-wrap">${esc(a.detalle)}</p><div class="acts">${a.opciones.map((o,i)=>`<button class="btn ${i===0?"ok":""}" data-aprob="${a.id}" data-op="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`).join(""):`<div class="empty">Ninguna decisión formal pendiente. Claude sigue trabajando solo en lo reversible.</div>`;
   const revisar=E.historial.filter(x=>x.estado==="por_revisar").slice(0,12);
-  $("aprobaciones").innerHTML+=revisar.length?`<h3 class="titulo-bloque">Listas para que las mires (${revisar.length})</h3>`+revisar.map(x=>`<div class="approve sugerencia"><h4>${esc(x.titulo||"Tarea "+x.id)} <span class="sub">(${esc(x.proyecto||"")} · tarea ${x.id})</span></h4><p class="why">${x.modelo?`La hizo ${esc(String(x.modelo).split("/").pop())}; s`:"S"}us pruebas ${x.verificacion==="paso"?"pasan":"todavía no se confirmaron"}. Revísala en el Laboratorio y decide si se integra o se descarta.</p><div class="acts"><button class="btn ok" data-revisar="${x.id}">Abrir en el Laboratorio</button></div></div>`).join(""):"";
-  document.querySelectorAll("[data-revisar]").forEach(b=>b.onclick=()=>abrirLab(+b.dataset.revisar));
+  $("aprobaciones").innerHTML+=revisar.length?`<h3 class="titulo-bloque">Listas para que las mires (${revisar.length})</h3>`+revisar.map(x=>`<div class="approve sugerencia"><h4>${esc(x.titulo||"Tarea "+x.id)} <span class="sub">(${esc(x.proyecto||"")} · tarea ${x.id})</span></h4><p class="why">${x.modelo?`La hizo ${esc(String(x.modelo).split("/").pop())}; s`:"S"}us pruebas ${x.verificacion==="paso"?"pasan":"todavía no se confirmaron"}. </p><div class="acts"><button class="btn primary" data-revisar="${x.id}">Ver lo que hizo</button></div></div>`).join(""):"";
+  document.querySelectorAll("[data-revisar]").forEach(b=>b.onclick=()=>verLoQueHizo(+b.dataset.revisar));
   document.querySelectorAll("[data-aprob]").forEach(b=>b.onclick=async()=>{try{const r=await post(`/api/aprobaciones/${b.dataset.aprob}`,{decision:b.dataset.op});toast(r.ejecutando==="publicar"?"Publicando… el resultado queda en Proyectos (Funcionando ahora). Si la salud falla, vuelve atrás sola.":`Decidido: ${b.dataset.op}. Claude lo verá en su próxima consulta.`);cargar()}catch(e){toast("No se pudo: "+e.message)}});
   // Ejecuciones
   const proys=[...new Set(E.historial.map(t=>t.proyecto))],sel=$("fProyecto").value;
@@ -768,6 +855,29 @@ function renderFilas(){
   const lista=E.historial.filter(t=>(!fe||t.estado===fe)&&(!fp||t.proyecto===fp));
   $("filas").innerHTML=lista.map(t=>{const [txt,cls]=etiqueta[t.estado]||[t.estado,""];return `<tr data-id="${t.id}"><td><strong>${esc(t.titulo)}</strong><div class="sub">#${t.id} · ${esc(t.proyecto)} · ${t.creada.slice(5,16).replace("T"," ")}</div></td><td><span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span></td><td><span class="tag ${cls}">${txt}</span></td><td>${duracion(t)}</td><td>${t.costo_usd?t.costo_usd+" USD":"0"}</td></tr>`}).join("")||`<tr><td colspan="5">No hay tareas para estos filtros.</td></tr>`;
   document.querySelectorAll("#filas tr[data-id]").forEach(r=>r.onclick=()=>abrirLab(+r.dataset.id));
+}
+// Recorrido (2026-11-30): en qué paso va una tarea, en palabras, y «Ver lo que hizo»
+const PASOS_TAREA=["Entender el pedido","Hacerlo","Probarlo","Listo para que lo veas"];
+function pasoDe(t){
+  if(t.estado!=="en_curso")return 3;
+  const tx=(t.eventos||[]).map(e=>e.texto).join("\n");
+  if(/pytest|prueba|verific|artefacto|página revisada/i.test(tx))return 2;
+  if(/escribió|editó|creó/i.test(tx))return 1;
+  return 0;
+}
+function minutosDesde(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));return m<1?"menos de un minuto":m===1?"1 minuto":`${m} minutos`}
+function pasosHtml(i){return `<ol class="recorrido">${PASOS_TAREA.map((n,j)=>`<li class="${j<i?"hecho":j===i?"ahora":""}">${n}</li>`).join("")}</ol>`}
+function tarjetaAhora(t){
+  const i=pasoDe(t),listo=t.estado!=="en_curso";
+  return `<div class="card tarea-ahora"><div class="card-head"><h3>${esc(t.titulo)}</h3><span class="sub">${esc(t.proyecto)}</span></div>
+    ${pasosHtml(i)}
+    <p class="sub">${listo?"Terminó. Míralo y dime si sirve.":`Lleva ${minutosDesde(t.creada)} · ${PASOS_TAREA[i].toLowerCase()}…`}</p>
+    <div class="head-actions" style="margin-top:12px">${listo?`<button class="btn primary" data-ver="${t.id}">Ver lo que hizo</button>`:`<button class="btn" data-lab="${t.id}">Abrir</button>`}${t.estado==="en_curso"&&t.tipo==="codigo"?`<button class="btn danger" data-abortar="${t.id}">Detener</button>`:""}</div>
+    <details class="tecnico"><summary>Detalle técnico</summary><h4>Lo que se le pidió</h4><div class="logbox">${esc(t.especificacion)}</div><h4>Lo que va haciendo</h4><div class="logbox bitacora">${esc((t.eventos||[]).map(e=>e.hora+"  "+e.texto).join("\n"))||"esperando…"}</div><p class="sub">${esc(t.modelo||t.ejecutor)} · tarea ${t.id}${t.directorio?` · <code>${esc(t.directorio)}</code>`:""}</p></details></div>`;
+}
+function verLoQueHizo(id){
+  abrirLab(id);
+  let n=0;const ir_=()=>{const v=$("labVistaCard");if(v&&!v.hidden){v.scrollIntoView({behavior:"smooth",block:"start"});return}if(++n<20)setTimeout(ir_,250)};ir_();
 }
 // Laboratorio: ver lo que hizo la IA, correrlo y, si no sirve, reintentar
 let labId=null,labCargado=null;
@@ -824,7 +934,7 @@ function urlVista(){return `http://127.0.0.1:${vistaPuerto}/vista/${vistaToken}/
 function pintarVista(){if(vistaToken&&$("labVistaArchivo").value)$("labVista").src=urlVista()}
 async function cargarVistas(id){
   const r=await (await fetch(`/api/tareas/${id}/vistas`)).json();vistaToken=r.token;vistaPuerto=r.puerto;
-  $("labVistaCard").hidden=!r.archivos.length;
+  $("labVistaCard").hidden=!r.archivos.length;$("labVer").hidden=!r.archivos.length||!$("labPausar").hidden;
   if(!r.archivos.length){$("labVista").removeAttribute("src");return}
   const antes=$("labVistaArchivo").value;
   $("labVistaArchivo").innerHTML=r.archivos.map(a=>`<option ${a===antes?"selected":""}>${esc(a)}</option>`).join("");
@@ -844,14 +954,17 @@ async function refrescarLab(){
   fijar("labTitulo",`#${t.id} · ${t.titulo}`);
   fijar("labSub",`${esc(t.proyecto)} · ${esc(t.tipo)} · <span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span> · intento ${t.intento||1} · ${duracion(t)}${t.costo_usd?" · "+t.costo_usd+" USD":""}${t.notas?" · "+esc(t.notas):""}`,true);
   fijar("labEstado",`<span class="tag ${cls}">${txt}</span>`+(E.modelos.usan_datos.includes(t.modelo)?` <span class="tag warn" title="Modelo gratis de OpenCode Zen: según sus términos puede guardar o usar lo que le envías para mejorar el modelo">⚠ gratis: puede usar tus datos</span>`:""),true);
-  fijar("labPasos",pintarPasos(t),true);$("labPasos").hidden=t.tipo!=="codigo";
+  fijar("labPasos",pintarPasos(t),true);$("labPasos").hidden=t.tipo!=="codigo"||(!!t.ubicacion&&t.estado!=="en_curso");
   // La vista previa se recarga al cambiar de tarea o cuando la tarea termina (puede haber HTML nuevo).
   const clave=`${t.id}:${t.estado}:${t.directorio}`;if(vistaDe!==clave){vistaDe=clave;cargarVistas(t.id)}
-  $("labJuicio").querySelectorAll("[data-juicio]").forEach(b=>b.hidden=!codigo||t.estado==="en_curso");
-  const info=t.modo==="informacion";
-  $("labIntegrar").hidden=$("labDescartar").hidden=!t.rama||["en_curso","pausada"].includes(t.estado);
+  const decidir=codigo&&["por_revisar","fallida"].includes(t.estado);
+  $("labJuicio").querySelectorAll("[data-juicio]").forEach(b=>b.hidden=!decidir);
+  $("labVer").hidden=t.estado==="en_curso"||$("labVistaCard").hidden;$("labVer").onclick=()=>$("labVistaCard").scrollIntoView({behavior:"smooth",block:"start"});
+  const info=t.modo==="informacion",estacion=(t.ubicacion||{}).estacion;
+  $("labIntegrar").hidden=!t.rama||t.estado!=="correcta"||estacion!=="en_pruebas";
+  $("labDescartar").hidden=!t.rama||!decidir;
   $("labPausar").hidden=t.estado!=="en_curso"||info;$("labRetomar").hidden=t.estado!=="pausada";
-  $("labRama").hidden=!t.rama&&!t.repo;
+  $("labRama").hidden=true;
   const enDev=(t.directorio||"").endsWith("-dev");
   fijar("labRama",((t.origen==="dueno")?"✍ Pedido tuyo · ":"")+(info?`❓ Pedido de información: leyó <code>${esc(t.repo)}</code> sin poder cambiar nada.`:t.rama?`🧪 Trabaja aparte en la rama <code>${esc(t.rama)}</code>, con su propio entorno: tu proyecto (<code>${esc(t.repo)}</code>) no cambia. Integrar la lleva a <b>dev</b>; de ahí la llevas al proyecto desde Proyectos.`:enDev?`⤵ Ya está en <b>dev</b> (<code>${esc(t.directorio)}</code>). «Ejecutar» corre ahí, con todo lo integrado junto.`:t.repo?`Proyecto: <code>${esc(t.repo)}</code> · sin worktree (se descartó o pasó a un reintento).`:""),true);
   const donde=pintarDonde(t);$("labDonde").hidden=!donde;fijar("labDonde",donde,true);enlazarDonde($("labDonde"));
@@ -948,8 +1061,13 @@ function pintarActividad(){
   if(!a.tareas.length&&ias.length){
     caja.innerHTML=ias.map(lineaIA).join("");caja.dataset.tarea="";document.title=`🧠 Neutron · ${ias[0].a_quien}`;return;
   }
+  const listas=(E&&E.historial||[]).filter(x=>x.estado==="por_revisar");
+  if(!a.tareas.length&&!a.en_fila&&listas.length){
+    caja.innerHTML=`<span class="tag ok">Lista</span> <strong>«${esc(listas[0].titulo.slice(0,70))}»</strong> <span class="sub">terminó${listas.length>1?` · y ${listas.length-1} más`:""}</span> <button class="btn primary" type="button" data-ver="${listas[0].id}">Ver lo que hizo</button>`;
+    caja.dataset.tarea="";caja.querySelector("[data-ver]").onclick=ev=>{ev.stopPropagation();verLoQueHizo(listas[0].id)};document.title="Neutron";return;
+  }
   if(!a.tareas.length){
-    caja.innerHTML=`<span class="tag ${a.en_fila?"warn":"ok"}">${a.en_fila?"En fila":"En reposo"}</span> <span class="sub">${a.en_fila?`${a.en_fila} tarea(s) esperando turno`:"Neutron no está haciendo nada ahora. Lo que le pidas aparecerá aquí, paso a paso."}</span>`;
+    caja.innerHTML=`<span class="tag ${a.en_fila?"warn":"ok"}">${a.en_fila?"En fila":"En reposo"}</span> <span class="sub">${a.en_fila?`${a.en_fila} esperando turno`:"Nada en marcha."}</span>`;
     caja.dataset.tarea="";document.title="Neutron";return;
   }
   caja.innerHTML=a.tareas.map(t=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0"><span class="tag warn">⚙ ${esc(t.frase)}</span><strong>«${esc(t.titulo.slice(0,70))}»</strong><span class="sub">${esc(t.proyecto)} · ${esc(t.modelo)} · lleva ${dura(t.lleva_s)}</span><span class="sub" style="flex-basis:100%">${t.quieto_s>90&&t.fase==="trabajando"?`sin movimiento hace ${dura(t.quieto_s)} · `:""}último paso: ${esc(t.ultimo||"empezando…")}</span></div>`).join("")+ias.map(lineaIA).join("")+(a.en_fila?`<div class="sub">y ${a.en_fila} más en fila</div>`:"");
@@ -1239,7 +1357,7 @@ async function cargarHoy(){
     $("hoyFecha").textContent=new Date().toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"});
     const g=h.gasto,usado=g.gastado.hoy,tope=g.topes.diario_usd,pct=tope>0?Math.min(100,Math.round(100*usado/tope)):100;
     $("hoyStats").innerHTML=`<div class="card stat"><div class="label">Terminadas hoy</div><div class="value">${h.terminadas_hoy}</div><div class="foot">tareas</div></div><div class="card stat"><div class="label">Gasto de hoy</div><div class="value">${usado.toFixed(2)} USD</div><div class="foot">de ${tope.toFixed(2)} USD · nada de pago sin permiso</div><div class="bar"><span style="width:${pct}%;${pct>=100?"background:var(--red)":""}"></span></div></div><div class="card stat"><div class="label">En la fila</div><div class="value">${h.fila.filter(f=>["en_cola","corriendo"].includes(f.estado)).length}</div><div class="foot">esperando o corriendo</div></div>`;
-    $("hoyFila").innerHTML=h.fila.length?`<p class="sub">${h.fila.map(f=>`#${f.tarea_id} ${esc(f.titulo||f.estado)} · ${esc(f.estado)}`).join(" · ")}</p>`:"";
+    $("hoyFila").innerHTML=h.fila.length?`<ul class="fila">${h.fila.slice(0,6).map(f=>`<li><span>#${f.tarea_id} ${esc(f.titulo||f.estado)}</span><span class="sub">${esc(f.estado)}</span></li>`).join("")}</ul>${h.fila.length>6?`<p class="sub">y ${h.fila.length-6} más: están en Ejecuciones.</p>`:""}`:"";
   }catch(e){}
 }
 function vistaSala(s){
