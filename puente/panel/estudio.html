@@ -6,21 +6,21 @@
 <title>Estudio de Neutron</title>
 <style>
 :root{
-  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
-  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
 }
 :root[data-tema="dia"]{
-  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
-  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
 }
 :root[data-tema="noche"]{
-  --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
-  --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
+  --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+  --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-tema="dia"]){
-    --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
-    --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
+    --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+    --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
   }
 }
 *{box-sizing:border-box}
@@ -114,27 +114,27 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
 <div class="marco">
   <header>
     <div>
-      <h1>🎬 Estudio</h1>
+      <h1>Estudio</h1>
       <p>Aquí están los videos, música e imágenes que hizo Neutron. Escúchalos, ábrelos en tu
         reproductor o pide un cambio.</p>
     </div>
     <button id="actualizar" type="button">Actualizar</button>
   </header>
   <section id="musica" class="tarjeta" aria-live="polite">
-    <h2>🎵 Música para tus videos</h2>
+    <h2>Música para tus videos</h2>
     <div id="musica-cuerpo"><p class="estado">Cargando…</p></div>
   </section>
   <section id="voz" class="tarjeta" aria-live="polite">
-    <h2>🗣️ Voz para tus videos</h2>
+    <h2>Voz para tus videos</h2>
     <div id="voz-cuerpo"><p class="estado">Cargando…</p></div>
   </section>
   <section id="sonidos" class="tarjeta" aria-live="polite">
-    <h2>🔊 Efectos y música libre</h2>
+    <h2>Efectos y música libre</h2>
     <div id="sonidos-cuerpo"><p class="estado">Cargando…</p></div>
   </section>
   <div class="barra-medios">
     <h2>Tus medios</h2>
-    <button id="abrir-carpeta" type="button">📂 Abrir la carpeta del Estudio</button>
+    <button id="abrir-carpeta" type="button">Abrir la carpeta del Estudio</button>
   </div>
   <main id="rejilla" class="rejilla" aria-live="polite">
     <p class="vacio">Cargando…</p>

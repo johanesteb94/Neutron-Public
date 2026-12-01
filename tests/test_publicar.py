@@ -114,6 +114,15 @@ def test_palabra_personal_bloquea(tmp_path, monkeypatch):
     assert not destino.exists()
 
 
+def test_palabra_pegada_con_guion_bajo_tambien_bloquea():
+    """«nombre_config» cuenta (así se coló un nombre de proyecto en un comentario); dentro
+    de otra palabra («nombreteca») no."""
+    patron = publicar._patron("Proyectox")
+    assert patron.search("'proyectox_config' y paquete")
+    assert patron.search("__proyectox__")
+    assert not patron.search("proyectoxteca")
+
+
 def test_el_nombre_del_autor_solo_vale_en_la_licencia(tmp_path, monkeypatch):
     """La firma se permite solo en LICENSE; en README o en código bloquea la copia."""
     src, plantilla, palabras, versionados = _montar(tmp_path, monkeypatch)

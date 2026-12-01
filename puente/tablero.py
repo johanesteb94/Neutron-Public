@@ -4,17 +4,28 @@ Lo comparten Claude, OpenCode (por el MCP de Neutron), la API de Claude y el due
 mismo Neutron. Cada pendiente dice quién lo tomó, qué se hizo y qué falta, en notas, para
 que cualquiera pueda partir de lo que hay. Además queda escrito en TABLERO.md, que se lee
 sin Neutron: se regenera después de cada cambio.
+
+Cajones (2026-11-30, ideas de dsh-superagent de DeepSeek y de los sprints de Flowplan): un pendiente abierto está en
+«Esta semana» (máximo LIMITE_SEMANA: el límite es lo que obliga a cerrar), en la lista normal o en «Ideas», que no
+cuenta como deuda. Cada pendiente dice de qué proyecto es (Neutron por omisión). `quietos()` propone lo que lleva
+DIAS_QUIETO sin moverse para pasarlo a Ideas o descartarlo; lo decide el dueño (`revisar`).
 """
 
 import hashlib
+import json
 import re
 import sqlite3
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import privacidad, registro
 from .config import RAIZ
 
 ESTADOS = ("pendiente", "tomada", "hecha", "bloqueada", "descartada")
+ABIERTOS = ("pendiente", "tomada", "bloqueada")
+CAJONES = ("semana", "", "ideas")  # «Esta semana», la lista normal, «Ideas»
+LIMITE_SEMANA = 5
+DIAS_QUIETO = 21
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS tablero (
@@ -49,8 +60,45 @@ def conectar():
     con = registro.conectar()
     con.executescript(ESQUEMA)
     _con_uid(con)
+    _con_cajon(con)
     con.commit()
     return con
+
+
+# Los nombres con los que Neutron se nombra a sí mismo en el catálogo: sus pendientes van a «Neutron» ("").
+PROPIOS = {"orquestador", "neutron", "neutron-dev"}
+
+
+def _nombres_proyectos() -> list[str]:
+    """Los proyectos registrados en este equipo (proyectos.yaml), sin Neutron; el más largo primero."""
+    try:
+        nombres = {str(n).lower() for n in privacidad.proyectos()} - PROPIOS
+    except Exception:
+        return []
+    return sorted(nombres, key=len, reverse=True)
+
+
+def proyecto_de(etiqueta: str, titulo: str) -> str:
+    """El proyecto de un pendiente por su etiqueta o su título («[mi-tienda] …»), entre los proyectos registrados;
+    si no nombra ninguno, Neutron (""). Antes eran dos nombres fijos: un proyecto nuevo nunca tenía los suyos."""
+    texto = f"{etiqueta} {titulo[:40]}".lower()
+    for nombre in _nombres_proyectos():
+        if re.search(rf"(?<![\w-]){re.escape(nombre)}(?![\w])", texto):
+            return nombre
+    return ""
+
+
+def _con_cajon(con) -> None:
+    """Columnas cajon y proyecto (2026-11-30). Al crearlas, cada pendiente toma su proyecto por la etiqueta."""
+    columnas = {f["name"] for f in con.execute("PRAGMA table_info(tablero)")}
+    if "cajon" not in columnas:
+        con.execute("ALTER TABLE tablero ADD COLUMN cajon TEXT DEFAULT ''")
+    if "proyecto" not in columnas:
+        con.execute("ALTER TABLE tablero ADD COLUMN proyecto TEXT DEFAULT ''")
+        for f in con.execute("SELECT id, etiqueta, titulo FROM tablero").fetchall():
+            p = proyecto_de(f["etiqueta"] or "", f["titulo"] or "")
+            if p:
+                con.execute("UPDATE tablero SET proyecto = ? WHERE id = ?", (p, f["id"]))
 
 
 def _huella(*partes) -> str:
@@ -73,7 +121,13 @@ def _con_uid(con) -> None:
                     (_huella(f["item"], f["fecha"], f["autor"], f["texto"]), f["id"]))
 
 
-CAMPOS_VIAJAN = ("titulo", "detalle", "etiqueta", "prioridad", "estado", "quien")
+CAMPOS_VIAJAN = ("titulo", "detalle", "etiqueta", "prioridad", "estado", "quien", "cajon", "proyecto")
+
+
+def _campo(it: dict, k: str):
+    """Un campo del tablero del otro equipo; uno que aún no tiene cajon ni proyecto los trae vacíos."""
+    v = it.get(k)
+    return ("" if v is None else v) if k in ("cajon", "proyecto") else v
 
 
 def a_json() -> dict:
@@ -102,15 +156,20 @@ def fusionar(datos: dict) -> list[str]:
             item_id = con.execute(
                 "INSERT INTO tablero (titulo, detalle, etiqueta, prioridad, estado, quien, depende_de, creada,"
                 " actualizada, uid) VALUES (?,?,?,?,?,?,'',?,?,?)",
-                (*(it.get(k) for k in CAMPOS_VIAJAN), it.get("creada"), it.get("actualizada"), it["uid"])).lastrowid
+                (*(_campo(it, k) for k in CAMPOS_VIAJAN[:6]), it.get("creada"), it.get("actualizada"),
+                 it["uid"])).lastrowid
+            con.execute("UPDATE tablero SET cajon = ?, proyecto = ? WHERE id = ?",
+                        (_campo(it, "cajon"), _campo(it, "proyecto") or proyecto_de(it.get("etiqueta") or "",
+                                                                                     it.get("titulo") or ""), item_id))
             cambios.append(f"#{item_id} nuevo: {it['titulo']}")
             tocados.append((item_id, it))
         else:
             item_id = local["id"]
             if ((it.get("actualizada") or "") > (local["actualizada"] or "")
-                    and any(it.get(k) != local[k] for k in CAMPOS_VIAJAN)):
-                con.execute(f"UPDATE tablero SET {', '.join(f'{k} = ?' for k in CAMPOS_VIAJAN)}, actualizada = ? "
-                            "WHERE id = ?", (*(it.get(k) for k in CAMPOS_VIAJAN), it["actualizada"], item_id))
+                    and any(_campo(it, k) != local[k] for k in CAMPOS_VIAJAN if k in it)):
+                campos = [k for k in CAMPOS_VIAJAN if k in it]
+                con.execute(f"UPDATE tablero SET {', '.join(f'{k} = ?' for k in campos)}, actualizada = ? "
+                            "WHERE id = ?", (*(_campo(it, k) for k in campos), it["actualizada"], item_id))
                 cambios.append(f"#{item_id} al día: {it['titulo']} ({it.get('estado')})")
                 tocados.append((item_id, it))
         conocidas = {n["uid"] for n in con.execute("SELECT uid FROM tablero_notas WHERE item_id = ?", (item_id,))}
@@ -177,18 +236,23 @@ def _poner(con, item_id, **campos) -> None:
     con.commit()
 
 
-def agregar(titulo, detalle="", etiqueta="", prioridad=2, depende_de="", autor="claude") -> int:
-    """Da de alta un pendiente y deja una nota «creada por …». Devuelve su id."""
+def agregar(titulo, detalle="", etiqueta="", prioridad=2, depende_de="", autor="claude", proyecto=None,
+            cajon="") -> int:
+    """Da de alta un pendiente y deja una nota «creada por …». Devuelve su id. Sin proyecto, sale de la etiqueta
+    o el título (Neutron si no dice otro); cajon «ideas» lo deja fuera de la lista de deuda."""
     if not titulo or not str(titulo).strip():
         raise ValueError("Falta el título")
     prioridad = int(prioridad)
     if prioridad not in (1, 2, 3):
         raise ValueError("prioridad: 1 (alta), 2 (media) o 3 (baja)")
+    if cajon not in ("", "ideas"):
+        raise ValueError("Un pendiente nuevo va a la lista o a «ideas»; a «Esta semana» se pasa con mover()")
+    proyecto = _nombre_proyecto(proyecto if proyecto is not None else proyecto_de(etiqueta, titulo))
     con = conectar()
     cur = con.execute(
-        "INSERT INTO tablero (titulo, detalle, etiqueta, prioridad, estado, depende_de, creada, actualizada)"
-        " VALUES (?,?,?,?, 'pendiente', ?, ?, ?)",
-        (titulo, detalle, etiqueta, prioridad, str(depende_de), registro.ahora(), registro.ahora()))
+        "INSERT INTO tablero (titulo, detalle, etiqueta, prioridad, estado, depende_de, creada, actualizada,"
+        " cajon, proyecto) VALUES (?,?,?,?, 'pendiente', ?, ?, ?, ?, ?)",
+        (titulo, detalle, etiqueta, prioridad, str(depende_de), registro.ahora(), registro.ahora(), cajon, proyecto))
     con.commit()
     item_id = cur.lastrowid
     _nota_en(con, item_id, autor, f"creada por {autor}")
@@ -196,8 +260,18 @@ def agregar(titulo, detalle="", etiqueta="", prioridad=2, depende_de="", autor="
     return item_id
 
 
-def listar(estado=None) -> list[dict]:
-    """Los pendientes con sus notas en orden. Sin estado, todos; de mayor a menor prioridad."""
+def _nombre_proyecto(p) -> str:
+    p = str(p or "").strip().lower()
+    return "" if p in ("neutron", "neutron-dev") else p
+
+
+def _orden_cajon(c) -> int:
+    return {"semana": 0, "": 1, "ideas": 2}.get(c or "", 1)
+
+
+def listar(estado=None, proyecto=None, cajon=None) -> list[dict]:
+    """Los pendientes con sus notas: primero «Esta semana», luego la lista, al final «Ideas»; dentro, de mayor a
+    menor prioridad. Sin estado, todos. Con proyecto («neutron» o vacío es Neutron) o cajon, solo esos."""
     con = conectar()
     if estado:
         filas = con.execute("SELECT * FROM tablero WHERE estado = ? ORDER BY prioridad, id",
@@ -205,6 +279,11 @@ def listar(estado=None) -> list[dict]:
     else:
         filas = con.execute("SELECT * FROM tablero ORDER BY prioridad, id").fetchall()
     items = [dict(f) for f in filas]
+    if proyecto is not None:
+        items = [i for i in items if (i.get("proyecto") or "") == _nombre_proyecto(proyecto)]
+    if cajon is not None:
+        items = [i for i in items if (i.get("cajon") or "") == cajon]
+    items.sort(key=lambda i: _orden_cajon(i.get("cajon")))
     for item in items:
         item["notas"] = _notas(con, item["id"])
     return items
@@ -262,11 +341,118 @@ def liberar(id, autor) -> None:
     exportar_md()
 
 
-def siguiente(quien=None) -> dict | None:
-    """El pendiente listo para tomar: el de prioridad más alta cuyas dependencias están hechas."""
+def mover(id, cajon, autor) -> dict:
+    """Pasa un pendiente abierto a «semana», a la lista ("") o a «ideas». A «Esta semana» caben LIMITE_SEMANA:
+    para meter otro hay que cerrar o sacar uno (es lo que obliga a terminar)."""
+    if cajon not in CAJONES:
+        raise ValueError("cajón: semana, ideas o vacío (la lista)")
     con = conectar()
-    filas = con.execute("SELECT * FROM tablero WHERE estado = 'pendiente' "
+    item = _uno(con, id)
+    if item is None:
+        raise ValueError(f"No existe #{id} en el tablero")
+    if item["estado"] not in ABIERTOS:
+        raise ValueError(f"#{id} está {item['estado']}: solo se mueve lo abierto")
+    if (item.get("cajon") or "") == cajon:
+        return item
+    if cajon == "semana":
+        ya = [f["id"] for f in con.execute("SELECT id FROM tablero WHERE cajon = 'semana' AND estado IN "
+                                           "('pendiente','tomada','bloqueada')")]
+        if len(ya) >= LIMITE_SEMANA:
+            raise ValueError(f"«Esta semana» ya tiene {LIMITE_SEMANA} ({', '.join('#' + str(i) for i in ya)}): "
+                             "cierra o saca uno antes de meter otro")
+    _poner(con, id, cajon=cajon)
+    nombre = {"semana": "Esta semana", "": "la lista", "ideas": "Ideas"}[cajon]
+    _nota_en(con, id, autor, f"pasada a {nombre} por {autor}")
+    exportar_md()
+    return _uno(con, id)
+
+
+def _ultimo_movimiento(con, item) -> str:
+    n = con.execute("SELECT MAX(fecha) FROM tablero_notas WHERE item_id = ?", (item["id"],)).fetchone()[0]
+    return max(n or "", item.get("actualizada") or "", item.get("creada") or "")
+
+
+def quietos(dias: int = DIAS_QUIETO, ahora: datetime | None = None) -> list[dict]:
+    """Lo pendiente que lleva `dias` sin notas ni cambios, fuera de «Esta semana» y de «Ideas»: lo que la revisión
+    propone pasar a Ideas o descartar. Lo tomado y lo bloqueado no: alguien lo tiene."""
+    limite = ((ahora or datetime.now()) - timedelta(days=dias)).isoformat(timespec="seconds")
+    con = conectar()
+    salida = []
+    for f in con.execute("SELECT * FROM tablero WHERE estado = 'pendiente' AND IFNULL(cajon,'') = '' "
+                         "ORDER BY id").fetchall():
+        item = dict(f)
+        ultimo = _ultimo_movimiento(con, item)
+        if ultimo and ultimo < limite:
+            item["ultimo"] = ultimo[:10]
+            salida.append(item)
+    return salida
+
+
+def _archivo_revision() -> Path:
+    from .config import DATOS
+    return DATOS / "tablero_revision.json"
+
+
+def toca_revision(ahora: datetime | None = None, dias: int = 7) -> bool:
+    """¿Pasó una semana desde la última revisión y hay algo quieto? Para avisar en pendientes() y el panel."""
+    try:
+        ultima = datetime.fromisoformat(json.loads(_archivo_revision().read_text(encoding="utf-8"))["fecha"])
+    except (OSError, ValueError, KeyError):
+        ultima = None
+    if ultima and (ahora or datetime.now()) - ultima < timedelta(days=dias):
+        return False
+    return bool(quietos(ahora=ahora))
+
+
+def revisar(ids, accion: str, autor: str) -> list[str]:
+    """La revisión semanal: pasa a Ideas («ideas»), descarta («descartar») o deja en la lista («seguir», que anota
+    que se revisó y la saca de los quietos) los pendientes `ids`. Guarda la fecha. Una línea por pendiente."""
+    if accion not in ("ideas", "descartar", "seguir"):
+        raise ValueError("acción: ideas, descartar o seguir")
+    hecho = []
+    for i in [int(x) for x in ids]:
+        try:
+            if accion == "ideas":
+                mover(i, "ideas", autor)
+            elif accion == "descartar":
+                cerrar(i, autor, "descartada en la revisión semanal: llevaba semanas quieta", "descartada")
+            else:
+                nota(i, autor, "revisada: sigue en la lista")
+            hecho.append(f"#{i}: {accion}")
+        except ValueError as e:
+            hecho.append(f"#{i}: {e}")
+    try:
+        _archivo_revision().write_text(json.dumps({"fecha": datetime.now().isoformat(timespec="seconds")}),
+                                       encoding="utf-8")
+    except OSError:
+        pass
+    return hecho
+
+
+def resumen() -> dict:
+    """Los números que cambian lo que uno hace: cuántos hay en cada cajón, cuántos quietos y el ritmo de las
+    últimas 4 semanas (creados contra cerrados): si entra más de lo que sale, la lista crece."""
+    con = conectar()
+    abiertos = [dict(f) for f in con.execute("SELECT id, cajon FROM tablero WHERE estado IN "
+                                              "('pendiente','tomada','bloqueada')")]
+    desde = (datetime.now() - timedelta(days=28)).isoformat(timespec="seconds")
+    creados = con.execute("SELECT COUNT(*) FROM tablero WHERE creada >= ?", (desde,)).fetchone()[0]
+    cerrados = con.execute("SELECT COUNT(*) FROM tablero WHERE estado IN ('hecha','descartada') AND actualizada >= ?",
+                           (desde,)).fetchone()[0]
+    return {"semana": sum((i["cajon"] or "") == "semana" for i in abiertos), "limite_semana": LIMITE_SEMANA,
+            "lista": sum((i["cajon"] or "") == "" for i in abiertos),
+            "ideas": sum((i["cajon"] or "") == "ideas" for i in abiertos),
+            "quietos": len(quietos()), "creados_28_dias": creados, "cerrados_28_dias": cerrados,
+            "toca_revision": toca_revision()}
+
+
+def siguiente(quien=None) -> dict | None:
+    """El pendiente listo para tomar: primero lo de «Esta semana», luego la lista (nunca Ideas); dentro, el de
+    prioridad más alta cuyas dependencias están hechas."""
+    con = conectar()
+    filas = con.execute("SELECT * FROM tablero WHERE estado = 'pendiente' AND IFNULL(cajon,'') != 'ideas' "
                         "ORDER BY prioridad, id").fetchall()
+    filas = sorted(filas, key=lambda f: _orden_cajon(f["cajon"]))
     for f in filas:
         item = dict(f)
         if not _faltantes(con, item):
@@ -326,9 +512,13 @@ def exportar_md(ruta=None) -> Path:
     ruta = Path(ruta) if ruta else RAIZ / "TABLERO.md"
     items = listar()
     lineas = [CABECERA, "", "# Tablero de trabajo", ""]
-    for estado in ESTADOS:
-        grupo = [i for i in items if i["estado"] == estado]
-        lineas.append(f"## {estado.capitalize()} ({len(grupo)})")
+    grupos = [("Esta semana", [i for i in items if i["estado"] in ABIERTOS and i.get("cajon") == "semana"]),
+              *((estado.capitalize(), [i for i in items if i["estado"] == estado and not
+                                       (estado in ABIERTOS and i.get("cajon") in ("semana", "ideas"))])
+                for estado in ESTADOS),
+              ("Ideas", [i for i in items if i["estado"] in ABIERTOS and i.get("cajon") == "ideas"])]
+    for nombre, grupo in grupos:
+        lineas.append(f"## {nombre} ({len(grupo)})")
         lineas.append("")
         if not grupo:
             lineas.append("_nada_")
@@ -338,12 +528,18 @@ def exportar_md(ruta=None) -> Path:
             etq = f"[{i['etiqueta']}] " if i["etiqueta"] else ""
             deps = _ids(i["depende_de"])
             espera = f" · espera a {', '.join('#' + str(d) for d in deps)}" if deps else ""
+            proy = f" · {i['proyecto']}" if i.get("proyecto") else ""
             lineas.append(f"- **#{i['id']}** {etq}{i['titulo']} — "
-                          f"{i['quien'] or 'sin asignar'}{espera}")
+                          f"{i['quien'] or 'sin asignar'}{proy}{espera}")
             if i["detalle"]:
-                lineas.append(f"  {i['detalle']}")
+                lineas.append(_sangrar(i["detalle"], "  "))
             for n in i["notas"]:
-                lineas.append(f"  - [{n['fecha']}] {n['autor']}: {n['texto']}")
+                lineas.append(_sangrar(f"- [{n['fecha']}] {n['autor']}: {n['texto']}", "  "))
             lineas.append("")
     ruta.write_text("\n".join(lineas), encoding="utf-8")
     return ruta
+
+
+def _sangrar(texto: str, prefijo: str) -> str:
+    """Cada renglón con sangría: una nota con «## …» ya no abre una sección falsa en TABLERO.md."""
+    return "\n".join(prefijo + r if r.strip() else r for r in str(texto).splitlines())

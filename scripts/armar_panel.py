@@ -169,6 +169,107 @@ th,td{font-size:13px}
   .topmeta{width:100%}#pedirAlgo{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Capa 2026-12-01 (boceto borradores/sistema_neutron.html, aprobado por el dueño): mismos nombres y secciones, un
+   solo sistema. Letra: 13 etiqueta · 14 apoyo · 16 texto · 20 sección · 28 título · 36 cifra; nada esencial bajo 13.
+   Botones: principal, normal y peligro (ok y danger son el normal con su color de texto). Una sola etiqueta de estado.
+   El riel de cuatro paradas es la idea memorable. tests/test_sistema_visual.py vigila que no se desordene. */
+.page-head h2{font-size:28px}
+.card h3,.card-head h3{font-size:20px}
+.approve h4{font-size:16px;font-weight:600}
+.approve .why,.approve p{font-size:14px}
+.service-info strong,.agent-info strong{font-size:15px;font-weight:600}
+.service-info small,.agent-info small{font-size:13px;line-height:1.45}
+.tag,.state,.badge{font-size:13px;font-weight:500;border-radius:6px;padding:3px 8px;line-height:1.3}
+.badge{border-radius:11px;min-width:22px;text-align:center;background:var(--acento);color:var(--sobre-acento)}
+td{font-size:14px}th{font-size:13px;font-weight:500}
+.stats .stat .value{font-size:36px}
+.btn.ok{background:var(--superficie);border-color:var(--borde);color:var(--ok);font-weight:600}
+.btn.ok:hover{border-color:var(--ok);background:var(--superficie)}
+.btn.danger{background:var(--superficie);border-color:var(--borde);color:var(--error)}
+.btn.danger:hover{border-color:var(--error);background:var(--superficie)}
+a.btn{text-decoration:none}
+.approve{border-left-width:1px;border-radius:var(--r-grande);padding:20px 24px}
+.notice{font-size:14px;color:var(--texto);border-color:var(--aviso-borde);background:var(--aviso-fondo-suave)}
+/* Cabecera: un solo indicador de salud en vez de cuatro píldoras; el detalle, al pulsarlo */
+.salud{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--r-chico);border:1px solid var(--borde);
+  background:var(--superficie);color:var(--texto);font:500 14px/1 inherit;cursor:pointer;position:relative}
+.salud .punto{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.salud.mal .punto{background:var(--error)}
+.salud-lista{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:240px;background:var(--superficie);border:1px solid var(--borde);
+  border-radius:var(--r-grande);box-shadow:var(--sombra);padding:8px;display:grid;gap:2px;text-align:left}
+.salud-lista .pill{display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;font-size:14px;border-radius:var(--r-chico)}
+#pills{position:relative}
+.brand p{font-size:13px}
+/* El aviso de servicios y la franja «En reposo» solo donde sirven: no se repiten en cada página */
+body:not([data-pestana="resumen"]):not([data-pestana="doctor"]) #aviso{display:none}
+body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-reposo="1"]{display:none}
+#actividad{font-size:14px}
+/* El riel: cuatro paradas unidas por una línea; hecha = punto lleno con visto, aquí = anillo */
+.riel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:20px 0 16px}
+.estacion,.estacion.hecha,.estacion.aqui{border:0;background:none;box-shadow:none;padding:34px 8px 0;text-align:center;border-radius:0;position:relative}
+.estacion::before{content:"";position:absolute;top:0;left:50%;margin-left:-12px;width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--borde);background:var(--superficie);z-index:1;box-sizing:border-box}
+.estacion::after,.estacion.aqui::after{content:"";position:absolute;top:11px;left:50%;right:auto;width:100%;height:2px;background:var(--borde);
+  padding:0;border-radius:0;font-size:0;color:transparent}
+.estacion:last-child::after{display:none}
+.estacion.hecha::before{background:var(--acento);border-color:var(--acento)}
+.estacion.hecha::after{background:var(--acento)}
+.estacion.hecha b::before{content:"";position:absolute;top:7px;left:50%;margin-left:-5px;width:9px;height:5px;border-left:2px solid var(--sobre-acento);
+  border-bottom:2px solid var(--sobre-acento);transform:rotate(-45deg);z-index:2}
+.estacion.aqui::before{border-color:var(--acento);background:var(--acento);box-shadow:inset 0 0 0 5px var(--superficie)}
+.estacion b{font-size:14px;font-weight:500;color:var(--texto-suave)}
+.estacion.hecha b{color:var(--texto)}
+.estacion.aqui b{color:var(--texto);font-weight:600}
+.estacion span{font-size:13px}
+.donde{font-size:14px;border-style:solid;border-color:var(--borde);background:var(--superficie-2);border-radius:var(--r-chico)}
+/* El recorrido de una tarea con el mismo riel */
+.recorrido{gap:0;margin:16px 0}
+.recorrido li,.recorrido li.hecho,.recorrido li.ahora{border:0;padding:34px 6px 0;text-align:center;position:relative;font-size:14px}
+.recorrido li::before{content:"";position:absolute;top:0;left:50%;margin-left:-12px;width:24px;height:24px;border-radius:50%;border:2px solid var(--borde);
+  background:var(--superficie);z-index:1;box-sizing:border-box}
+.recorrido li::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--borde)}
+.recorrido li:last-child::after{display:none}
+.recorrido li.hecho::before{background:var(--acento);border-color:var(--acento)}
+.recorrido li.hecho::after{background:var(--acento)}
+.recorrido li.ahora::before{border-color:var(--acento);background:var(--acento);box-shadow:inset 0 0 0 5px var(--superficie)}
+/* Un error explicado en palabras; lo técnico, plegado */
+.explica{display:flex;gap:14px;padding:16px;border-radius:var(--r-chico);background:var(--superficie-2);margin:14px 0}
+.explica>svg{width:20px;height:20px;flex:none;margin-top:2px;fill:none;stroke:var(--error);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.explica h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.explica p{margin:0;font-size:14px;color:var(--texto-suave)}
+.explica pre{margin:10px 0 0;padding:10px;border-radius:var(--r-chico);background:var(--superficie);font:13px/1.5 "Cascadia Mono",Consolas,monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;color:var(--texto-suave);max-height:200px;overflow:auto}
+.explica .head-actions{margin-top:12px}
+/* Primeros pasos (para quien no programa) */
+#primeros .puede{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}
+#primeros .puede>div{display:flex;gap:12px}
+#primeros .puede svg,#primeros .nota svg{width:20px;height:20px;flex:none;margin-top:3px;fill:none;stroke:var(--acento);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#primeros .puede h4,#primeros .paso h4{margin:0;font-size:16px;font-weight:600}
+#primeros .puede p,#primeros .paso p{margin:2px 0 0;font-size:14px;color:var(--texto-suave)}
+#primeros .pasos-lista{list-style:none;margin:0;padding:0;counter-reset:paso}
+#primeros .paso{display:grid;grid-template-columns:32px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--borde);counter-increment:paso;position:relative}
+#primeros .paso:first-child{border-top:0}
+#primeros .paso::before{content:counter(paso);width:32px;height:32px;border-radius:50%;border:1.5px solid var(--borde);display:grid;place-items:center;
+  font-weight:600;font-size:14px;color:var(--texto-suave);box-sizing:border-box}
+#primeros .paso.listo::before{content:"";background:var(--ok);border-color:var(--ok)}
+#primeros .paso.listo::after{content:"";position:absolute;left:11px;top:27px;width:10px;height:6px;border-left:2px solid var(--superficie);
+  border-bottom:2px solid var(--superficie);transform:rotate(-45deg)}
+#primeros .paso .btn{margin-top:12px}
+#primeros .paso.listo .btn{display:none}
+#primeros .intro{max-width:68ch;color:var(--texto-suave);font-size:16px;margin:0}
+#primeros .intro b{color:var(--texto);font-weight:500}
+#primeros .pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin:20px 0 8px}
+#primeros .pestanas button{min-height:40px;padding:0 16px;border:0;background:none;color:var(--texto-suave);font-size:14px;font-weight:500;
+  border-bottom:2px solid transparent;margin-bottom:-1px}
+#primeros .pestanas button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--acento)}
+#primeros table{min-width:0;margin-top:12px}
+#primeros td .btn{min-height:36px}
+#primeros .nota{display:flex;gap:12px;font-size:14px;color:var(--texto-suave);margin-top:16px}
+#primeros .nota svg{stroke:var(--ok)}
+#primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
+#primeros .campos b{display:block;font-size:14px;font-weight:600}
+#primeros .campos span{font-size:14px;color:var(--texto-suave)}
 """
 
 boceto = (RAIZ / "puente" / "panel" / "estilos.html").read_text(encoding="utf-8")

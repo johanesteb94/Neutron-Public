@@ -41,6 +41,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
       <div class="side-label">Cuidado</div>
       <button data-tab="memoria"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4M8 14h8M8 17h5"/></svg></span>Memoria</button>
       <button data-tab="doctor"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Doctor<span class="badge" id="docBadge"></span></button>
+      <button data-tab="primeros"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l4 4-4 4"/></svg></span>Primeros pasos</button>
       <button data-tab="ayuda"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/></svg></span>¿Cómo usarlo?</button>
     </nav>
     <div class="side-bottom"><strong>Tu privacidad</strong><p>Los proyectos <b>solo_local</b> no envían contenido a la nube: el puente rechaza NVIDIA, OpenAI y asesores para ellos. Lo irreversible lo aprueba el dueño.</p></div>
@@ -51,7 +52,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
 
     <section class="section active" id="resumen">
       <div class="card" id="saludo" role="region" aria-label="Bienvenida" style="margin-bottom:14px" hidden>
-        <div class="card-head"><div><h3>¡Hola! ¿Es tu primera vez?</h3><p class="sub">Te muestro en 4 pasos cómo pedir algo. Puedes volver aquí cuando quieras con «❓ ¿Cómo usarlo?».</p></div><div class="head-actions"><button class="btn primary" type="button" id="saludoVer">Ver cómo se usa</button><button class="btn" type="button" id="saludoCerrar">Ya lo sé</button></div></div>
+        <div class="card-head"><div><h3>¡Hola! ¿Es tu primera vez?</h3><p class="sub">Te muestro qué puede hacer Neutron por ti y cómo dejarlo listo, sin saber programar. Está siempre en «Primeros pasos», abajo en el menú.</p></div><div class="head-actions"><button class="btn primary" type="button" id="saludoVer">Ver cómo se usa</button><button class="btn" type="button" id="saludoCerrar">Ya lo sé</button></div></div>
       </div>
       <div class="stats">
         <div class="card stat s-curso"><div class="label">Trabajando ahora</div><div class="value" id="sFase">0</div><div class="foot" id="sFaseNombre">nada en curso</div></div>
@@ -80,18 +81,18 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
     </section>
 
     <section class="section" id="pedir">
-      <div class="card"><div class="card-head"><h3>✍ Pedir a Neutron</h3><span class="sub">lo hace OpenCode; Claude lo revisa después</span></div>
+      <div class="card"><div class="card-head"><h3>Pedir a Neutron</h3><span class="sub">lo hace OpenCode; Claude lo revisa después</span></div>
         <form id="pedirForm" autocomplete="off">
           <div class="filters"><select id="pedirProyecto" aria-label="Proyecto"></select>
-            <span class="segmentado" role="radiogroup" aria-label="Tipo de pedido"><button type="button" class="btn activo" data-modo="informacion">❓ Idea o información</button><button type="button" class="btn" data-modo="desarrollo">🛠 Desarrollo</button></span>
+            <span class="segmentado" role="radiogroup" aria-label="Tipo de pedido"><button type="button" class="btn activo" data-modo="informacion">Idea o información</button><button type="button" class="btn" data-modo="desarrollo">Desarrollo</button></span>
             <select id="pedirModelo" aria-label="Modelo"></select></div>
           <textarea class="buscar" id="pedirTexto" rows="5" style="width:100%;resize:vertical" placeholder="¿Qué necesitas? Por ejemplo: ¿dónde se usa vexa y qué haría falta para cambiarlo por otra librería de voz?" aria-label="Pedido"></textarea>
           <label class="sub casilla" id="pedirLlevarFila" style="margin-top:8px" title="Revisado = Claude o tú lo marcan «Sirve». Llega con su commit y te dice dónde quedó."><input type="checkbox" id="pedirLlevar" checked> <b>Cuando esté revisado, déjalo en mi proyecto</b> <span>(llega con su commit y te dice dónde quedó)</span></label>
-          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Enviar a Neutron</button><button class="btn" type="button" id="armarEncargos" title="Un modelo de tu equipo (sin gastar cupo) busca dónde va el cambio y lo parte en encargos precisos. Los lees y los lanzas tú.">🧩 Prepararlo primero</button></div>
+          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Enviar a Neutron</button><button class="btn" type="button" id="armarEncargos" title="Un modelo de tu equipo (sin gastar cupo) busca dónde va el cambio y lo parte en encargos precisos. Los lees y los lanzas tú.">Prepararlo primero</button></div>
         </form>
         <p class="sub" id="pedirAyuda">❓ <b>Idea o información</b>: lee el proyecto y responde, sin poder cambiar nada. 🛠 <b>Desarrollo</b>: trabaja en una copia aparte con su propio entorno; lo ves y lo pruebas en el Laboratorio, y queda esperando a Claude para revisarlo o corregirlo. Nada llega a tu proyecto sin que lo integres.</p>
       </div>
-      <div class="card" style="margin-top:14px" id="encargosCard" hidden><div class="card-head"><h3>🧩 Encargos por aprobar</h3><span class="sub">los armó un modelo de tu equipo: revisa archivos y dudas antes de lanzar</span></div><div id="encargos"></div></div>
+      <div class="card" style="margin-top:14px" id="encargosCard" hidden><div class="card-head"><h3>Encargos por aprobar</h3><span class="sub">los armó un modelo de tu equipo: revisa archivos y dudas antes de lanzar</span></div><div id="encargos"></div></div>
       <div class="card" style="margin-top:14px"><div class="card-head"><h3>Mis pedidos</h3><span class="sub">clic para abrir en el Laboratorio</span></div><div class="agent-list" id="misPedidos"></div></div>
     </section>
 
@@ -118,6 +119,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
     <section class="section" id="laboratorio">
       <div class="card"><div class="card-head"><h3 id="labTitulo">Laboratorio</h3><div class="head-actions"><select id="labTarea" aria-label="Tarea"></select></div></div>
         <p class="sub" id="labSub">Lo que pidió Claude, lo que respondió la IA, lo que cambió y cómo corre. Si no sirve, se reintenta con otro modelo partiendo de lo que ya hizo.</p>
+        <div id="labExplica" hidden></div>
         <ol class="pasos" id="labPasos" aria-label="En qué va la tarea"></ol>
         <div class="head-actions" id="labJuicio" style="margin-top:10px"><span id="labEstado"></span><button class="btn primary" id="labVer" hidden>Ver lo que hizo</button><button class="btn ok" data-juicio="correcta" hidden>Sirve</button><button class="btn danger" data-juicio="fallida" hidden>No sirve</button><button class="btn" id="labPausar" hidden>Pausar</button><button class="btn primary" id="labRetomar" hidden>Retomar</button><button class="btn primary" id="labIntegrar" hidden>Integrar en dev</button><button class="btn" id="labDescartar" hidden>Descartar</button></div>
         <div id="labDonde" hidden></div>
@@ -128,7 +130,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <div class="card"><div class="card-head"><h3>Lo que pidió Claude</h3></div><div class="logbox" id="labPedido" style="max-height:340px"></div></div>
         <div class="card"><div class="card-head"><h3>Lo que respondió <span id="labQuien"></span></h3></div><div class="logbox" id="labRespuesta" style="max-height:340px"></div></div>
       </div>
-      <div class="card" style="margin-top:14px" id="labVistaCard" hidden><div class="card-head"><h3>Vista previa</h3><div class="head-actions"><select id="labVistaArchivo" aria-label="Archivo HTML"></select><span class="segmentado" role="group" aria-label="Ancho"><button class="btn" data-ancho="390">Móvil</button><button class="btn" data-ancho="768">Tableta</button><button class="btn activo" data-ancho="">Escritorio</button></span><label class="sub casilla"><input type="checkbox" id="labVistaCdn"> permitir CDN</label><button class="btn" id="labVistaRecargar" title="Recargar">↻</button><button class="btn" id="labVistaGrande" title="Pantalla completa">⛶</button></div></div>
+      <div class="card" style="margin-top:14px" id="labVistaCard" hidden><div class="card-head"><h3>Vista previa</h3><div class="head-actions"><select id="labVistaArchivo" aria-label="Archivo HTML"></select><span class="segmentado" role="group" aria-label="Ancho"><button class="btn" data-ancho="390">Móvil</button><button class="btn" data-ancho="768">Tableta</button><button class="btn activo" data-ancho="">Escritorio</button></span><label class="sub casilla"><input type="checkbox" id="labVistaCdn"> permitir CDN</label><button class="btn" id="labVistaRecargar" title="Recargar" aria-label="Recargar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="btn" id="labVistaGrande" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
         <p class="sub">🔒 Aislada: el mockup corre en un marco sin acceso al panel, sin red y sin formularios. Muestra lo que hizo la IA en su worktree; tu proyecto no cambia. «Permitir CDN» deja cargar librerías y fuentes de internet.</p>
         <div class="marco-vista"><iframe id="labVista" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Vista previa del mockup" loading="lazy"></iframe></div></div>
       <div class="card" style="margin-top:14px" id="labCambiosCard"><div class="card-head"><h3>Cambios</h3><span class="sub" id="labArchivos"></span></div><div class="logbox diff" id="labDiff" style="max-height:480px"></div></div>
@@ -137,7 +139,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <p class="sub">🔒 Corre en una jaula: sin tus llaves, sin internet (salvo que lo actives), con tope de memoria y de procesos, y lo que deje corriendo muere al terminar.</p>
         <div id="labCorridas"></div></div>
       <div class="card" style="margin-top:14px" id="labReintentarCard"><div class="card-head"><h3>¿No sirve? Reintentar</h3><span class="sub">parte de los cambios que ya hizo y de lo que falló al correr</span></div>
-        <form class="filters" id="labReintentar" autocomplete="off"><select id="labModelo" aria-label="Modelo"></select><input class="buscar" id="labNota" style="flex:3" placeholder="qué corregir (opcional)" aria-label="Qué corregir"><button class="btn" type="submit">↻ Reintentar</button></form></div>
+        <form class="filters" id="labReintentar" autocomplete="off"><select id="labModelo" aria-label="Modelo"></select><input class="buscar" id="labNota" style="flex:3" placeholder="qué corregir (opcional)" aria-label="Qué corregir"><button class="btn" type="submit">Reintentar</button></form></div>
       <div class="card" style="margin-top:14px" id="labSalaCard">
         <div class="card-head"><h3>▶ Sala de pruebas</h3><span class="sub">Corre el proyecto en un entorno aparte, sin tocar el tuyo</span></div>
         <div class="head-actions"><button class="btn ok" id="labAbrirSala">▶ Abrir en la sala</button></div>
@@ -159,7 +161,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
     </section>
 
     <section class="section" id="agentes">
-      <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>🤝 Directorio de agentes</h3><span class="sub">agentes pequeños que suman: quién es quién y qué hizo cada uno por última vez</span></div><div class="service-list" id="directorioAgentes"><div class="empty">Cargando…</div></div></div>
+      <div class="card" style="margin-bottom:14px"><div class="card-head"><h3>Directorio de agentes</h3><span class="sub">agentes pequeños que suman: quién es quién y qué hizo cada uno por última vez</span></div><div class="service-list" id="directorioAgentes"><div class="empty">Cargando…</div></div></div>
       <div class="grid2">
         <div class="card"><div class="card-head"><h3>Quién resolvió las tareas (30 días)</h3></div><div class="agent-list" id="porEjecutor"></div></div>
         <div class="card"><div class="card-head"><h3>Reglas de escalado</h3><span class="tag">Política vigente</span></div><div class="phase-list">
@@ -170,7 +172,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <div class="phase-row"><div class="phase-no">5</div><div class="phase-info"><strong>Claude Code</strong><small>Decide, revisa y resuelve lo difícil</small></div><span class="state">Orquestador</span></div>
         </div><p class="footnote">ChatGPT y otras IAs son asesores web: Claude los consulta desde su navegador y registra la decisión en Asesores.</p></div>
       </div>
-      <div class="card" style="margin-top:14px"><div class="card-head"><h3>💲 Tope de gasto</h3><span class="sub">solo modelos de pago: lo gratis nunca se frena</span></div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Tope de gasto</h3><span class="sub">solo modelos de pago: lo gratis nunca se frena</span></div>
         <div class="grid2" id="gastoBarras"></div>
         <form class="filters" id="gastoForm" style="margin-top:12px" autocomplete="off"><label class="sub casilla">Por día (USD) <input class="buscar" id="gastoDia" type="number" min="0" max="1000" step="0.5" style="max-width:110px"></label><label class="sub casilla">Por mes (USD) <input class="buscar" id="gastoMes" type="number" min="0" max="1000" step="1" style="max-width:110px"></label><button class="btn primary" type="submit">Guardar topes</button></form>
         <p class="sub">Al llegar al tope, Neutron no lanza modelos de pago (DeepSeek V4 Pro, GPT Codex) y sigue con el gratis. 0 = nada de pago. Cuenta lo que OpenCode informa por tarea.</p></div>
@@ -196,7 +198,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
 
     <section class="section" id="asesores">
       <div class="card" id="asesoresNavCard">
-        <div class="card-head"><h3>🌐 Navegador de asesores</h3><span class="sub" id="asesoresNavEstado">…</span></div>
+        <div class="card-head"><h3>Navegador de asesores</h3><span class="sub" id="asesoresNavEstado">…</span></div>
         <p class="sub">ChatGPT, DeepSeek, Gemini y Mistral en pestañas, dentro de la app de Neutron y con tu sesión. Ábrelo e inicia sesión en cada pestaña <b>una vez</b>; después Claude u OpenCode preguntan y leen la respuesta sin su navegador. Cerrar la ventana solo la esconde: las sesiones siguen.</p>
         <div class="head-actions" id="asesoresNavBotones" style="flex-wrap:wrap"></div>
         <form id="asesorNuevo" class="filters" style="margin-top:10px" autocomplete="off">
@@ -204,7 +206,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <input class="buscar" id="asesorNombre" type="text" placeholder="p. ej. Mi IA" required>
           <label class="sub" for="asesorUrl" style="align-self:center">Dirección (https://…)</label>
           <input class="buscar" id="asesorUrl" type="url" placeholder="https://chat.ejemplo.com/" required style="flex:2">
-          <button class="btn primary" type="submit">➕ Agregar mi IA</button>
+          <button class="btn primary" type="submit">Agregar mi IA</button>
         </form>
         <p class="sub" style="margin-top:2px">¿Usas otra IA en la web? Pega su dirección: Neutron la abre en una pestaña para que inicies sesión una vez y luego puede preguntarle. Funciona con casi cualquier chat; si una no responde bien, quítala.</p>
         <p class="sub" style="margin-top:10px">⚠ Es tu cuenta y tus términos de uso: úsalo con moderación. Nunca un proyecto <b>solo_local</b>. Si pide iniciar sesión o aparece un CAPTCHA, Neutron se detiene y te avisa; nunca lo resuelve.</p>
@@ -221,8 +223,8 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
             card.hidden=false;
             if(!d.disponible){est.textContent=d.mensaje||"no disponible";bot.innerHTML="";return}
             est.textContent="disponible · inicia sesión una vez";
-            bot.innerHTML=`<button class="btn primary" data-asesor="" title="Todas las pestañas, cada una en su página o en su inicio de sesión">🌐 Abrir el navegador</button> `+d.plataformas.map(p=>
-              `<span style="white-space:nowrap"><button class="btn" data-asesor="${p.id}" title="${esc(p.url)}">${esc(p.nombre)}</button>${p.experimental?' <span class="tag warn" title="selectores por medir">por medir</span>':''}${p.propio?` <button class="btn" data-quitar="${p.id}" data-nombre="${esc(p.nombre)}" title="Quitar esta IA">✕</button>`:''}</span>`
+            bot.innerHTML=`<button class="btn primary" data-asesor="" title="Todas las pestañas, cada una en su página o en su inicio de sesión">Abrir el navegador</button> `+d.plataformas.map(p=>
+              `<span style="white-space:nowrap"><button class="btn" data-asesor="${p.id}" title="${esc(p.url)}">${esc(p.nombre)}</button>${p.experimental?' <span class="tag warn" title="selectores por medir">por medir</span>':''}${p.propio?` <button class="btn" data-quitar="${p.id}" data-nombre="${esc(p.nombre)}" title="Quitar esta IA" aria-label="Quitar esta IA"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:''}</span>`
             ).join(" ");
           }catch(e){card.hidden=true}
         }
@@ -264,7 +266,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <div class="flow-step"><span class="n">CHATGPT</span><strong>Web, moderado</strong><p>Mismo protocolo. Si aparece un CAPTCHA, la consulta queda pendiente para el dueño.</p></div>
         <div class="flow-step"><span class="n">REGISTRO</span><strong>registrar_consulta</strong><p>Pregunta, respuesta y decisión quedan en bandeja\ y aparecen aquí.</p></div>
       </div></div>
-      <div class="card" style="margin-top:14px"><div class="card-head"><h3>✎ Pregunta a varias IAs</h3><span class="sub">Críticas y alternativas en paralelo; ellas no tocan tu proyecto</span></div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Pregunta a varias IAs</h3><span class="sub">Críticas y alternativas en paralelo; ellas no tocan tu proyecto</span></div>
         <label class="sub" for="consejoPregunta">Tu pregunta</label>
         <textarea class="buscar" id="consejoPregunta" rows="3" style="width:100%;resize:vertical;margin-top:6px" placeholder="¿Cómo pagino un PDF cuando el mes tiene 80 facturas y no quiero cortar una fila por la mitad?"></textarea>
         <div class="filters" style="margin-top:10px"><select id="consejoProyecto" aria-label="Proyecto"></select><select id="consejoTarea" aria-label="Tarea (opcional)"><option value="">Sin tarea (opcional)</option></select></div>
@@ -291,9 +293,27 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         .tb-item .tb-nota{border-left:2px solid var(--borde);padding-left:8px;font-size:11px;color:var(--muted)}
         .tb-item .tb-nota b{color:var(--acento);font-weight:600}
         .tb-item .tb-nota .tb-fecha{color:var(--texto-suave)}
+        .tb-cabeza{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+        .tb-cabeza .sub b{color:var(--texto)}
+        .tb-col.semana>h3{color:var(--acento)}
+        .tb-col.semana .tb-item{border-color:var(--acento)}
+        .tb-revision{border:1px solid var(--aviso);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--superficie)}
+        .tb-revision ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+        .tb-revision li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+        .tb-revision li span{flex:1;min-width:200px}
+        .tb-ideas{margin-top:12px}
+        .tb-ideas>summary{cursor:pointer;font-weight:600;padding:6px 2px}
+        .tb-ideas .tb-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px}
         @media(max-width:980px){.tb-columnas{grid-template-columns:1fr 1fr}}
         @media(max-width:640px){.tb-columnas{grid-template-columns:1fr}}
       </style>
+      <div id="tbRevision"></div>
+      <div class="tb-cabeza">
+        <select id="tbFiltro" aria-label="Proyecto"><option value="*">Todos los proyectos</option></select>
+        <span class="sub" id="tbRitmo"></span>
+      </div>
+      <div class="tb-columnas" id="tbColumnas"></div>
+      <details class="tb-ideas" id="tbIdeas"><summary>Ideas</summary><div class="tb-lista" id="tbIdeasLista"></div></details>
       <div class="card">
         <div class="card-head"><h3>＋ Agregar pendiente</h3><span class="sub">lo ven todos: Claude, OpenCode, la API y tú</span></div>
         <form class="filters" id="tableroForm" autocomplete="off">
@@ -301,6 +321,9 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <input class="buscar" id="tbEtiqueta" placeholder="etiqueta (S3.4)" aria-label="Etiqueta" style="max-width:130px">
           <select id="tbPrioridad" aria-label="Prioridad"><option value="1">1 · alta</option><option value="2" selected>2 · media</option><option value="3">3 · baja</option></select>
           <input class="buscar" id="tbDepende" placeholder="depende de (ids con coma)" aria-label="Dependencias" style="max-width:170px">
+          <input class="buscar" id="tbProyecto" placeholder="proyecto (Neutron)" aria-label="Proyecto" list="tbProyectos" style="max-width:150px">
+          <datalist id="tbProyectos"></datalist>
+          <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tbIdea"> es una idea</label>
           <input class="buscar" id="tbDetalle" placeholder="detalle (opcional)" aria-label="Detalle" style="flex:2">
           <button class="btn primary" type="submit">＋ Agregar</button>
         </form>
@@ -313,7 +336,6 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         </form>
         <div class="tb-notas" id="tbHallazgos" aria-live="polite" style="margin-top:8px"></div>
       </div>
-      <div class="tb-columnas" id="tbColumnas"></div>
       <script>
       document.getElementById("tbBuscarForm").onsubmit=async function(ev){
         ev.preventDefault();
@@ -333,46 +355,92 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
       </script>
       <script>
       (function(){
-        const GRUPOS=[["pendiente","Pendiente"],["tomada","Tomada"],["hecha","Hecha"],["bloqueada","Bloqueada"]];
-        let cargando=false;
+        // 2026-11-30: «Esta semana» (máx. 5) manda; las Ideas no son deuda; lo quieto se revisa cada semana.
+        const ABIERTO=["pendiente","tomada","bloqueada"];
+        const GRUPOS=[
+          ["semana","Esta semana",i=>ABIERTO.includes(i.estado)&&i.cajon==="semana"],
+          ["lista","Lista",i=>i.estado==="pendiente"&&!i.cajon],
+          ["curso","En curso",i=>(i.estado==="tomada"||i.estado==="bloqueada")&&!i.cajon],
+          ["hecha","Hechas recientes",i=>i.estado==="hecha"]];
+        let cargando=false,ultimos=[],filtro="*";
         function visible(){return document.getElementById("tablero").classList.contains("active")}
         async function cargarTablero(){
           if(cargando)return;cargando=true;
-          try{pintar(await (await fetch("/api/tablero")).json())}catch(e){}
+          try{
+            const [items,rev]=await Promise.all([(await fetch("/api/tablero")).json(),(await fetch("/api/tablero/revision")).json()]);
+            ultimos=items;pintar(items);pintarRevision(rev);
+          }catch(e){}
           finally{cargando=false}
         }
         function baccion(accion,id,clase,txt){return `<button class="btn ${clase}" data-accion="${accion}" data-id="${id}">${txt}</button>`}
         function botones(i){
           const b=[];
           if(i.estado==="pendiente")b.push(baccion("tomar",i.id,"primary","Tomar"));
+          if(ABIERTO.includes(i.estado)){
+            if(i.cajon==="semana")b.push(baccion("cajon-",i.id,"","Sacar de la semana"));
+            else if(i.cajon==="ideas")b.push(baccion("cajon-",i.id,"","A la lista"));
+            else{b.push(baccion("cajon-semana",i.id,"","Esta semana"));b.push(baccion("cajon-ideas",i.id,"","Es una idea"))}
+          }
           b.push(baccion("nota",i.id,"","Nota"));
-          if(i.estado==="tomada"||i.estado==="bloqueada")b.push(baccion("cerrar",i.id,"ok","Cerrar"));
+          if(ABIERTO.includes(i.estado))b.push(baccion("cerrar",i.id,"ok","Cerrar"));
           if(i.estado==="tomada"||i.estado==="hecha"||i.estado==="bloqueada")b.push(baccion("liberar",i.id,"","Liberar"));
           return b;
         }
         function tarjeta(i,porId){
           const etq=i.etiqueta?`<span class="tag">${esc(i.etiqueta)}</span>`:"";
+          const proy=i.proyecto&&filtro==="*"?`<span class="tag">${esc(i.proyecto)}</span>`:"";
           const pr=["","P1 · alta","P2 · media","P3 · baja"][i.prioridad]||"";
           const deps=String(i.depende_de||"").split(",").map(s=>s.trim()).filter(Boolean).map(Number);
           const faltan=deps.filter(d=>porId[d]!=="hecha");
           const espera=faltan.length?`<span class="tag warn">espera a ${faltan.map(d=>"#"+d).join(", ")}</span>`:"";
           const quien=i.quien?`<span class="sub">por <b>${esc(i.quien)}</b></span>`:"";
           const notas=(i.notas||[]).map(n=>`<div class="tb-nota"><b>${esc(n.autor)}</b> <span class="tb-fecha">${esc((n.fecha||"").slice(5,16).replace("T"," "))}</span><br>${esc(n.texto)}</div>`).join("");
-          return `<div class="tb-item"><div class="tb-top"><strong>#${i.id} ${esc(i.titulo)}</strong>${etq}${pr?`<span class="sub">${pr}</span>`:""}</div>`+
-            `${i.detalle?`<div class="tb-detalle">${esc(i.detalle)}</div>`:""}`+
+          return `<div class="tb-item"><div class="tb-top"><strong>#${i.id} ${esc(i.titulo)}</strong>${proy}${etq}${pr?`<span class="sub">${pr}</span>`:""}</div>`+
+            `${i.detalle?`<details><summary>Detalle</summary><div class="tb-detalle">${esc(i.detalle)}</div></details>`:""}`+
             `<div class="tb-top" style="margin-top:6px">${quien}${espera}</div>`+
             `<div class="tb-acts">${botones(i).join("")}</div>`+
             (notas?`<details><summary>Notas (${i.notas.length})</summary><div class="tb-notas">${notas}</div></details>`:"")+`</div>`;
         }
         function pintar(items){
           const porId=Object.fromEntries(items.map(i=>[i.id,i.estado]));
+          const proyectos=[...new Set(items.map(i=>i.proyecto||"neutron"))].sort();
+          const sel=document.getElementById("tbFiltro");
+          const opciones=`<option value="*">Todos los proyectos</option>`+proyectos.map(p=>`<option value="${esc(p)}">${esc(p==="neutron"?"Neutron":p)}</option>`).join("");
+          if(sel.dataset.op!==opciones){sel.innerHTML=opciones;sel.dataset.op=opciones;sel.value=filtro}
+          document.getElementById("tbProyectos").innerHTML=proyectos.map(p=>`<option value="${esc(p)}">`).join("");
+          const vistos=filtro==="*"?items:items.filter(i=>(i.proyecto||"neutron")===filtro);
           const cont=document.getElementById("tbColumnas");
-          cont.innerHTML=GRUPOS.map(([estado,nombre])=>{
-            const lista=items.filter(i=>i.estado===estado);
-            return `<div class="tb-col"><h3>${nombre} <span class="tag">${lista.length}</span></h3>`+
-              (lista.length?lista.map(i=>tarjeta(i,porId)).join(""):`<div class="empty">nada</div>`)+`</div>`;
+          cont.innerHTML=GRUPOS.map(([clave,nombre,f])=>{
+            let lista=vistos.filter(f);
+            if(clave==="hecha")lista=lista.sort((a,b)=>(b.actualizada||"").localeCompare(a.actualizada||"")).slice(0,8);
+            const cuenta=clave==="semana"?`${lista.length}/5`:lista.length;
+            const vacio=clave==="semana"?"Elige hasta 5 de la lista con «Esta semana»: lo que se va a cerrar.":"nada";
+            return `<div class="tb-col ${clave}"><h3>${nombre} <span class="tag">${cuenta}</span></h3>`+
+              (lista.length?lista.map(i=>tarjeta(i,porId)).join(""):`<div class="empty">${vacio}</div>`)+`</div>`;
           }).join("");
+          const ideas=vistos.filter(i=>ABIERTO.includes(i.estado)&&i.cajon==="ideas");
+          document.querySelector("#tbIdeas>summary").textContent=`Ideas (${ideas.length}) · no cuentan como pendientes`;
+          document.getElementById("tbIdeasLista").innerHTML=ideas.map(i=>tarjeta(i,porId)).join("")||`<div class="empty">nada</div>`;
         }
+        function pintarRevision(rev){
+          const r=rev.resumen||{},q=rev.quietos||[];
+          document.getElementById("tbRitmo").innerHTML=`Últimas 4 semanas: entraron <b>${r.creados_28_dias||0}</b> y se cerraron <b>${r.cerrados_28_dias||0}</b>`;
+          const caja=document.getElementById("tbRevision");
+          if(!r.toca_revision||!q.length){caja.innerHTML="";return}
+          caja.innerHTML=`<div class="tb-revision"><div class="card-head" style="margin:0"><h3>Revisión de la semana</h3>`+
+            `<span class="sub">${q.length} llevan 3 semanas o más sin moverse</span></div>`+
+            `<div class="tb-acts" style="margin-top:8px"><button class="btn primary" data-rev="ideas" data-ids="${q.map(i=>i.id).join(",")}">Pasar todas a Ideas</button></div>`+
+            `<details><summary class="sub">Revisar una por una</summary><ul>${q.map(i=>`<li><span>#${i.id} ${esc(i.titulo)} <small class="sub">· ${esc(i.proyecto||"neutron")} · ${esc(i.ultimo)}</small></span>`+
+            `<button class="btn" data-rev="seguir" data-ids="${i.id}">Sigue</button><button class="btn" data-rev="ideas" data-ids="${i.id}">Idea</button><button class="btn" data-rev="descartar" data-ids="${i.id}">Descartar</button></li>`).join("")}</ul></details></div>`;
+        }
+        document.getElementById("tbFiltro").onchange=function(){filtro=this.value;pintar(ultimos)};
+        document.getElementById("tbRevision").addEventListener("click",async function(e){
+          const b=e.target.closest("[data-rev]");if(!b)return;
+          const ids=b.dataset.ids.split(",").map(Number),accion=b.dataset.rev;
+          if(accion==="descartar"&&!confirm(`¿Descartar #${ids.join(", #")}? Se puede volver a abrir con «Liberar».`))return;
+          if(ids.length>1&&!confirm(`¿Pasar ${ids.length} pendientes a Ideas? Siguen ahí, solo dejan de contar.`))return;
+          try{await post("/api/tablero/revision",{ids,accion});toast("Listo.");cargarTablero()}catch(err){toast("No se pudo: "+err.message)}
+        });
         async function hacer(accion,id){
           try{
             if(accion==="tomar"){
@@ -388,6 +456,8 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
               const estado=prompt("Estado: hecha, bloqueada o descartada","hecha");
               if(estado===null)return;
               await post(`/api/tablero/${id}/cerrar`,{resumen,estado});toast("Cerrada como "+estado+".");
+            }else if(accion.startsWith("cajon-")){
+              await post(`/api/tablero/${id}/mover`,{cajon:accion.slice(6)});toast("Movida.");
             }else if(accion==="liberar"){
               if(!confirm("¿Devolver este pendiente a la lista de pendientes?"))return;
               await post(`/api/tablero/${id}/liberar`,{});toast("Liberada.");
@@ -404,13 +474,15 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
               detalle:document.getElementById("tbDetalle").value.trim(),
               etiqueta:document.getElementById("tbEtiqueta").value.trim(),
               prioridad:+document.getElementById("tbPrioridad").value,
-              depende_de:document.getElementById("tbDepende").value.trim()});
+              depende_de:document.getElementById("tbDepende").value.trim(),
+              proyecto:document.getElementById("tbProyecto").value.trim(),
+              idea:document.getElementById("tbIdea").checked});
             document.getElementById("tableroForm").reset();
             document.getElementById("tbPrioridad").value="2";
             toast("Agregado al tablero.");cargarTablero();
           }catch(e){toast("No se pudo: "+e.message)}
         };
-        document.getElementById("tbColumnas").addEventListener("click",function(e){
+        for(const c of ["tbColumnas","tbIdeasLista"])document.getElementById(c).addEventListener("click",function(e){
           const b=e.target.closest("[data-accion]");if(!b)return;hacer(b.dataset.accion,+b.dataset.id);
         });
         // Se carga al abrir la pestaña Tablero y cada 10 s mientras está visible.
@@ -430,7 +502,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <div class="filters"><select id="memGrupo"></select><input id="memBuscar" class="buscar" placeholder="Buscar…"></div>
           <div class="agent-list" id="memLista"></div>
         </div>
-        <div class="card"><div class="card-head"><h3 id="memTitulo">Selecciona un archivo</h3><div class="head-actions"><button class="btn danger" id="memRetirar" hidden>Retirar</button><button class="btn" id="memSincronizar" title="Trae las memorias de Claude que vienen del otro equipo y lleva las de aquí a la copia que viaja con Neutron">⇄ Sincronizar entre equipos</button><button class="btn" id="memVerPaquete">Ver paquete del proyecto</button><button class="btn primary" id="memCopiar">⧉ Copiar como contexto</button></div></div>
+        <div class="card"><div class="card-head"><h3 id="memTitulo">Selecciona un archivo</h3><div class="head-actions"><button class="btn danger" id="memRetirar" hidden>Retirar</button><button class="btn" id="memSincronizar" title="Trae las memorias de Claude que vienen del otro equipo y lleva las de aquí a la copia que viaja con Neutron">Sincronizar entre equipos</button><button class="btn" id="memVerPaquete">Ver paquete del proyecto</button><button class="btn primary" id="memCopiar">⧉ Copiar como contexto</button></div></div>
           <p class="sub" id="memDesc">Tres fuentes: <b>del proyecto · en vivo</b> (CLAUDE.md, PROGRESO.md, README.md y la carpeta Contexto\ de cada proyecto registrado: se leen al momento, siempre al día, sin sincronizar), <b>memorias de Claude</b> (lo que Claude guarda trabajando contigo) y <b>subidas · copia</b> (lo que subes aquí y no vive en el proyecto; es una copia con fecha). «Copiar como contexto» arma el paquete; Claude lo carga solo con <code>memoria_contexto</code>.</p>
           <div class="logbox" id="memTexto" style="max-height:560px" hidden></div>
         </div>
@@ -440,43 +512,43 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <div class="filters"><select id="subProyecto" aria-label="Proyecto"></select><input type="file" id="subArchivos" class="buscar" accept=".md,.txt,text/markdown,text/plain" multiple aria-label="Archivos"></div>
           <div class="filters"><input class="buscar" id="subNombre" placeholder="…o pega un texto: nombre (p. ej. estado-actual)" aria-label="Nombre del texto pegado"></div>
           <textarea class="buscar" id="subTexto" rows="5" style="width:100%;resize:vertical" placeholder="Estado, decisiones, próximos pasos: lo que Claude debe saber al empezar." aria-label="Texto pegado"></textarea>
-          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">⇪ Subir</button></div>
+          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Subir</button></div>
         </form>
         <p class="sub">Para lo que <b>no</b> vive en la carpeta del proyecto (notas de una reunión, decisiones, un documento externo). Lo que ya está en el proyecto no hace falta subirlo: se lee en vivo. Se guarda en <code>contexto\&lt;proyecto&gt;\</code> y va primero en el paquete del proyecto, con su fecha, para que Claude sepa si sigue al día. Con el mismo nombre reemplaza al anterior; lo reemplazado o retirado queda en <code>.papelera</code>. Respeta la privacidad del proyecto.</p></div>
-      <div class="card" style="margin-top:14px" id="memMudanzaCard"><div class="card-head"><h3>📦 Llevar Neutron a otro equipo</h3><span class="sub">todo lo tuyo en un solo .zip</span></div>
-        <div class="head-actions" style="margin-top:10px"><button class="btn primary" id="memExportar">⬇ Exportar todo</button><label class="btn" for="memImportarArchivo">⬆ Importar un .zip<input type="file" id="memImportarArchivo" accept=".zip" hidden></label></div>
+      <div class="card" style="margin-top:14px" id="memMudanzaCard"><div class="card-head"><h3>Llevar Neutron a otro equipo</h3><span class="sub">todo lo tuyo en un solo .zip</span></div>
+        <div class="head-actions" style="margin-top:10px"><button class="btn primary" id="memExportar">Exportar todo</button><label class="btn" for="memImportarArchivo">⬆ Importar un .zip<input type="file" id="memImportarArchivo" accept=".zip" hidden></label></div>
         <p class="sub">Las llaves (<code>.env</code>) no viajan: ponlas de nuevo en <b>Doctor → Tus llaves</b>.</p>
         <div class="logbox" id="memMudanzaResumen" style="margin-top:10px;white-space:pre-wrap;max-height:360px" hidden></div>
       </div>
-      <div class="card" style="margin-top:14px" id="memEncuentroCard"><div class="card-head"><h3>🖥 Tus equipos</h3><span class="sub">poner este equipo al día con el otro por el disco portátil</span></div>
+      <div class="card" style="margin-top:14px" id="memEncuentroCard"><div class="card-head"><h3>Tus equipos</h3><span class="sub">poner este equipo al día con el otro por el disco portátil</span></div>
         <p class="sub" id="encEstado">Comprobando si está conectado el disco…</p>
-        <div class="head-actions" style="margin-top:10px"><button class="btn primary" id="encSincronizar">⇄ Sincronizar con el otro equipo</button></div>
+        <div class="head-actions" style="margin-top:10px"><button class="btn primary" id="encSincronizar">Sincronizar con el otro equipo</button></div>
         <div class="logbox" id="encResumen" style="margin-top:10px;white-space:pre-wrap;max-height:360px" hidden></div>
       </div>
       <div class="card" style="margin-top:14px" id="memIACard"><div class="card-head"><h3>Traer lo que otra IA recuerda de ti</h3><span class="sub">memorias de ChatGPT, Gemini, DeepSeek…</span></div>
         <form id="memIAForm" autocomplete="off">
           <div class="filters"><select id="iaNombre" aria-label="IA"><option>ChatGPT</option><option>Gemini</option><option>DeepSeek</option><option>Mistral</option><option value="otra">otra</option></select><input class="buscar" id="iaOtra" placeholder="nombre de la otra IA" style="display:none" aria-label="Nombre de la otra IA"><select id="iaProyecto" aria-label="Proyecto"></select></div>
           <textarea class="buscar" id="iaTexto" rows="5" style="width:100%;resize:vertical" placeholder="Pega aquí lo que esa IA dice que recuerda de ti." aria-label="Lo que la IA recuerda"></textarea>
-          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">⇪ Guardar memoria</button></div>
+          <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Guardar memoria</button></div>
         </form>
         <p class="sub">En ChatGPT: Configuración → Personalización → Memoria → Administrar, o pídele: «Haz una lista de todo lo que recuerdas de mí». Se guarda en <code>contexto\&lt;proyecto&gt;\</code>.</p></div>
     </section>
 
     <section class="section" id="doctor">
-      <div class="card"><div class="card-head"><h3>Doctor</h3><div class="head-actions"><button class="btn" id="docRevisar">↻ Revisar</button><button class="btn" id="docLlaves" title="Consulta cada API listando sus modelos: no gasta tokens">🔑 Probar llaves</button><button class="btn primary" id="docCopiar">⧉ Copiar diagnóstico</button></div></div>
+      <div class="card"><div class="card-head"><h3>Doctor</h3><div class="head-actions"><button class="btn" id="docRevisar">Revisar</button><button class="btn" id="docLlaves" title="Consulta cada API listando sus modelos: no gasta tokens">Probar llaves</button><button class="btn primary" id="docCopiar">⧉ Copiar diagnóstico</button></div></div>
         <p class="sub">Revisa que Neutron pueda trabajar en este equipo y dice cómo arreglar lo que falla. «Probar llaves» consulta las APIs por internet (solo lista sus modelos: no gasta). El diagnóstico copiado no lleva llaves, contraseñas ni tu carpeta personal: sirve para pedir ayuda.</p>
         <div id="docResumen" style="margin-top:10px">Revisando…</div>
       </div>
-      <div class="card" style="margin-top:14px"><div class="card-head"><h3>🔑 Tus llaves (opcional)</h3><span class="sub">sin llaves, Neutron trabaja con lo gratuito</span></div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Tus llaves (opcional)</h3><span class="sub">sin llaves, Neutron trabaja con lo gratuito</span></div>
         <p class="sub">Pega la llave y guarda. Nunca se muestra completa: solo sus últimos 4 caracteres, para que la reconozcas. Se guarda en el <code>.env</code> de esta carpeta (no se comparte). Las sesiones de Claude Code ya abiertas la verán al abrir una nueva.</p>
         <form id="llavesForm" autocomplete="off"><div class="agent-list" id="llavesLista"></div>
           <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Guardar llaves</button></div></form>
       </div>
-      <div class="card" style="margin-top:14px"><div class="card-head"><h3>🔌 Otras APIs (opcional)</h3><span class="sub">cualquier IA compatible con OpenAI</span></div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Otras APIs (opcional)</h3><span class="sub">cualquier IA compatible con OpenAI</span></div>
         <p class="sub">Agrega otra IA por su API (por ejemplo una gratuita con límite) y luego pega su llave arriba, en «Tus llaves». OpenCode la usa a través de Neutron, sin ver la llave. Si es gratis, puede entrar en la escalera: Neutron la prueba antes que las de pago y la pausa sola cuando avisa que llegó a su límite.</p>
         <div id="apisConocidas" class="head-actions" style="margin-top:8px"></div>
         <div class="agent-list" id="apisLista" style="margin-top:10px"></div>
-        <details style="margin-top:10px"><summary>➕ Agregar otra API a mano</summary>
+        <details style="margin-top:10px"><summary>Agregar otra API a mano</summary>
           <form id="apisForm" autocomplete="off" style="display:grid;gap:8px;margin-top:8px">
             <input class="buscar" name="nombre" placeholder="Nombre para verla (p. ej. Mi IA gratis)" aria-label="Nombre">
             <input class="buscar" name="id" placeholder="Nombre corto, sin espacios (p. ej. miia)" aria-label="Nombre corto" spellcheck="false">
@@ -494,6 +566,60 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
       <div id="docGrupos"></div>
     </section>
 
+    <section class="section" id="primeros">
+      <div class="card">
+        <div class="card-head"><h3>Lo que puedes pedirle</h3></div>
+        <div class="puede">
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><div><h4>Crear algo nuevo</h4><p>Una página, un juego para el navegador o un programa que ordene tus archivos.</p></div></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><div><h4>Arreglar lo que falla</h4><p>Pega el error tal cual. Neutron lo reproduce, lo arregla y comprueba que quedó bien.</p></div></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><div><h4>Preguntar sobre tu proyecto</h4><p>«¿Dónde se calcula el precio?». Responde leyendo, sin cambiar nada.</p></div></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><div><h4>Hacer videos y presentaciones</h4><p>Con voz natural, música y subtítulos, en tu computador. Se ven en el Estudio.</p></div></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-2.5-5"/></svg><div><h4>Pedir otra opinión</h4><p>Otras IAs critican una idea antes de que la construyas (Asesores).</p></div></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><h4>Trabajar sin riesgo</h4><p>Todo pasa en una copia aparte. Tu proyecto cambia solo cuando tú lo apruebas.</p></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Déjalo listo</h3><span class="sub" id="primerosCuenta"></span></div>
+        <ol class="pasos-lista">
+          <li class="paso listo"><div><h4>Neutron está instalado</h4><p>Ya lo tienes abierto. Puedes cerrarlo cuando quieras: lo que esté trabajando sigue.</p></div></li>
+          <li class="paso" id="primerosOpencode"><div><h4>OpenCode, el que escribe el código</h4><p id="primerosOpencodeTexto">Es gratis. Doctor revisa si está y te dice cómo instalarlo.</p><button class="btn" type="button" data-ir-a="doctor">Abrir Doctor</button></div></li>
+          <li class="paso" id="primerosLlaves"><div><h4>Una llave de IA (opcional)</h4><p id="primerosLlavesTexto">Sin llaves, Neutron usa IAs gratis. Abajo te explico cómo agregar una.</p></div></li>
+          <li class="paso"><div><h4>Haz tu primer pedido</h4><p>Algo pequeño para empezar, por ejemplo: «cambia el color del botón de comprar a verde». También puedes escribirle a Claude Code: «Neutron, …».</p><button class="btn primary" type="button" data-ir-a="pedir">Pedir a Neutron</button></div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Agregar una IA con su llave (API)</h3><span class="sub">Opcional</span></div>
+        <p class="intro">Una <b>llave</b> es como una contraseña que te da cada servicio de IA para usarlo desde otros programas. La pegas una vez y Neutron
+          la usa por ti: <b>la IA nunca la ve</b> y no sale de tu equipo. Sin llaves, Neutron trabaja con IAs gratis; una llave le da más fuerza.</p>
+        <div class="pestanas" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-primeros-api="lista">Un servicio de la lista</button>
+          <button type="button" role="tab" aria-selected="false" data-primeros-api="otra">Otro servicio compatible</button>
+        </div>
+        <div data-primeros-panel="lista">
+          <ol class="pasos-lista">
+            <li class="paso"><div><h4>Elige el servicio</h4><p>Estos son los que Neutron ya conoce. Los gratis tienen un límite diario.</p>
+              <div class="table-wrap"><table><thead><tr><th>Servicio</th><th>Para qué sirve</th><th>Cómo está</th><th></th></tr></thead><tbody id="primerosServicios"><tr><td colspan="4" class="sub">Cargando…</td></tr></tbody></table></div></div></li>
+            <li class="paso"><div><h4>Copia la llave en la página del servicio</h4><p>«Conseguir llave» abre esa página. Busca «API keys», crea una y cópiala. Suele empezar con letras como <code>sk-</code> o <code>nvapi-</code>.</p></div></li>
+            <li class="paso"><div><h4>Pégala en Neutron y guarda</h4><p>En Doctor, la parte «Tus llaves»: pégala junto al servicio y pulsa «Guardar llaves». Desde ese momento solo se ven sus últimos 4 caracteres.</p><button class="btn" type="button" data-ir-a="doctor" data-ir-ancla="llavesForm">Ir a Tus llaves</button></div></li>
+            <li class="paso"><div><h4>Comprueba que quedó</h4><p>En la tabla de arriba el servicio pasa a <span class="tag ok">Lista</span>. En Doctor, «Probar llaves» confirma que el servicio la acepta.</p></div></li>
+          </ol>
+        </div>
+        <div data-primeros-panel="otra" hidden>
+          <p class="sub">Cualquier IA que diga ser «compatible con OpenAI» sirve (por ejemplo, una gratis con límite). El servicio te da estos datos en su página de ayuda:</p>
+          <ul class="campos">
+            <li><b>Nombre</b><span>Cómo quieres verla en Neutron, por ejemplo «Mi IA gratis».</span></li>
+            <li><b>Dirección de la API</b><span>La «base URL» que da el servicio; suele terminar en <code>/v1</code>.</span></li>
+            <li><b>Modelo</b><span>El nombre exacto del modelo que quieres usar, como lo escribe el servicio.</span></li>
+            <li><b>Límite</b><span>Cuántos pedidos permite gratis. Neutron se detiene solo antes de pasarse.</span></li>
+          </ul>
+          <ol class="pasos-lista" style="margin-top:12px">
+            <li class="paso"><div><h4>Agrégala</h4><p>En Doctor, la parte «Otras APIs»: elige una de las conocidas con un clic, o «Agregar otra API a mano» y llena esos datos. Si es gratis, marca «Es gratis» para que la use antes que las de pago.</p><button class="btn" type="button" data-ir-a="doctor" data-ir-ancla="apisForm">Ir a Otras APIs</button></div></li>
+            <li class="paso"><div><h4>Pega su llave</h4><p>Aparece en «Tus llaves» con el nombre que le pusiste. Pégala y guarda, igual que las demás.</p></div></li>
+          </ol>
+        </div>
+        <div class="nota"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><p>Tus llaves quedan en un archivo de tu equipo y no se comparten. Lo de pago tiene un tope diario y mensual que decides en Agentes → Gasto.</p></div>
+      </div>
+    </section>
     <section class="section" id="ayuda">
       <style>
         #ayuda .ayuda-intro{margin:0 0 14px;color:var(--texto-suave)}
@@ -570,9 +696,19 @@ function duracion(t){if(!t.terminada)return t.estado==="en_curso"?"…":"—";co
 const FASES=[["Cimientos","Instalación, API documentada y sandbox"],["Puente MCP mínimo","Delegar tareas y resúmenes desde Claude Code"],["Aislamiento y verificación","Worktrees, tests y revisión"],["Consejo de asesores web","ChatGPT y otra IA web con decisiones registradas"],["Multi-proyecto","Registro, privacidad, costos y métricas"],["Autonomía","Cola nocturna y reporte de la mañana"]];
 let E=null;
 
+// Salud (2026-12-01): un solo indicador «Todo listo» / «N sin respuesta»; el detalle de cada servicio, al pulsarlo.
+let saludAbierta=false;
+function pintarSalud(){
+  const s=(E&&E.servicios||[]).slice(0,4),mal=s.filter(x=>!x.ok);
+  const lista=s.map(x=>`<span class="pill"><span class="dot ${x.ok?"green":"red"}"></span>${esc(x.nombre)}${x.ok?"":" · sin respuesta"}</span>`).join("");
+  $("pills").innerHTML=`<button type="button" class="salud${mal.length?" mal":""}" aria-expanded="${saludAbierta}" title="Los servicios que usa Neutron"><span class="punto"></span>${mal.length?`${mal.length} sin respuesta`:"Todo listo"}</button>`
+    +`<div class="salud-lista"${saludAbierta?"":" hidden"}>${lista}</div>`;
+  $("pills").querySelector(".salud").onclick=ev=>{ev.stopPropagation();saludAbierta=!saludAbierta;pintarSalud()};
+}
+document.addEventListener("click",()=>{if(saludAbierta){saludAbierta=false;pintarSalud()}});
 function render(){
-  $("equipo").textContent=`Neutron · orquestador multiagente local · ${E.equipo} · v${E.version}`;
-  $("pills").innerHTML=E.servicios.slice(0,4).map(s=>`<span class="pill"><span class="dot ${s.ok?"green":"red"}"></span>${esc(s.nombre)}</span>`).join("");
+  $("equipo").textContent=`${E.equipo} · v${E.version}`;
+  pintarSalud();
   const caidos=E.servicios.filter(s=>!s.ok).map(s=>s.nombre);
   $("aviso").hidden=!caidos.length;$("aviso").textContent=caidos.length?`⚠ Sin respuesta: ${caidos.join(", ")}. Neutron.bat los arranca (y vuelve a levantar OpenCode si se cae); Ollama se abre desde el menú Inicio.`:"";
   // Resumen
@@ -583,7 +719,7 @@ function render(){
   $("sRevisarCard").classList.toggle("alerta",espera>0);
   $("sModelo").textContent=(E.modelos.escalera[0]||E.modelos.codigo).split("/").pop();$("sModeloFoot").textContent=`primero lo gratis; si no alcanza: ${E.modelos.escalera.slice(1,3).map(m=>m.split("/").pop()).join(", ")||"—"}`;
   $("fases").innerHTML=FASES.map((f,i)=>{const est=i<E.fase.numero?["Cerrada","ok","done"]:i===E.fase.numero?["En curso","active","now"]:["Pendiente","",""];return `<div class="phase-row"><div class="phase-no ${est[2]}">0${i}</div><div class="phase-info"><strong>${f[0]}</strong><small>${f[1]}</small></div><span class="state ${est[1]}">${est[0]}</span></div>`}).join("");
-  $("servicios").innerHTML=E.servicios.map(s=>`<div class="service"><div class="service-info"><strong>${esc(s.nombre)}</strong><small>${esc(s.detalle)}</small></div>${s.accion==="reiniciar"?`<button class="btn" data-reiniciar title="Cierra el OpenCode de Neutron y lo vuelve a levantar">↻</button>`:""}<span class="tag ${s.ok?"ok":"bad"}">${s.ok?"Responde":"Sin respuesta"}</span></div>`).join("");
+  $("servicios").innerHTML=E.servicios.map(s=>`<div class="service"><div class="service-info"><strong>${esc(s.nombre)}</strong><small>${esc(s.detalle)}</small></div>${s.accion==="reiniciar"?`<button class="btn" data-reiniciar title="Cierra el OpenCode de Neutron y lo vuelve a levantar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Reiniciar</button>`:""}<span class="tag ${s.ok?"ok":"bad"}">${s.ok?"Responde":"Sin respuesta"}</span></div>`).join("");
   document.querySelectorAll("[data-reiniciar]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Reiniciar OpenCode? Si hay una tarea en curso, se corta."))return;try{await post("/api/opencode/reiniciar");toast("Reiniciando OpenCode… puede tardar hasta un minuto.")}catch(e){toast("No se pudo: "+e.message)}});
   // Ahora
   $("vivo").hidden=!E.en_curso.length;
@@ -611,9 +747,9 @@ function render(){
   // Proyectos
   const mes=Object.fromEntries(E.costos.por_proyecto.map(p=>[p.proyecto,p]));
   // La banda que no deja olvidar lo que quedó en la zona de pruebas (pedido del dueño, 2026-10-26)
-  fijar("proyBanda",Object.entries(E.en_pruebas||{}).map(([p,ts])=>`<div class="banda"><div><b>${ts.length===1?"1 cosa está lista":ts.length+" cosas están listas"} en la zona de pruebas de ${esc(p)} y todavía no en tu proyecto</b><br><span class="sub">${ts.map(x=>esc(x.slice(0,70))).join(" · ")}</span></div><div class="head-actions"><button class="btn" data-abrir-dev="${esc(p)}">📂 Abrir zona de pruebas</button><button class="btn ok" data-probar="${esc(p)}">▶ Probar</button><button class="btn primary" data-traer="${esc(p)}">Traer a mi proyecto</button></div></div>`).join(""),true);
+  fijar("proyBanda",Object.entries(E.en_pruebas||{}).map(([p,ts])=>`<div class="banda"><div><b>${ts.length===1?"1 cosa está lista":ts.length+" cosas están listas"} en la zona de pruebas de ${esc(p)} y todavía no en tu proyecto</b><br><span class="sub">${ts.map(x=>esc(x.slice(0,70))).join(" · ")}</span></div><div class="head-actions"><button class="btn" data-abrir-dev="${esc(p)}">Abrir zona de pruebas</button><button class="btn ok" data-probar="${esc(p)}">▶ Probar</button><button class="btn primary" data-traer="${esc(p)}">Traer a mi proyecto</button></div></div>`).join(""),true);
   enlazarDonde($("proyBanda"));
-  $("proyectosFilas").innerHTML=Object.entries(E.proyectos).map(([n,p])=>`<tr><td><strong>${esc(n)}</strong></td><td><code>${esc(p.ruta)}</code>${p.existe?"":` <span class="tag bad">no existe en este equipo</span>`}</td><td><span class="tag ${p.privacidad==="solo_local"?"bad":"ok"}">${esc(p.privacidad)}</span></td><td>${mes[n]?.tareas||0}</td><td>${(mes[n]?.costo||0).toFixed(2)} USD</td><td><button class="btn" data-prod="${esc(n)}" title="Perfil, dev y migrar a productivo">⚙ Perfil y producción</button> ${p.propio?"":`<button class="btn danger" data-quitar="${esc(n)}">Quitar</button>`} <button class="btn" type="button" data-mapa="${esc(n)}" ${p.existe?"":"disabled"} title="El árbol de cómo funciona el proyecto: entradas, qué usa cada archivo, núcleo y sueltos (Graphify, sin modelo)">🌳 Mapa</button></td></tr>`).join("");
+  $("proyectosFilas").innerHTML=Object.entries(E.proyectos).map(([n,p])=>`<tr><td><strong>${esc(n)}</strong></td><td><code>${esc(p.ruta)}</code>${p.existe?"":` <span class="tag bad">no existe en este equipo</span>`}</td><td><span class="tag ${p.privacidad==="solo_local"?"bad":"ok"}">${esc(p.privacidad)}</span></td><td>${mes[n]?.tareas||0}</td><td>${(mes[n]?.costo||0).toFixed(2)} USD</td><td><button class="btn" data-prod="${esc(n)}" title="Perfil, dev y migrar a productivo">Perfil y producción</button> ${p.propio?"":`<button class="btn danger" data-quitar="${esc(n)}">Quitar</button>`} <button class="btn" type="button" data-mapa="${esc(n)}" ${p.existe?"":"disabled"} title="El árbol de cómo funciona el proyecto: entradas, qué usa cada archivo, núcleo y sueltos (Graphify, sin modelo)">Mapa</button></td></tr>`).join("");
   document.querySelectorAll("[data-prod]").forEach(b=>b.onclick=()=>abrirProd(b.dataset.prod));
   pintarPedir();
   const sp=$("subProyecto").value||$("memGrupo").value;$("subProyecto").innerHTML=Object.keys(E.proyectos).map(n=>`<option ${n===sp?"selected":""}>${esc(n)}</option>`).join("");
@@ -656,6 +792,29 @@ function verLoQueHizo(id){
   abrirLab(id);
   let n=0;const ir_=()=>{const v=$("labVistaCard");if(v&&!v.hidden){v.scrollIntoView({behavior:"smooth",block:"start"});return}if(++n<20)setTimeout(ir_,250)};ir_();
 }
+// Errores en palabras (2026-12-01): lo que se sabe explicar se dice como lo diría una persona; el texto crudo, plegado.
+const PROVEEDOR={deepseek:"DeepSeek",openai:"OpenAI",nvidia:"NVIDIA",gemini:"Gemini",go:"OpenCode Go",opencode:"OpenCode",mistral:"Mistral",ollama:"Ollama"};
+function explicarError(t){
+  if(!["fallida","abortada"].includes(t.estado))return null;
+  const crudo=[t.notas,t.resumen].filter(Boolean).join("\n").trim();if(!crudo)return null;
+  const prov=PROVEEDOR[String(t.modelo||t.ejecutor||"").split("/")[0].toLowerCase()]||"el proveedor";
+  const R=[
+    [/insufficient.?balance|insufficient_balance|\b402\b|payment required|recharge|only try \d+ times|saldo/i,`Se acabó el saldo de ${prov}`,`La IA de pago no tenía crédito y no alcanzó a terminar. Tu proyecto no cambió. Prueba con otra IA o recarga el saldo en la página de ${prov}.`],
+    [/rate.?limit|\b429\b|too many requests|quota|cuota|límite diario/i,`${prov} pidió esperar`,`Se llegó al límite de pedidos que permite ${prov} por ahora. Tu proyecto no cambió. Prueba con otra IA o vuelve a intentarlo más tarde.`],
+    [/\b401\b|\b403\b|unauthori[sz]ed|invalid.{0,20}(api.?key|token)|incorrect api key|forbidden/i,`La llave de ${prov} no sirve`,`El servicio no aceptó la llave. Revísala en Doctor → Tus llaves (quizá venció o se copió incompleta).`],
+    [/econnrefused|connection refused|could not connect|unreachable|getaddrinfo|no responde/i,"No se pudo conectar con la IA","El programa que habla con la IA no respondió. Abre Doctor para ver qué servicio está caído; luego prueba otra vez."],
+    [/timed? ?out|timeout|se pasó del tiempo|tiempo límite|tope de tiempo/i,"Se pasó del tiempo","La tarea tardó más de lo permitido. Lo que alcanzó a hacer no se pierde: prueba con otra IA o divide el pedido en partes más pequeñas."],
+    [/leer sin avanzar|sin cambios|no hizo cambios|no editó/i,"La IA no cambió nada","Leyó el proyecto pero no llegó a escribir. Suele pasar con pedidos grandes: prueba con otra IA o pide algo más concreto."],
+  ];
+  for(const [re,titulo,texto] of R)if(re.test(crudo))return {titulo,texto,crudo};
+  if(/[{}\[\]"]{3,}|traceback|error:|exception/i.test(crudo))return {titulo:"Algo falló en la IA",texto:"No terminó por un error del servicio o del programa. Tu proyecto no cambió. Prueba con otra IA; si se repite, copia los detalles técnicos y pídele ayuda a Claude.",crudo};
+  return null;
+}
+function pintarExplica(ex){
+  return `<div class="explica" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/></svg><div><h4>${esc(ex.titulo)}</h4><p>${esc(ex.texto)}</p>`
+    +`<div class="head-actions"><button class="btn primary" type="button" data-otra-ia>Probar con otra IA</button></div>`
+    +`<details class="tecnico"><summary>Detalles técnicos</summary><pre>${esc(ex.crudo)}</pre></details></div></div>`;
+}
 // Laboratorio: ver lo que hizo la IA, correrlo y, si no sirve, reintentar
 let labId=null,labCargado=null;
 const etiquetaCorrida={corriendo:["Corriendo…","warn"],paso:["Pasó","ok"],fallo:["Falló","bad"],tiempo:["Se pasó del tiempo","bad"]};
@@ -667,11 +826,11 @@ const ESTACIONES=[["en_pruebas","En pruebas","Su copia aparte"],["listo","Listo 
 function pintarDonde(t){
   const u=t.ubicacion;if(!u)return "";
   const i=ESTACIONES.findIndex(e=>e[0]===u.estacion);
-  const riel=i<0?"":`<div class="riel">${ESTACIONES.map(([k,n,s],j)=>`<div class="estacion ${j<i?"hecha":j===i?"aqui":""}"><b>${j<i?"✓ ":""}${n}</b><span>${s}</span></div>`).join("")}</div>`;
-  const botones=(u.carpeta?`<button class="btn" data-abrir-tarea="${t.id}">📂 Abrir carpeta</button>`:"")
+  const riel=i<0?"":`<div class="riel">${ESTACIONES.map(([k,n,s],j)=>`<div class="estacion ${j<i?"hecha":j===i?"aqui":""}"><b>${n}</b><span>${s}</span></div>`).join("")}</div>`;
+  const botones=(u.carpeta?`<button class="btn" data-abrir-tarea="${t.id}">Abrir carpeta</button>`:"")
     +(u.estacion==="listo"?`<button class="btn primary" data-traer="${esc(t.proyecto)}">Traer a mi proyecto</button>`:"")
     +(["en_proyecto","publicado"].includes(u.estacion)?`<button class="btn" data-ir-proy="${esc(t.proyecto)}">Ver en Proyectos</button>`:"");
-  return riel+`<div class="donde">📍 <b>Está en:</b> ${esc(u.etiqueta)}${u.carpeta?` · <code>${esc(u.carpeta)}</code>`:""} ${botones}</div>`
+  return riel+`<div class="donde"><b>Está en:</b> ${esc(u.etiqueta)}${u.carpeta?` · <code>${esc(u.carpeta)}</code>`:""} ${botones}</div>`
     +`<p class="sub" style="margin:6px 0 0">${esc(u.siguiente)}${t.llevar&&u.estacion==="en_pruebas"?" Pediste que llegue sola a tu proyecto cuando quede revisada.":""}</p>`;
 }
 function enlazarDonde(raiz){
@@ -729,7 +888,9 @@ async function refrescarLab(){
   const nueva=labCargado!==labId;labCargado=labId;
   const [txt,cls]=etiqueta[t.estado]||[t.estado,""],codigo=t.tipo==="codigo";
   fijar("labTitulo",`#${t.id} · ${t.titulo}`);
-  fijar("labSub",`${esc(t.proyecto)} · ${esc(t.tipo)} · <span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span> · intento ${t.intento||1} · ${duracion(t)}${t.costo_usd?" · "+t.costo_usd+" USD":""}${t.notas?" · "+esc(t.notas):""}`,true);
+  fijar("labSub",`${esc(t.proyecto)} · ${esc(t.tipo)} · <span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span> · intento ${t.intento||1} · ${duracion(t)}${t.costo_usd?" · "+t.costo_usd+" USD":""}${t.notas&&!explicarError(t)?" · "+esc(t.notas):""}`,true);
+  const ex=explicarError(t);$("labExplica").hidden=!ex;fijar("labExplica",ex?pintarExplica(ex):"",true);
+  if(ex){const b=$("labExplica").querySelector("[data-otra-ia]");if(b)b.onclick=()=>{const c=$("labReintentarCard");if(c&&!c.hidden)c.scrollIntoView({behavior:"smooth",block:"start"})}}
   fijar("labEstado",`<span class="tag ${cls}">${txt}</span>`+(E.modelos.usan_datos.includes(t.modelo)?` <span class="tag warn" title="Modelo gratis de OpenCode Zen: según sus términos puede guardar o usar lo que le envías para mejorar el modelo">⚠ gratis: puede usar tus datos</span>`:""),true);
   fijar("labPasos",pintarPasos(t),true);$("labPasos").hidden=t.tipo!=="codigo"||(!!t.ubicacion&&t.estado!=="en_curso");
   // La vista previa se recarga al cambiar de tarea o cuando la tarea termina (puede haber HTML nuevo).
@@ -835,6 +996,7 @@ const QUIEN_PIDIO={claude:"Claude",opencode:"OpenCode",panel:"tú",neutron:"Neut
 function lineaIA(l){return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0"><span class="tag warn">🧠 ${esc(l.a_quien)}</span><span class="sub">${esc(l.modelo||"")}${l.modelo?" · ":""}lo pidió ${esc(QUIEN_PIDIO[l.quien]||l.quien)} · lleva ${dura(Math.round(l.segundos||0))}</span><span class="sub" style="flex-basis:100%">${esc(String(l.para||"").slice(0,120))}</span></div>`}
 function pintarActividad(){
   const a=(E&&E.actividad)||{tareas:[],en_fila:0},caja=$("actividad"),ias=(E&&E.llamados_en_curso)||[];
+  caja.dataset.reposo=!a.tareas.length&&!a.en_fila&&!ias.length&&!(E&&E.historial||[]).some(x=>x.estado==="por_revisar")?"1":"0";
   if(!a.tareas.length&&ias.length){
     caja.innerHTML=ias.map(lineaIA).join("");caja.dataset.tarea="";document.title=`🧠 Neutron · ${ias[0].a_quien}`;return;
   }
@@ -1039,16 +1201,16 @@ async function cargarProd(forzar){
   $("prodPasoMigrar").className=f?"hecho":"";
   fijar("prodFuncionando",f?`<div class="funcionando"><span class="tag ok">Funcionando ahora</span><span>Versión <b>${esc(f.version)}</b> · ${esc((f.fecha||"").replace("T"," "))} · <code>${esc(f.destino)}</code></span>${f.salud?`<span class="tag">salud: ${esc(f.salud)}</span>`:""}</div>`
     :`<div class="funcionando"><span class="tag">Aún sin publicar</span><span class="sub">Cuando publiques, aquí verás qué versión está funcionando y dónde.</span></div>`,true);
-  fijar("prodDev",(e.tiene_dev?(d.archivos.length?`<p class="sub">${e.tareas_en_dev.length?`Listas para incorporar: ${e.tareas_en_dev.map(x=>esc(x.slice(0,60))).join(" · ")}. `:""}${d.archivos.length} archivo(s) que aún no están en tu proyecto.</p><div class="head-actions"><button class="btn" data-abrir-dev="${P}">📂 Abrir zona de pruebas</button><button class="btn ok" data-probar="${P}">▶ Probar</button><button class="btn primary" data-traer="${P}">Traer a mi proyecto</button></div>`
-    :`<p class="sub">La zona de pruebas está al día con tu proyecto.</p><div class="head-actions"><button class="btn" data-abrir-dev="${P}">📂 Abrir zona de pruebas</button><button class="btn ok" data-probar="${P}">▶ Probar</button></div>`)
+  fijar("prodDev",(e.tiene_dev?(d.archivos.length?`<p class="sub">${e.tareas_en_dev.length?`Listas para incorporar: ${e.tareas_en_dev.map(x=>esc(x.slice(0,60))).join(" · ")}. `:""}${d.archivos.length} archivo(s) que aún no están en tu proyecto.</p><div class="head-actions"><button class="btn" data-abrir-dev="${P}">Abrir zona de pruebas</button><button class="btn ok" data-probar="${P}">▶ Probar</button><button class="btn primary" data-traer="${P}">Traer a mi proyecto</button></div>`
+    :`<p class="sub">La zona de pruebas está al día con tu proyecto.</p><div class="head-actions"><button class="btn" data-abrir-dev="${P}">Abrir zona de pruebas</button><button class="btn ok" data-probar="${P}">▶ Probar</button></div>`)
     :`<p class="sub">Aún no hay zona de pruebas: se crea al integrar la primera tarea.</p>`)+(e.sin_commit.length?`<p class="sub">Sin commit en tu proyecto: ${e.sin_commit.slice(0,8).map(esc).join(", ")}${e.sin_commit.length>8?"…":""}</p>`:""),true);
   const ETQ_PROBAR={correcto:["✓ correcto","ok"],fallo:["✗ falló","bad"],tiempo:["✗ se pasó del tiempo","bad"],corriendo:["⏳ probando…","warn"],no_verificado:["— no verificado","warn"]};
   fijar("prodProbar",pr?`<div class="detail" style="margin-top:8px"><div class="card-head" style="margin:0"><span class="sub">Última prueba de la zona de pruebas · ${esc((pr.fecha||"").replace("T"," "))}</span><span class="tag ${(ETQ_PROBAR[pr.estado]||[])[1]||""}">${(ETQ_PROBAR[pr.estado]||[esc(pr.estado)])[0]}</span></div>${pr.app?`<p class="sub">${esc(pr.app)}</p>`:""}${pr.salida?`<div class="logbox" style="max-height:160px">${esc(pr.salida)}</div>`:""}</div>`:"",true);
   const puede=e.perfil.migrar||e.perfil.compilar,error=e.ultimo_error?`<div class="logbox" style="max-height:160px">✗ ${esc(e.ultimo_error.version)}: ${esc(e.ultimo_error.error)}</div>`:"";
-  if(e.perfil.publicar_tipo==="carpeta")fijar("prodMigrar",(e.perfil.produccion_ruta&&e.perfil.incluir?`<p class="sub">Publica tu <b>último commit</b> en <code>${esc(e.perfil.produccion_ruta)}</code>. Primero ves qué cambia: nada se copia sin tu clic.</p><div class="head-actions"><button class="btn" data-abrir-prod="${P}">📂 Abrir producción</button><button class="btn primary" id="prodVerPub">👁 Ver qué se publicaría</button>${f&&f.tipo==="carpeta"&&f.estado==="publicada"?`<button class="btn" id="prodDeshacer">↩ Deshacer la última</button>`:""}</div>`
+  if(e.perfil.publicar_tipo==="carpeta")fijar("prodMigrar",(e.perfil.produccion_ruta&&e.perfil.incluir?`<p class="sub">Publica tu <b>último commit</b> en <code>${esc(e.perfil.produccion_ruta)}</code>. Primero ves qué cambia: nada se copia sin tu clic.</p><div class="head-actions"><button class="btn" data-abrir-prod="${P}">Abrir producción</button><button class="btn primary" id="prodVerPub">Ver qué se publicaría</button>${f&&f.tipo==="carpeta"&&f.estado==="publicada"?`<button class="btn" id="prodDeshacer">Deshacer la última</button>`:""}</div>`
     :`<p class="sub">Completa en el perfil «Carpeta de producción» y «Qué se publica» para poder publicar.</p>`)+error,true);
-  else fijar("prodMigrar",e.migrando?`<p class="sub">⏳ Migrando ${esc(e.migrando.version)} (desde ${esc(e.migrando.inicio.slice(11))}): compila en una copia limpia, dentro de la jaula…</p>`:(puede?`<p class="sub">${e.cambios_desde_ultima.length} cambio(s) desde la última versión${e.cambios_desde_ultima.length?": "+e.cambios_desde_ultima.slice(0,5).map(esc).join(" · "):""}.</p><button class="btn primary" id="prodMigrarBtn">🚀 Migrar a productivo</button>`:`<p class="sub">Completa «Compilar» en el perfil para poder migrar.</p>`)+error,true);
-  fijar("prodVersiones",e.versiones.length?e.versiones.map(v=>`<div class="agent"><div class="agent-info"><strong>${esc(v.version)}${v.version===e.actual?" · actual":""}</strong><small>${esc(v.fecha.replace("T"," "))} · commit ${esc(v.commit.slice(0,7))} · ${v.tipo==="carpeta"?`${Object.keys(v.archivos||{}).length} archivo(s) en ${esc(v.destino)} · ${esc(v.estado||"")}${v.motivo?": "+esc(v.motivo):""}`:""}${v.artefactos.map(a=>`${esc(a.nombre)} (${(a.bytes/1e6).toFixed(1)} MB, sha256 ${esc(a.sha256.slice(0,12))}…)`).join(", ")}</small>${v.cambios.length?`<small>${v.cambios.slice(0,4).map(esc).join(" · ")}</small>`:""}</div><button class="btn" data-abrir-version="${esc(v.version)}">📂 Abrir</button>${v.version===e.actual||v.tipo==="carpeta"?"":`<button class="btn" data-actual-version="${esc(v.version)}">↩ Marcar como actual</button>`}<span class="tag ${v.version===e.actual?"ok":""}">${v.version===e.actual?"producción":"guardada"}</span></div>`).join(""):`<div class="empty">Aún no hay versiones migradas.</div>`,true);
+  else fijar("prodMigrar",e.migrando?`<p class="sub">⏳ Migrando ${esc(e.migrando.version)} (desde ${esc(e.migrando.inicio.slice(11))}): compila en una copia limpia, dentro de la jaula…</p>`:(puede?`<p class="sub">${e.cambios_desde_ultima.length} cambio(s) desde la última versión${e.cambios_desde_ultima.length?": "+e.cambios_desde_ultima.slice(0,5).map(esc).join(" · "):""}.</p><button class="btn primary" id="prodMigrarBtn">Migrar a productivo</button>`:`<p class="sub">Completa «Compilar» en el perfil para poder migrar.</p>`)+error,true);
+  fijar("prodVersiones",e.versiones.length?e.versiones.map(v=>`<div class="agent"><div class="agent-info"><strong>${esc(v.version)}${v.version===e.actual?" · actual":""}</strong><small>${esc(v.fecha.replace("T"," "))} · commit ${esc(v.commit.slice(0,7))} · ${v.tipo==="carpeta"?`${Object.keys(v.archivos||{}).length} archivo(s) en ${esc(v.destino)} · ${esc(v.estado||"")}${v.motivo?": "+esc(v.motivo):""}`:""}${v.artefactos.map(a=>`${esc(a.nombre)} (${(a.bytes/1e6).toFixed(1)} MB, sha256 ${esc(a.sha256.slice(0,12))}…)`).join(", ")}</small>${v.cambios.length?`<small>${v.cambios.slice(0,4).map(esc).join(" · ")}</small>`:""}</div><button class="btn" data-abrir-version="${esc(v.version)}">Abrir</button>${v.version===e.actual||v.tipo==="carpeta"?"":`<button class="btn" data-actual-version="${esc(v.version)}">Marcar como actual</button>`}<span class="tag ${v.version===e.actual?"ok":""}">${v.version===e.actual?"producción":"guardada"}</span></div>`).join(""):`<div class="empty">Aún no hay versiones migradas.</div>`,true);
   enlazarDonde($("prodCard"));
   $("prodVerPub")&&($("prodVerPub").onclick=verPublicacion);
   $("prodDeshacer")&&($("prodDeshacer").onclick=async()=>{if(!confirm(`¿Deshacer la última publicación de ${prodSel}?\n\nNeutron restaura en producción el respaldo que guardó antes de publicar, quita lo que esa versión agregó y reinicia.`))return;
@@ -1069,13 +1231,13 @@ async function verPublicacion(){
     +lista("⚠ Cambiados a mano en producción",v.conflictos,"bad")+lista("⚠ Dependencias nuevas: instálalas en producción antes",v.dependencias_nuevas,"bad")
     +(v.eliminados.length?`<label class="sub" style="display:block;margin-top:6px"><input type="checkbox" id="pubBorrar"> Borrar en producción lo que ya no está (${v.eliminados.length})</label>`:"")
     +(v.conflictos.length?`<label class="sub" style="display:block;margin-top:6px"><input type="checkbox" id="pubPisar"> Pisar los cambios hechos a mano (quedan en el respaldo)</label>`:"")
-    +`<div class="head-actions" style="margin-top:8px"><button class="btn primary" id="pubAplicar">🚀 Publicar ahora</button></div><p class="sub">Antes de copiar guarda un respaldo de lo que cambia; después reinicia y comprueba la salud. Si la salud falla, vuelve atrás solo y producción queda como estaba.</p>`)+`</div>`;
+    +`<div class="head-actions" style="margin-top:8px"><button class="btn primary" id="pubAplicar">Publicar ahora</button></div><p class="sub">Antes de copiar guarda un respaldo de lo que cambia; después reinicia y comprueba la salud. Si la salud falla, vuelve atrás solo y producción queda como estaba.</p>`)+`</div>`;
   $("pubAplicar")&&($("pubAplicar").onclick=async()=>{
     const pisar=$("pubPisar")?.checked,borrar=$("pubBorrar")?.checked;
     if(v.conflictos.length&&!pisar)return toast("Hay cambios hechos a mano en producción: marca «Pisar» si quieres reemplazarlos (quedan en el respaldo).");
     $("pubAplicar").disabled=true;toast("Publicando… reinicia y comprueba la salud (hasta ~30 s).");
     try{const r=await post(`/api/produccion/${encodeURIComponent(p)}/publicar`,{borrar,pisar});
-      $("prodVista").innerHTML=`<div class="donde"><span>📍 Publicado en producción: <code>${esc(r.destino)}</code> · versión <b>${esc(r.version)}</b> · salud: ${esc(r.salud||"no verificado")}</span><button class="btn" data-abrir-prod="${esc(p)}">📂 Abrir producción</button></div>`;
+      $("prodVista").innerHTML=`<div class="donde"><span>📍 Publicado en producción: <code>${esc(r.destino)}</code> · versión <b>${esc(r.version)}</b> · salud: ${esc(r.salud||"no verificado")}</span><button class="btn" data-abrir-prod="${esc(p)}">Abrir producción</button></div>`;
       enlazarDonde($("prodVista"));toast("Publicado.")}
     catch(x){$("prodVista").innerHTML=`<div class="logbox" style="max-height:200px">✗ ${esc(x.message)}</div>`;toast("No se publicó: mira el detalle.")}
     cargarProd(true)});
@@ -1102,7 +1264,7 @@ $("llavesForm").onsubmit=async ev=>{ev.preventDefault();const valores=Object.fro
 // Otras APIs: se agregan aquí; su llave va en «Tus llaves»
 async function cargarApis(){
   const A=await (await fetch("/api/apis")).json(),ya=new Set(A.agregadas.map(a=>a.id));
-  $("apisConocidas").innerHTML=A.conocidas.filter(c=>!ya.has(c.clave)).map(c=>`<button class="btn" type="button" data-api-conocida="${esc(c.clave)}" title="${esc(c.limite)}">➕ ${esc(c.nombre)}</button>`).join("");
+  $("apisConocidas").innerHTML=A.conocidas.filter(c=>!ya.has(c.clave)).map(c=>`<button class="btn" type="button" data-api-conocida="${esc(c.clave)}" title="${esc(c.limite)}">${esc(c.nombre)}</button>`).join("");
   $("apisLista").innerHTML=A.agregadas.map(a=>`<div class="agent"><div class="agent-info"><strong>${esc(a.nombre)}</strong><small>${esc(a.base)} · ${a.modelos.map(esc).join(", ")}${a.limite?" · límite: "+esc(a.limite):""}${a.escalera?" · en la escalera":""}</small></div><button class="btn" type="button" data-quitar-api="${esc(a.id)}">Quitar</button><span class="tag ${a.gratis?"ok":""}">${a.gratis?"gratis":"de pago"}</span></div>`).join("")||'<p class="sub">Todavía no agregaste ninguna.</p>';
   document.querySelectorAll("[data-api-conocida]").forEach(b=>b.onclick=async()=>{try{await post("/api/apis",{conocida:b.dataset.apiConocida});toast("Agregada. Ahora pega su llave en «Tus llaves».");cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}});
   document.querySelectorAll("[data-quitar-api]").forEach(b=>b.onclick=async()=>{if(!confirm(`¿Quitar la API ${b.dataset.quitarApi}? Su llave queda en el .env hasta que la quites.`))return;try{await post("/api/apis",{quitar:b.dataset.quitarApi});toast("API quitada.");cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}});
@@ -1142,11 +1304,11 @@ function vistaSala(s){
   if(s.tipo==="sin_arranque"||s.estado==="sin_arranque")return `<div style="margin-top:10px"><p class="sub">${esc(s.motivo||"Neutron aún no sabe cómo arrancar este proyecto.")}</p><div class="head-actions" style="margin-top:8px"><button class="btn" data-sala-web>Es una página o carpeta web</button><button class="btn" data-sala-comando>Es un comando</button></div></div>`;
   if(s.url){
     const aviso=s.estado==="sin_respuesta"?`<p class="sub bad">${esc(s.motivo||"La salud no respondió.")}</p>`:"";
-    return aviso+`<div class="donde" style="margin-top:10px"><span>▶ <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Abrir</a> · <code>${esc(s.url)}</code></span><button class="btn" data-sala-detener="${esc(s.id)}">⏸ Detener</button></div>`;
+    return aviso+`<div class="donde" style="margin-top:10px"><span>▶ <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Abrir</a> · <code>${esc(s.url)}</code></span><button class="btn" data-sala-detener="${esc(s.id)}">Detener</button></div>`;
   }
   if(Array.isArray(s.vista)){
     const tabla=s.vista.map(fila=>`<tr>${fila.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
-    return `<div class="donde" style="margin-top:10px"><span>Terminado${s.codigo===0?"":" · código "+s.codigo}</span><button class="btn" data-sala-detener="${esc(s.id)}">⏸ Detener</button></div><div class="table-wrap" style="margin-top:10px"><table><tbody>${tabla}</tbody></table></div>`;
+    return `<div class="donde" style="margin-top:10px"><span>Terminado${s.codigo===0?"":" · código "+s.codigo}</span><button class="btn" data-sala-detener="${esc(s.id)}">Detener</button></div><div class="table-wrap" style="margin-top:10px"><table><tbody>${tabla}</tbody></table></div>`;
   }
   const texto=s.vista||s.salida||"";
   return (s.archivo_salida?`<p class="sub">Salida: <code>${esc(s.archivo_salida)}</code></p>`:"")+(texto?`<div class="logbox" style="max-height:300px">${esc(texto)}</div>`:"");
@@ -1239,11 +1401,32 @@ pintarTema(document.documentElement.dataset.tema||"auto");
 $("elegirEstilo").value=document.documentElement.dataset.estilo==="8bit"?"8bit":"clasico";
 $("elegirEstilo").onchange=e=>{const v=e.target.value;if(v==="8bit")document.documentElement.dataset.estilo="8bit";else delete document.documentElement.dataset.estilo;try{localStorage.setItem("neutron.estilo",v)}catch{}};
 // Navegación y ciclo
-const titulos={tablero:["Tablero de trabajo","Lo que falta, quién lo toma y qué se hizo: Claude, OpenCode y tú parten de aquí."],resumen:["Resumen del sistema","Fases, servicios y números del día."],ahora:["Ahora","Qué está haciendo cada ejecutor y qué le devuelve a Claude."],aprobar:["Por aprobar","Decisiones que son del dueño."],pedir:["Pedir a Neutron","Una idea, una pregunta sobre tu proyecto o un desarrollo: lo hace Neutron y lo revisas con Claude."],ejecuciones:["Ejecuciones","Historial: quién resolvió cada tarea y cuánto costó."],mirar:["Mirar a la IA local","Ver en vivo qué busca, qué lee y qué subraya la IA local cuando investiga."],estudio:["Estudio","Los videos, la música y las imágenes que hizo Neutron: escúchalos, ábrelos en VLC o pide un cambio."],laboratorio:["Laboratorio","Ver lo que resolvió la IA, correrlo y, si no sirve, reintentarlo."],agentes:["Agentes y modelos","Acierto por ejecutor y política de escalado."],proyectos:["Proyectos","Registro, privacidad y gasto del mes."],asesores:["Asesores","Consultas a ChatGPT y otra IA web con la decisión de Claude."],memoria:["Memoria","Lo que Claude recuerda de cada proyecto, para verlo o cargarlo como punto de partida."],doctor:["Doctor","Qué le falta a este equipo para que Neutron funcione, y cómo arreglarlo."],ayuda:["¿Cómo usarlo?","Cuatro pasos para pedir, probar y llevar el resultado a tu proyecto."]};
-function ir(tab){if(!titulos[tab])tab="resumen";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===tab));$("pageTitle").textContent=titulos[tab][0];$("pageDesc").textContent=titulos[tab][1];if(tab==="memoria"&&!MEM.length)cargarMemoria();if(tab==="memoria")cargarEncuentro();if(tab==="laboratorio")refrescarLab();if(tab==="estudio"){const m=$("estudioMarco");m.src="/estudio?t="+Date.now()}if(tab==="mirar"){const m=$("mirarMarco");if(!m.src)m.src="/mirar"}if(tab==="doctor"){cargarDoctor();cargarLlaves()}if(tab==="agentes"){cargarGasto();cargarAgentes()}if(tab==="resumen"){cargarEquipo();cargarSalud();cargarVigilantes()}if(tab==="pedir")cargarEncargos();try{localStorage.setItem("orq-tab",tab)}catch{}}
+const titulos={primeros:["Primeros pasos","Qué puede hacer Neutron por ti y cómo dejarlo listo, sin saber programar."],tablero:["Tablero de trabajo","Lo que falta, quién lo toma y qué se hizo: Claude, OpenCode y tú parten de aquí."],resumen:["Resumen del sistema","Fases, servicios y números del día."],ahora:["Ahora","Qué está haciendo cada ejecutor y qué le devuelve a Claude."],aprobar:["Por aprobar","Decisiones que son del dueño."],pedir:["Pedir a Neutron","Una idea, una pregunta sobre tu proyecto o un desarrollo: lo hace Neutron y lo revisas con Claude."],ejecuciones:["Ejecuciones","Historial: quién resolvió cada tarea y cuánto costó."],mirar:["Mirar a la IA local","Ver en vivo qué busca, qué lee y qué subraya la IA local cuando investiga."],estudio:["Estudio","Los videos, la música y las imágenes que hizo Neutron: escúchalos, ábrelos en VLC o pide un cambio."],laboratorio:["Laboratorio","Ver lo que resolvió la IA, correrlo y, si no sirve, reintentarlo."],agentes:["Agentes y modelos","Acierto por ejecutor y política de escalado."],proyectos:["Proyectos","Registro, privacidad y gasto del mes."],asesores:["Asesores","Consultas a ChatGPT y otra IA web con la decisión de Claude."],memoria:["Memoria","Lo que Claude recuerda de cada proyecto, para verlo o cargarlo como punto de partida."],doctor:["Doctor","Qué le falta a este equipo para que Neutron funcione, y cómo arreglarlo."],ayuda:["¿Cómo usarlo?","Cuatro pasos para pedir, probar y llevar el resultado a tu proyecto."]};
+function ir(tab){if(!titulos[tab])tab="resumen";document.body.dataset.pestana=tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===tab));$("pageTitle").textContent=titulos[tab][0];$("pageDesc").textContent=titulos[tab][1];if(tab==="memoria"&&!MEM.length)cargarMemoria();if(tab==="memoria")cargarEncuentro();if(tab==="laboratorio")refrescarLab();if(tab==="estudio"){const m=$("estudioMarco");m.src="/estudio?t="+Date.now()}if(tab==="mirar"){const m=$("mirarMarco");if(!m.src)m.src="/mirar"}if(tab==="doctor"){cargarDoctor();cargarLlaves()}if(tab==="agentes"){cargarGasto();cargarAgentes()}if(tab==="resumen"){cargarEquipo();cargarSalud();cargarVigilantes()}if(tab==="pedir")cargarEncargos();if(tab==="primeros")cargarPrimeros();try{localStorage.setItem("orq-tab",tab)}catch{}}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{history.replaceState(null,"","#"+b.dataset.tab);ir(b.dataset.tab)}));
+// Primeros pasos (2026-12-01): para quien no programa. Lee el estado real (OpenCode y las llaves), no lo supone.
+async function cargarPrimeros(){
+  const oc=(E&&E.servicios||[]).find(s=>/opencode/i.test(s.nombre));
+  $("primerosOpencode").classList.toggle("listo",!!(oc&&oc.ok));
+  $("primerosOpencodeTexto").textContent=oc&&oc.ok?"Ya está funcionando.":"Es gratis. Doctor revisa si está y te dice cómo instalarlo.";
+  let L=[];try{L=(await (await fetch("/api/llaves")).json()).filter(l=>l.editable)}catch(e){}
+  const puestas=L.filter(l=>l.configurada).length;
+  $("primerosLlaves").classList.toggle("listo",puestas>0);
+  $("primerosLlavesTexto").textContent=puestas?`Tienes ${puestas} ${puestas===1?"llave puesta":"llaves puestas"}. Puedes agregar más abajo.`:"Sin llaves, Neutron usa IAs gratis. Abajo te explico cómo agregar una.";
+  const hechos=document.querySelectorAll("#primeros .card:nth-of-type(2) .paso.listo").length;
+  $("primerosCuenta").textContent=`${hechos} de 4 hechos`;
+  $("primerosServicios").innerHTML=L.length?L.map(l=>`<tr><td><strong>${esc(l.proveedor)}</strong></td><td>${esc(l.para)}</td><td>${l.configurada?'<span class="tag ok">Lista</span>':'<span class="tag">Sin llave</span>'}</td><td>${l.conseguir?`<a class="btn" href="${esc(l.conseguir)}" target="_blank" rel="noopener noreferrer">Conseguir llave</a>`:""}</td></tr>`).join(""):'<tr><td colspan="4" class="sub">No se pudo leer la lista. Ábrela en Doctor → Tus llaves.</td></tr>';
+}
+document.querySelectorAll("[data-primeros-api]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-primeros-api]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("[data-primeros-panel]").forEach(p=>p.hidden=p.dataset.primerosPanel!==b.dataset.primerosApi);
+});
+document.querySelectorAll("[data-ir-a]").forEach(b=>b.onclick=()=>{
+  const tab=b.dataset.irA,ancla=b.dataset.irAncla;history.replaceState(null,"","#"+tab);ir(tab);
+  if(ancla){let n=0;const ir_=()=>{const el=$(ancla);if(el&&el.offsetParent){const d=el.closest("details");if(d)d.open=true;el.scrollIntoView({behavior:"smooth",block:"start"});return}if(++n<20)setTimeout(ir_,200)};setTimeout(ir_,200)}
+});
 function cerrarSaludo(){$("saludo").hidden=true;try{localStorage.setItem("neutron.saludo","1")}catch{}}
-$("saludoVer").onclick=()=>{cerrarSaludo();ir("ayuda")};
+$("saludoVer").onclick=()=>{cerrarSaludo();history.replaceState(null,"","#primeros");ir("primeros")};
 $("saludoCerrar").onclick=cerrarSaludo;
 try{$("saludo").hidden=!!localStorage.getItem("neutron.saludo")}catch{$("saludo").hidden=false}
 $("fEstado").onchange=renderFilas;$("fProyecto").onchange=renderFilas;

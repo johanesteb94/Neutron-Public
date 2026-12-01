@@ -396,15 +396,21 @@ async def pendientes(detalle: bool = False) -> str:
     aún sin revisar, una por renglón. Úsala al empezar una sesión. El paquete de una (objetivo, resultado,
     verificación, bitácora) con estado_tarea(n); detalle=True los trae todos (caro: miles de tokens)."""
     paquetes = await anyio.to_thread.run_sync(laboratorio.pendientes)
+    try:  # la revisión semanal del tablero (2026-11-30): una línea, solo cuando toca
+        revision = (f"\nTablero: toca la revisión semanal ({len(tablero.quietos())} quieto(s)) → tablero_revision()."
+                    if tablero.toca_revision() else "")
+    except Exception:  # noqa: BLE001 — el aviso nunca tumba pendientes()
+        revision = ""
     if not paquetes:
-        return "Nada pendiente para Claude."
+        return "Nada pendiente para Claude." + revision
     if detalle:
         return "\n\n---\n\n".join(_texto_paquete(p) for p in paquetes)
     respuestas = sum(p["modo"] == "informacion" for p in paquetes)
     return (f"{len(paquetes)} pendiente(s). El paquete de uno: estado_tarea(n).\n"
             + "\n".join(_linea_pendiente(p) for p in paquetes)
             + (f"\nLas respuestas a pedidos del dueño salen de aquí al revisarlas: registrar_resultado(n, "
-               f"'correcta') si ya no hace falta nada ({respuestas} esperando)." if respuestas else ""))
+               f"'correcta') si ya no hace falta nada ({respuestas} esperando)." if respuestas else "")
+            + revision)
 
 
 @herramienta
@@ -887,6 +893,21 @@ async def llamados_recientes(limite: int = 20) -> str:
 
 
 @herramienta
+async def estadisticas_publicas(tomar_ahora: bool = False) -> str:
+    """Estadísticas del repositorio público de Neutron: descargas del instalador por release, estrellas, forks y, con
+    el GitHub CLI con sesión, visitas, clones y de dónde llegan. La app guarda una toma por semana sola (repo en
+    equipo.yaml: estadisticas_publicas.repo); con tomar_ahora=True guarda una ahora. Muestra la última y cuánto
+    cambió desde la anterior. Solo lee GitHub."""
+    from puente import estadisticas_publicas as ep
+
+    def hacer():
+        if tomar_ahora:
+            ep.guardar(ep.tomar())
+        return ep.texto()
+    return await anyio.to_thread.run_sync(hacer)
+
+
+@herramienta
 async def agentes() -> str:
     """El directorio de agentes de Neutron: quién es quién (vigilantes, cuaderno de lecciones, preparador de encargos,
     asesores web, revisor de páginas, auditor, guía), con qué modelo, si corre en este equipo o en la nube, cuándo
@@ -1239,7 +1260,9 @@ def _texto_tablero(items: list[dict], completo: bool = True) -> str:
         deps = [d for d in str(i.get("depende_de") or "").split(",") if d.strip()]
         espera = f" · espera a {', '.join('#' + d for d in deps)}" if deps else ""
         titulo = i["titulo"] if completo else i["titulo"][:90]
-        lineas.append(f"#{i['id']} {etq}{titulo} · {i['estado']} · {i.get('quien') or 'sin asignar'}"
+        cajon = {"semana": " · ESTA SEMANA", "ideas": " · idea"}.get(i.get("cajon") or "", "")
+        proy = f" · {i['proyecto']}" if i.get("proyecto") else ""
+        lineas.append(f"#{i['id']} {etq}{titulo} · {i['estado']}{cajon}{proy} · {i.get('quien') or 'sin asignar'}"
                       f" · prioridad {i.get('prioridad')}{espera}")
         notas = i.get("notas", [])
         if completo:
@@ -1254,21 +1277,61 @@ def _texto_tablero(items: list[dict], completo: bool = True) -> str:
     return "\n".join(lineas)
 
 
-ABIERTOS = ("pendiente", "tomada", "bloqueada")
+ABIERTOS = tablero.ABIERTOS
+
+
+def _cabeza_tablero() -> str:
+    r = tablero.resumen()
+    linea = (f"Esta semana {r['semana']}/{r['limite_semana']} · lista {r['lista']} · ideas {r['ideas']} · "
+             f"últimas 4 semanas: {r['creados_28_dias']} creados, {r['cerrados_28_dias']} cerrados")
+    if r["toca_revision"]:
+        linea += f"\nToca la revisión semanal: {r['quietos']} quieto(s) hace 3 semanas o más → tablero_revision()."
+    return linea
 
 
 @herramienta
-async def tablero_listar(estado: str = "") -> str:
-    """El tablero de trabajo compartido entre Claude, OpenCode, la API y el dueño, un pendiente por
-    renglón con su última nota. 'estado': pendiente, tomada, hecha, bloqueada, descartada o «todos»
-    (vacío = los abiertos). El detalle y todas las notas de uno: tablero_ver(id)."""
+async def tablero_listar(estado: str = "", proyecto: str = "") -> str:
+    """El tablero de trabajo compartido entre Claude, OpenCode, la API y el dueño, un pendiente por renglón con su
+    última nota: primero «Esta semana» (máx. 5, lo que se está cerrando), luego la lista. Las «Ideas» no salen (no
+    son deuda): estado="ideas" las muestra. 'estado': pendiente, tomada, hecha, bloqueada, descartada, ideas o
+    «todos» (vacío = los abiertos sin ideas). 'proyecto': neutron o el nombre de un proyecto registrado (vacío = todos). El detalle y todas
+    las notas de uno: tablero_ver(id)."""
+    filtro = proyecto or None
     if estado == "todos":
-        items = tablero.listar(None)
+        items = tablero.listar(None, filtro)
+    elif estado == "ideas":
+        items = [i for i in tablero.listar(None, filtro, "ideas") if i["estado"] in ABIERTOS]
     elif estado:
-        items = tablero.listar(estado)
+        items = tablero.listar(estado, filtro)
     else:
-        items = [i for i in tablero.listar(None) if i["estado"] in ABIERTOS]
-    return _texto_tablero(items, completo=False) + "\nEl detalle y las notas de uno: tablero_ver(id)."
+        items = [i for i in tablero.listar(None, filtro) if i["estado"] in ABIERTOS and i.get("cajon") != "ideas"]
+    return (_cabeza_tablero() + "\n" + _texto_tablero(items, completo=False)
+            + "\nEl detalle y las notas de uno: tablero_ver(id).")
+
+
+@herramienta
+async def tablero_mover(id: int, cajon: str, autor: str = "claude") -> str:
+    """Pasa un pendiente abierto a «semana» (Esta semana: máx. 5; para meter otro hay que cerrar o sacar uno),
+    a «ideas» (no cuenta como deuda) o a «lista» (la lista normal). Qué entra a la semana lo decide el dueño."""
+    item = tablero.mover(id, "" if cajon in ("lista", "") else cajon, autor)
+    return f"#{id} ahora en {({'semana': 'Esta semana', 'ideas': 'Ideas'}).get(item['cajon'] or '', 'la lista')}."
+
+
+@herramienta
+async def tablero_revision(ids: str = "", accion: str = "", autor: str = "claude") -> str:
+    """La revisión semanal del tablero. Sin ids: lo que lleva 3 semanas o más quieto (sin notas ni cambios), para
+    proponérselo al dueño. Con ids (separados por coma) y accion: «ideas» (pasar a Ideas), «descartar» o «seguir»
+    (sigue en la lista y sale de los quietos). Descartar o pasar a Ideas lo decide el dueño: aplícalo con su
+    respuesta, no por tu cuenta."""
+    if not ids:
+        quietos = tablero.quietos()
+        if not quietos:
+            return "Nada quieto: todo lo de la lista se movió en las últimas 3 semanas."
+        return (f"{len(quietos)} quieto(s) desde hace 3 semanas o más:\n"
+                + "\n".join(f"#{i['id']} {i['titulo'][:90]} · {i.get('proyecto') or 'neutron'} · último movimiento "
+                            f"{i['ultimo']}" for i in quietos)
+                + "\nPropónselos al dueño: tablero_revision(ids, 'ideas'|'descartar'|'seguir').")
+    return "\n".join(tablero.revisar([x for x in ids.split(",") if x.strip()], accion, autor))
 
 
 @herramienta
@@ -1911,12 +1974,16 @@ async def tablero_siguiente(quien: str) -> str:
 
 @herramienta
 async def tablero_agregar(titulo: str, detalle: str = "", etiqueta: str = "", prioridad: int = 2,
-                          depende_de: str = "", autor: str = "claude") -> str:
-    """Agrega un pendiente al tablero. 'prioridad': 1 alta, 2 media, 3 baja. 'depende_de': ids
-    separados por coma que deben estar hechas antes de poder tomarla. 'autor'/'quien' son texto
-    libre (claude, opencode, dueno, api-claude…). Devuelve el número del pendiente."""
-    item_id = tablero.agregar(titulo, detalle, etiqueta, prioridad, depende_de, autor)
-    return f"Tablero #{item_id} agregado: {titulo}."
+                          depende_de: str = "", autor: str = "claude", proyecto: str = "",
+                          idea: bool = False) -> str:
+    """Agrega un pendiente al tablero. Antes, tablero_buscar: si el tema ya tiene tarjeta, una nota en ella
+    (tablero_nota) en vez de otra tarjeta. 'prioridad': 1 alta, 2 media, 3 baja. 'depende_de': ids separados por
+    coma que deben estar hechas antes de poder tomarla. 'proyecto': neutron (vacío) o el nombre de un proyecto registrado (si no, sale
+    de la etiqueta). idea=True la deja en «Ideas»: lo que nadie pidió o no tiene siguiente paso claro va ahí, no a la
+    lista. 'autor'/'quien' son texto libre (claude, opencode, dueno, api-claude…). Devuelve su número."""
+    item_id = tablero.agregar(titulo, detalle, etiqueta, prioridad, depende_de, autor,
+                              proyecto=proyecto or None, cajon="ideas" if idea else "")
+    return f"Tablero #{item_id} agregado{' a Ideas' if idea else ''}: {titulo}."
 
 
 @herramienta

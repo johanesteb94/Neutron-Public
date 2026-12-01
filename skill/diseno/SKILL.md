@@ -24,7 +24,7 @@ Escríbelo en el encargo o en la respuesta antes de tocar código:
 - **Tokens** (pocos, ver §3) y **tipografía** (ver §4).
 - **La idea memorable**: un solo elemento con personalidad; lo demás, tranquilo.
 - **Revisión** (pasada 2): ¿se parece a un tablero genérico de SaaS (tarjetas iguales, fondo casi negro con un acento
-  neón, mayúsculas espaciadas)? Si sí, cámbialo y di por qué. Neutron hoy cae ahí: no copies su panel actual como modelo.
+  neón, mayúsculas espaciadas)? Si sí, cámbialo y di por qué. El modelo de Neutron es `borradores/sistema_neutron.html` (aprobado el 2026-12-01).
 
 ## 2. Para personas que no programan (reglas que no se negocian)
 
@@ -39,7 +39,7 @@ Escríbelo en el encargo o en la respuesta antes de tocar código:
 
 ## 3. Tokens: pocos y con nombre
 
-El panel actual tiene más de 70 variables de color: por eso se ve desordenado. Una pantalla nueva usa **como mucho**:
+El panel llegó a tener 146 colores, 22 tamaños de letra y 17 radios: por eso se veía desordenado. Una pantalla usa **solo**:
 
 ```
 --fondo --superficie --superficie-2 --texto --texto-suave --borde
@@ -50,6 +50,12 @@ más una escala de espacios (`4 8 12 16 24 32 48`), **dos** radios (pequeño par
 **una** sombra. Día y noche con los mismos nombres: `:root[data-tema="claro"|"oscuro"]` y
 `@media (prefers-color-scheme: …)` para `data-tema="auto"`, como el panel. Comprueba el contraste de cada par
 texto/fondo en los dos temas antes de entregar.
+
+Valores aprobados (2026-12-01). Noche: fondo `#13151a`, superficie `#1c2028`, acento `#f08a4b`. Día: fondo `#f6f4ef`,
+superficie `#ffffff`, acento brasa `#b4471b`. Letra en seis tamaños (13 etiqueta · 14 apoyo · 16 texto · 20 sección ·
+28 título · 36 cifra), botones en tres (principal, normal, peligro), una sola etiqueta de estado con su palabra,
+iconos SVG de un trazo y el **riel** de cuatro paradas para decir dónde va un trabajo. `tests/test_sistema_visual.py`
+falla si una página trae colores fuera de estos, un título o botón empieza con emoji o un botón queda sin nombre.
 
 ## 4. Lo que una página de Neutron no carga
 
@@ -72,7 +78,7 @@ texto/fondo en los dos temas antes de entregar.
 
 ## 6. Dónde se toca en Neutron
 
-- **Panel**: estructura en `puente/panel/plantilla.html`, estilos en `borradores/panel.html`; `index.html` se genera con
+- **Panel**: estructura en `puente/panel/plantilla.html`, colores en `puente/panel/estilos.html` y la capa del sistema en `scripts/armar_panel.py`; `index.html` se genera con
   `scripts/armar_panel.py` (no editarlo a mano).
 - **Bocetos**: `borradores/<nombre>.html`, autocontenidos, para que el dueño los apruebe antes de integrarlos.
 - **Al delegar** (skill `preparar-encargo`): el encargo nombra esta skill, copia los tokens que se usan y pone como

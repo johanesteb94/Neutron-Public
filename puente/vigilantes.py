@@ -207,6 +207,16 @@ def presentacion(v: dict, quien: str) -> str:
             "y encontré algo que vale la pena mirar:")
 
 
+def _tarjeta_abierta(tid, autor: str) -> int:
+    """La tarjeta del vigilante si sigue abierta: la del último aviso o, si no se sabe, la más reciente que abrió."""
+    abiertas = [i for i in tablero.listar(None) if i["estado"] in tablero.ABIERTOS and i.get("etiqueta") == "vigilante"
+                and i.get("notas") and i["notas"][0]["autor"] == autor]
+    for i in abiertas:
+        if str(i["id"]) == str(tid or ""):
+            return i["id"]
+    return max((i["id"] for i in abiertas), default=0)
+
+
 def _reportar(v: dict, r: dict, previo: dict) -> str:
     """Deja el hallazgo en el tablero para quien corresponda, sin repetir el mismo aviso. Devuelve el id o ''."""
     if not r.get("hay_algo") or r.get("para") not in ("claude", "opencode"):
@@ -220,9 +230,18 @@ def _reportar(v: dict, r: dict, previo: dict) -> str:
                + (f"\n\nPágina: {v['url']}" if v.get("url") else "")
                + (f"\nProyecto: {v['proyecto']}" if v.get("proyecto") else "")
                + "\n\nLo revisé con un modelo local, así que tómalo como una pista. ¡Gracias por echarle un ojo!")
+    autor = f"vigilante {v['nombre']}"
     try:
-        tid = tablero.agregar(f"[para {quien}] 👁 {v['nombre']}: {r['resumen'][:70]}", detalle,
-                              etiqueta="vigilante", prioridad=2, autor=f"vigilante {v['nombre']}")
+        # Una tarjeta por vigilante (2026-11-30, idea de dsh-superagent: lo nuevo de un tema llega a la tarjeta
+        # que ya existe): si la suya sigue abierta, el hallazgo nuevo es una nota y no otra tarjeta. Antes el
+        # vigilante de OpenCode abrió 19 tarjetas casi iguales.
+        tid = _tarjeta_abierta(previo.get("tablero"), autor)
+        if tid:
+            tablero.nota(tid, autor, f"Novedad: {r['resumen']}"
+                         + (f"\nCita comprobada: «{r['cita']}»" if r.get("cita") else ""))
+        else:
+            tid = tablero.agregar(f"[para {quien}] 👁 {v['nombre']}", detalle, etiqueta="vigilante",
+                                  prioridad=2, autor=autor, proyecto=v.get("proyecto") or "")
     except Exception:
         return ""
     if v.get("avisar", True):

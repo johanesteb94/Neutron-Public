@@ -31,12 +31,12 @@ _CUADRO = re.compile(r"(\d+)\s+spp\s+(\d+)x(\d+)\s+in\s+([0-9.]+)\s*s\s+render")
 def carpeta() -> Path:
     """Dónde vive HVE: lo que diga la config o, por defecto, junto a la carpeta de Neutron."""
     # La config manda solo si esa carpeta existe EN ESTE equipo: equipo.yaml viaja por OneDrive y trajo la ruta del otro
-    # (E:\Orquestador\...) a la oficina, donde no hay nada; el video local buscaba ahí aunque la app traía su HVE.
+    # (la de la otra unidad) a la oficina, donde no hay nada; el video local buscaba ahí aunque la app traía su HVE.
     propia = (CONFIG.get("video_local") or {}).get("hve")
     if propia and Path(propia).is_dir():
         return Path(propia)
     # Desde 2026-11-17 el instalador trae HVE dentro (<Neutron>\herramientas\hve); la copia de desarrollo lo tiene
-    # junto a la carpeta de Neutron (E:\Orquestador\herramientas\hve).
+    # junto a la carpeta de Neutron (<carpeta de arriba>\herramientas\hve).
     dentro = RAIZ / "herramientas" / "hve"
     if dentro.is_dir():
         return dentro

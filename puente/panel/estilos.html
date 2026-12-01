@@ -7,20 +7,22 @@
 <!-- Boceto fusionado (2026-10-21): diseño del dueño (Modelo/mockup_centro_control_ia.html)
      + vistas Ahora, Por aprobar y Asesores + costos e intercambio con Claude. Datos de ejemplo. -->
 <style>
-/* Tokens (skill diseno, 2026-11-17): 12 decisiones de color por tema, las mismas de la oficinita, para que panel y
+/* Paleta 2026-12-01 (boceto borradores/sistema_neutron.html, aprobado): papel cálido y brasa de día, la noche de la
+   identidad de Neutron. Antes, cobalto.
+   Tokens (skill diseno, 2026-11-17): 12 decisiones de color por tema, las mismas de la oficinita, para que panel y
    oficina se vean como una sola cosa. Antes eran 44 por tema. Las demás variables que usan las reglas existen todavía,
    pero DERIVADAS de estas 12 con color-mix: cambiar el color de un tema es cambiar 12 valores, no 44.
    Contraste comprobado en los dos temas (texto 4.5:1 o más en cada par usado: texto, botones, etiquetas, insignias). */
 :root{
-  --fondo:#141922;--superficie:#1c2330;--superficie-2:#263041;--texto:#eef2f7;--texto-suave:#a9b4c3;--borde:#344054;--acento:#7aa7ff;--sobre-acento:#0e1726;--ok:#5fd39b;--aviso:#f2be5c;--error:#ff8f86;--foco:#a9c5ff;
+  --fondo:#13151a;--superficie:#1c2028;--superficie-2:#262b36;--texto:#f2efe9;--texto-suave:#a9b0be;--borde:#363d4d;--acento:#f08a4b;--sobre-acento:#13151a;--ok:#4cd48b;--aviso:#f5b942;--error:#ff8a80;--foco:#79b8ff;
   --sombra:0 1px 2px #0000004d, 0 8px 24px -12px #00000080;
   color-scheme:dark}
 :root[data-tema="dia"]{
-  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --fondo:#f6f4ef;--superficie:#ffffff;--superficie-2:#efece5;--texto:#1d1b18;--texto-suave:#5b564e;--borde:#dcd6ca;--acento:#b4471b;--sobre-acento:#ffffff;--ok:#1d7447;--aviso:#875800;--error:#b3261e;--foco:#1f5fbf;
   --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}
 @media (prefers-color-scheme: light){:root[data-tema="auto"]{
-  --fondo:#f5f3ee;--superficie:#ffffff;--superficie-2:#ece8df;--texto:#1b2430;--texto-suave:#4f5a68;--borde:#dad4c8;--acento:#1f5fd1;--sobre-acento:#ffffff;--ok:#1b7046;--aviso:#8f5300;--error:#b42318;--foco:#1f5fd1;
+  --fondo:#f6f4ef;--superficie:#ffffff;--superficie-2:#efece5;--texto:#1d1b18;--texto-suave:#5b564e;--borde:#dcd6ca;--acento:#b4471b;--sobre-acento:#ffffff;--ok:#1d7447;--aviso:#875800;--error:#b3261e;--foco:#1f5fbf;
   --sombra:0 1px 2px #1b24300f, 0 8px 24px -12px #1b243026;
   color-scheme:light}}
 /* Derivadas: no se les pone color propio. */
@@ -118,7 +120,7 @@ main{min-width:0}.page-head{display:flex;justify-content:space-between;align-ite
       <div class="grid2">
         <div class="card">
           <div class="card-head"><h3>En curso: «Validar fechas en importar_csv»</h3><span class="tag nv">NVIDIA · GLM-5.3</span></div>
-          <p class="sub" style="margin-top:-6px">jarvis · intento 1 de 3 · lleva <b id="clock">0:41</b> · worktree <code>orq/validar-fechas</code></p>
+          <p class="sub" style="margin-top:-6px">asistente · intento 1 de 3 · lleva <b id="clock">0:41</b> · worktree <code>orq/validar-fechas</code></p>
           <div class="phase-list" id="stepList" style="margin-top:14px"></div>
           <div class="head-actions" style="margin-top:16px"><button class="btn danger" id="abortBtn">■ Abortar</button><button class="btn" id="specBtn">Ver especificación</button></div>
           <div class="logbox" id="specBox" hidden></div>
@@ -129,7 +131,7 @@ main{min-width:0}.page-head{display:flex;justify-content:space-between;align-ite
           <div class="card-head" style="margin:16px 0 10px"><h3>En cola</h3><span class="sub">Una tarea local a la vez</span></div>
           <div class="service-list">
             <div class="service"><div class="service-info"><strong>Resumir log de ayer</strong><small>mi-proyecto · solo_local</small></div><span class="tag loc">Ollama</span></div>
-            <div class="service"><div class="service-info"><strong>Test para comando /clima</strong><small>jarvis</small></div><span class="tag nv">NVIDIA</span></div>
+            <div class="service"><div class="service-info"><strong>Test para comando /clima</strong><small>asistente</small></div><span class="tag nv">NVIDIA</span></div>
           </div>
         </div>
       </div>
@@ -144,9 +146,9 @@ main{min-width:0}.page-head{display:flex;justify-content:space-between;align-ite
       <p class="sub" style="margin:-6px 0 14px">Solo llega aquí lo que Claude no puede decidir: integrar a <code>main</code> en producción, gastar por encima del presupuesto, borrar o hacer <code>git push</code>. Lo que decidas aquí lo ve Claude en su próxima consulta al puente.</p>
       <div id="approveList">
         <div class="approve" data-id="a1">
-          <h4>Integrar a main · «Comando /recordatorio» (jarvis)</h4>
+          <h4>Integrar a main · «Comando /recordatorio» (asistente)</h4>
           <div class="checks"><span class="tag ok">Tests 14/14</span><span class="tag ok">Filtro Ollama: cumple</span><span class="tag ok">Revisión Claude: aprobado</span><span class="tag">3 archivos · +86 −4</span></div>
-          <p class="why">Nota de Claude: la zona horaria está fija en Bogotá; si Jarvis viaja contigo, conviene leerla del equipo.</p>
+          <p class="why">Nota de Claude: la zona horaria está fija; si Asistente viaja contigo, conviene leerla del equipo.</p>
           <div class="acts"><button class="btn ok" data-act="aprobar">✓ Aprobar e integrar</button><button class="btn" data-act="diff">Ver diff</button><button class="btn danger" data-act="descartar">Descartar</button></div>
           <div class="logbox" hidden>calculos/recordatorio.py   | 61 +++++++++
 comandos/__init__.py       |  4 +-
@@ -165,7 +167,7 @@ tests/test_recordatorio.py | 25 ++++
 
     <!-- EJECUCIONES -->
     <section class="section" id="tasks">
-      <div class="card"><div class="card-head"><h3>Historial de ejecuciones</h3><span class="tag warn">Muestras de PROGRESO.md + ejemplos</span></div><div class="filters"><select id="taskFilter"><option value="all">Todos los resultados</option><option value="ok">Correctas</option><option value="fail">Fallidas</option><option value="pending">Pendientes</option></select><select id="taskProject"><option value="all">Todos los proyectos</option><option value="Sandbox">Sandbox</option><option value="Orquestador">Orquestador</option><option value="Jarvis">Jarvis</option></select></div><div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Ejecutor</th><th>Resultado</th><th>Duración</th><th>Costo</th></tr></thead><tbody class="click" id="taskRows"></tbody></table></div><div id="taskDetail" class="detail"><h4>Selecciona una tarea</h4><p>El detalle mostrará qué ocurrió, el estado de las pruebas y los siguientes pasos.</p></div></div>
+      <div class="card"><div class="card-head"><h3>Historial de ejecuciones</h3><span class="tag warn">Muestras de PROGRESO.md + ejemplos</span></div><div class="filters"><select id="taskFilter"><option value="all">Todos los resultados</option><option value="ok">Correctas</option><option value="fail">Fallidas</option><option value="pending">Pendientes</option></select><select id="taskProject"><option value="all">Todos los proyectos</option><option value="Sandbox">Sandbox</option><option value="Orquestador">Orquestador</option><option value="Asistente">Asistente</option></select></div><div class="table-wrap"><table><thead><tr><th>Tarea</th><th>Ejecutor</th><th>Resultado</th><th>Duración</th><th>Costo</th></tr></thead><tbody class="click" id="taskRows"></tbody></table></div><div id="taskDetail" class="detail"><h4>Selecciona una tarea</h4><p>El detalle mostrará qué ocurrió, el estado de las pruebas y los siguientes pasos.</p></div></div>
     </section>
 
     <!-- AGENTES -->
@@ -183,14 +185,14 @@ tests/test_recordatorio.py | 25 ++++
 
     <!-- PROYECTOS -->
     <section class="section" id="projects">
-      <div class="card"><div class="card-head"><h3>Registro de proyectos</h3><span class="tag warn">Vista propuesta · Fase 4</span></div><div class="filters"><select id="projectSelect"><option value="sandbox">orq-sandbox</option><option value="orq">Orquestador IA</option><option value="jarvis">Jarvis</option><option value="proyecto-a">proyecto-a</option><option value="proyecto-b">proyecto-b</option></select></div><div id="projectDetail"></div><p class="footnote">La configuración real se leerá de proyectos.yaml cuando se implemente la Fase 4.</p></div>
+      <div class="card"><div class="card-head"><h3>Registro de proyectos</h3><span class="tag warn">Vista propuesta · Fase 4</span></div><div class="filters"><select id="projectSelect"><option value="sandbox">orq-sandbox</option><option value="orq">Orquestador IA</option><option value="asistente">Asistente</option><option value="proyecto-a">proyecto-a</option><option value="proyecto-b">proyecto-b</option></select></div><div id="projectDetail"></div><p class="footnote">La configuración real se leerá de proyectos.yaml cuando se implemente la Fase 4.</p></div>
       <div class="card"><div class="card-head"><h3>Presupuesto y uso de nube (mes)</h3><span class="tag">Ejemplo</span></div><div class="budget">
         <div class="budget-item"><small>NVIDIA API</small><strong class="good">0 USD</strong><small>21 tareas · límite por peticiones, no por dinero</small></div>
         <div class="budget-item"><small>OpenAI API</small><strong>0,60 / 9,00 USD</strong><small>Límite fijado en el panel de OpenAI · aprobación al superar presupuesto</small><div class="bar"><span style="width:7%"></span></div></div>
         <div class="budget-item"><small>Mistral API</small><strong>Por medir</strong><small>Lotes con control de frecuencia y reintentos</small></div>
       </div>
       <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Proyecto</th><th>Gastado</th><th>Presupuesto</th><th>Privacidad</th></tr></thead><tbody>
-        <tr><td>jarvis</td><td>0,04 USD</td><td>3,00 USD</td><td>permite_nube</td></tr>
+        <tr><td>asistente</td><td>0,04 USD</td><td>3,00 USD</td><td>permite_nube</td></tr>
         <tr><td>orq-sandbox</td><td>0,80 USD</td><td>1,00 USD</td><td>permite_nube</td></tr>
         <tr><td>proyecto-b</td><td>0</td><td>0</td><td><span class="tag bad">solo_local</span></td></tr>
       </tbody></table></div></div>
@@ -241,7 +243,7 @@ function renderSteps(){$("stepList").innerHTML=steps.map((s,i)=>`<div class="pha
 renderSteps();
 $("specBox").textContent=`# Tarea: Validar fechas en importar_csv
 Objetivo: rechazar filas con fecha inválida en vez de romper la importación.
-Archivos permitidos: jarvis/importar.py, tests/test_importar.py
+Archivos permitidos: asistente/importar.py, tests/test_importar.py
 No tocar: el formato del CSV de salida
 Criterios de aceptación:
 - Una fecha dd/mm/aaaa inválida se registra y se salta
@@ -277,7 +279,7 @@ document.querySelectorAll("#approveList .approve").forEach(card=>card.addEventLi
 const tasks=[
  {id:"T-001",name:"Implementar función es_primo",project:"Sandbox",agent:"NVIDIA · GLM-5.3",cls:"nv",status:"Correcta",kind:"ok",time:"44 s",cost:"0",desc:"OpenCode completó la función y el test en el sandbox. Solo se modificaron los dos archivos permitidos.",test:"pytest: en verde",next:"Muestra real de PROGRESO.md: el ejecutor NVIDIA resolvió la tarea de prueba."},
  {id:"T-002",name:"Probar agente local con Qwen 2.5 Coder",project:"Sandbox",agent:"Ollama · Qwen 2.5 Coder",cls:"loc",status:"Fallida",kind:"fail",time:"136–141 s",cost:"0",desc:"En dos intentos, el modelo escribió las llamadas a herramientas como texto en lugar de invocarlas. No hizo cambios.",test:"Sin cambios; no integrable",next:"Qwen queda para resúmenes y verificación sin herramientas."},
- {id:"T-003",name:"Validar fechas en importar_csv",project:"Jarvis",agent:"NVIDIA · GLM-5.3",cls:"nv",status:"En curso",kind:"pending",time:"—",cost:"0",desc:"Ejemplo: tarea en curso en la vista Ahora.",test:"pytest pendiente",next:"Revisión de Claude al terminar."},
+ {id:"T-003",name:"Validar fechas en importar_csv",project:"Asistente",agent:"NVIDIA · GLM-5.3",cls:"nv",status:"En curso",kind:"pending",time:"—",cost:"0",desc:"Ejemplo: tarea en curso en la vista Ahora.",test:"pytest pendiente",next:"Revisión de Claude al terminar."},
  {id:"T-004",name:"Implementar puente MCP",project:"Orquestador",agent:"Claude Code",cls:"cl",status:"Pendiente",kind:"pending",time:"—",cost:"suscripción",desc:"Fase 1: ollama_resumir, ollama_consultar, opencode_ejecutar, opencode_estado, opencode_abortar y este panel.",test:"Aún no implementado",next:"Construir contra los endpoints reales de puente/OPENCODE_API.md."}
 ];
 function renderTasks(){const f=$("taskFilter").value,p=$("taskProject").value;const list=tasks.filter(t=>(f==="all"||t.kind===f)&&(p==="all"||t.project===p));$("taskRows").innerHTML=list.map(t=>`<tr data-id="${t.id}"><td><strong>${t.name}</strong><div class="sub">${t.id} · ${t.project}</div></td><td><span class="tag ${t.cls}">${t.agent}</span></td><td><span class="tag ${t.kind==="ok"?"ok":t.kind==="fail"?"bad":"warn"}">${t.status}</span></td><td>${t.time}</td><td>${t.cost}</td></tr>`).join("")||`<tr><td colspan="5">No hay tareas para estos filtros.</td></tr>`;document.querySelectorAll("#taskRows tr[data-id]").forEach(r=>r.addEventListener("click",()=>showTask(r.dataset.id)))}
@@ -300,7 +302,7 @@ $("agentList").innerHTML=agents.map(a=>`<div class="agent"><div class="agent-ico
 const projects={
  sandbox:{name:"orq-sandbox",path:"D:\\orq-sandbox",stack:"Python · pytest",privacy:"permite_nube",model:"NVIDIA · GLM-5.3",test:"pytest",desc:"Repositorio aislado para comprobar el flujo antes de tocar proyectos reales."},
  orq:{name:"Orquestador IA",path:"D:\\MiProyecto",stack:"Python · MCP · OpenCode · Ollama",privacy:"permite_nube",model:"Claude (lo construye)",test:"pytest del puente",desc:"Proyecto actual. Fase 0 cerrada; Fase 1 en construcción. Este panel lo servirá el puente."},
- jarvis:{name:"Jarvis",path:"Por registrar",stack:"Python · Whisper · Ollama · Telegram",privacy:"permite_nube",model:"NVIDIA · GLM-5.3",test:"pytest",desc:"Ejemplo. La configuración real se confirma al registrarlo."},
+ asistente:{name:"Asistente",path:"Por registrar",stack:"Python · Whisper · Ollama · Telegram",privacy:"permite_nube",model:"NVIDIA · GLM-5.3",test:"pytest",desc:"Ejemplo. La configuración real se confirma al registrarlo."},
  proyecto-a:{name:"proyecto-a",path:"D:\\ProyectoA",stack:"Python · FastAPI · Ollama · NVIDIA",privacy:"Por decidir (datos personales)",model:"Por decidir",test:"pytest",desc:"Comparte proveedores y llaves con el orquestador. Sus datos no deberían salir a la nube."},
  proyecto-b:{name:"proyecto-b",path:"Por registrar",stack:"Python · Flask · pandas",privacy:"solo_local",model:"Claude directo (sin ejecutor local fiable)",test:"Por confirmar",desc:"Datos institucionales: el puente bloquea cualquier envío a la nube."}
 };
@@ -310,7 +312,7 @@ $("projectSelect").onchange=renderProject;renderProject();
 // Asesores
 const advs=[
  {f:"2026-10-21",p:"orquestador",t:"Diseño del panel",a:"Otra IA web",d:"pendiente",txt:"Pregunta: ¿qué falta en este panel para que el dueño sepa qué hace cada ejecutor sin preguntar? Respuesta: pendiente."},
- {f:"2026-10-18",p:"jarvis",t:"Cola de Telegram",a:"ChatGPT",d:"adopta reintentos; descarta Redis",txt:"Adopta: reintentos con espera creciente. Descarta: Redis, porque añade un servicio para un volumen de decenas de mensajes al día."}
+ {f:"2026-10-18",p:"asistente",t:"Cola de Telegram",a:"ChatGPT",d:"adopta reintentos; descarta Redis",txt:"Adopta: reintentos con espera creciente. Descarta: Redis, porque añade un servicio para un volumen de decenas de mensajes al día."}
 ];
 $("advRows").innerHTML=advs.map((x,i)=>`<tr data-i="${i}"><td>${x.f}</td><td>${x.p}</td><td>${x.t}</td><td>${x.a}</td><td><span class="tag ${x.d==="pendiente"?"warn":"ok"}">${x.d}</span></td></tr>`).join("");
 document.querySelectorAll("#advRows tr").forEach(r=>r.addEventListener("click",()=>{const x=advs[r.dataset.i];$("advDetail").innerHTML=`<h4>bandeja\\${x.f}-${x.p}-${x.t.toLowerCase().replaceAll(" ","-")}.md</h4><p>${x.txt}</p>`}));
