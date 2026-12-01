@@ -6,6 +6,8 @@
    (%USERPROFILE%\\.config\\opencode\\opencode.json), con NEUTRON_CLIENTE=opencode: así el dueño
    trabaja con Neutron desde la app de OpenCode cuando Claude no está (y no ve nada solo_local).
    Las tareas de Neutron no lo usan: opencode/opencode.json lo apaga para su `opencode serve`.
+4. Si Codex está instalado (%USERPROFILE%\\.codex), registra Neutron en su config.toml con NEUTRON_CLIENTE=codex
+   (2026-12-01): quien prefiera Codex a Claude también lo usa, y tampoco ve nada solo_local.
 
 Lo corre cada arranque, dentro del mismo proceso (también en el .exe, que no trae intérprete): si la
 USB cambia de letra, las rutas se corrigen solas. Si nada cambió, no escribe nada. El MCP queda con
@@ -31,6 +33,8 @@ from .config import RAIZ
 CLAUDE = Path.home() / ".claude"
 CONFIG_CLAUDE = Path.home() / ".claude.json"
 CONFIG_OPENCODE = Path.home() / ".config" / "opencode" / "opencode.json"
+CONFIG_CODEX = Path.home() / ".codex" / "config.toml"
+CABECERA_CODEX = "[mcp_servers.neutron]"
 
 
 def comando_mcp() -> list[str]:
@@ -132,8 +136,93 @@ def registrar_en_opencode(forzar_dev: bool = False) -> str:
     return "OpenCode: Neutron registrado (ábrelo de nuevo para que lo tome)"
 
 
+def _toml_literal(texto: str) -> str:
+    """Una cadena TOML: literal ('...') si se puede (las rutas de Windows llevan barras invertidas)."""
+    return f"'{texto}'" if "'" not in texto and "\n" not in texto else json.dumps(texto)
+
+
+def _bloque_codex() -> str:
+    comando, *args = comando_mcp()
+    return (f"{CABECERA_CODEX}\n"
+            f"command = {_toml_literal(comando)}\n"
+            f"args = [{', '.join(_toml_literal(a) for a in args)}]\n"
+            "startup_timeout_sec = 30\n\n"
+            "[mcp_servers.neutron.env]\n"
+            'NEUTRON_CLIENTE = "codex"\n')
+
+
+def _partir_codex(texto: str) -> tuple[str, str, str]:
+    """(antes, bloque de Neutron, después): el bloque va de su cabecera hasta la siguiente tabla ajena."""
+    lineas = texto.splitlines(keepends=True)
+    ini = next((i for i, l in enumerate(lineas) if l.strip() == CABECERA_CODEX), None)
+    if ini is None:
+        return texto, "", ""
+    fin = ini + 1
+    while fin < len(lineas):
+        l = lineas[fin].strip()
+        if l.startswith("[") and not l.startswith("[mcp_servers.neutron.") and l != CABECERA_CODEX:
+            break
+        fin += 1
+    return "".join(lineas[:ini]), "".join(lineas[ini:fin]), "".join(lineas[fin:])
+
+
+def registrar_en_codex(forzar_dev: bool = False) -> str:
+    """Neutron en Codex (CLI y app), solo si Codex está instalado. Toca únicamente su bloque [mcp_servers.neutron]."""
+    if not CONFIG_CODEX.parent.is_dir():
+        return "Codex: no está instalado (si lo instalas, abre Neutron de nuevo y se conecta solo)"
+    texto = CONFIG_CODEX.read_text(encoding="utf-8") if CONFIG_CODEX.exists() else ""
+    antes, actual, despues = _partir_codex(texto)
+    deseado = _bloque_codex()
+    if actual.strip() == deseado.strip():
+        return "Codex: Neutron al día"
+    if actual:
+        import tomllib
+        try:
+            previo = tomllib.loads(actual).get("mcp_servers", {}).get("neutron", {}).get("command")
+        except ValueError:
+            previo = None
+        if _dev_respeta(previo, forzar_dev):
+            return "Codex: lo atiende la app instalada; Dev no lo cambia"
+    respaldo = CONFIG_CODEX.with_name("config.toml.neutron-respaldo")
+    if CONFIG_CODEX.exists() and not respaldo.exists():
+        shutil.copy2(CONFIG_CODEX, respaldo)
+    if antes and not antes.endswith("\n\n"):
+        antes = antes.rstrip("\n") + "\n\n"
+    nuevo = antes + deseado + ("\n" + despues.lstrip("\n") if despues.strip() else "")
+    import tomllib
+    tomllib.loads(nuevo)  # si quedara mal formado, no se escribe
+    tmp = CONFIG_CODEX.with_name("config.toml.neutron-tmp")
+    tmp.write_text(nuevo, encoding="utf-8")
+    os.replace(tmp, CONFIG_CODEX)
+    return "Codex: Neutron registrado (ábrelo de nuevo para que lo tome)"
+
+
+def conexiones() -> dict:
+    """Para «Primeros pasos»: qué IA está instalada y cuál ya ve a Neutron, y cómo conectar otra a mano.
+    Solo lee; no muestra nada de las configuraciones salvo si Neutron está en ellas."""
+    def _json(ruta: Path) -> dict:
+        try:
+            return json.loads(ruta.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+    claude = _json(CONFIG_CLAUDE) if CONFIG_CLAUDE.exists() else {}
+    opencode = _json(CONFIG_OPENCODE) if CONFIG_OPENCODE.exists() else {}
+    try:
+        codex = CONFIG_CODEX.read_text(encoding="utf-8") if CONFIG_CODEX.exists() else ""
+    except OSError:
+        codex = ""
+    comando, *args = comando_mcp()
+    return {
+        "claude": {"instalada": CONFIG_CLAUDE.exists() or CLAUDE.is_dir(),
+                   "conectada": "orq-puente" in claude.get("mcpServers", {})},
+        "opencode": {"instalada": CONFIG_OPENCODE.parent.is_dir(), "conectada": "neutron" in opencode.get("mcp", {})},
+        "codex": {"instalada": CONFIG_CODEX.parent.is_dir(), "conectada": CABECERA_CODEX in codex},
+        "comando": comando, "args": args,
+    }
+
+
 def todo(forzar_dev: bool = False) -> list[str]:
-    """Las tres cosas; lo que falle se dice y el arranque sigue."""
+    """Las cuatro cosas; lo que falle se dice y el arranque sigue."""
     lineas = []
     try:
         lineas += instalar_skills()
@@ -144,4 +233,8 @@ def todo(forzar_dev: bool = False) -> list[str]:
         lineas.append(registrar_en_opencode(forzar_dev))
     except Exception as e:
         lineas.append(f"No se pudo conectar con OpenCode: {e}")
+    try:
+        lineas.append(registrar_en_codex(forzar_dev))
+    except Exception as e:
+        lineas.append(f"No se pudo conectar con Codex: {e}")
     return lineas

@@ -305,6 +305,13 @@ def tarea_vistas(tarea_id: int):
     return {"archivos": archivos, "token": vista.TOKEN, "puerto": vista.asegurar_servidor() if archivos else None}
 
 
+@app.get("/api/conexiones")
+def conexiones_estado():
+    """Primeros pasos: qué IA (Claude Code, OpenCode, Codex) está instalada y cuál ya ve a Neutron. Solo lee."""
+    from . import instalar
+    return instalar.conexiones()
+
+
 @app.get("/api/llaves")
 def llaves_estado():
     """Qué llaves hay (nunca su valor: solo los últimos 4 caracteres)."""

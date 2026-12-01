@@ -325,7 +325,8 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
   border-bottom:2px solid transparent;margin-bottom:-1px}
 #primeros .pestanas button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--acento)}
 #primeros table{min-width:0;margin-top:12px}
-#primeros td .btn{min-height:36px}
+#primeros td .btn{min-height:36px;white-space:nowrap}
+#primeros th{white-space:nowrap}
 #primeros .nota{display:flex;gap:12px;font-size:14px;color:var(--texto-suave);margin-top:16px}
 #primeros .nota svg{stroke:var(--ok)}
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
@@ -909,9 +910,38 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <ol class="pasos-lista">
           <li class="paso listo"><div><h4>Neutron está instalado</h4><p>Ya lo tienes abierto. Puedes cerrarlo cuando quieras: lo que esté trabajando sigue.</p></div></li>
           <li class="paso" id="primerosOpencode"><div><h4>OpenCode, el que escribe el código</h4><p id="primerosOpencodeTexto">Es gratis. Doctor revisa si está y te dice cómo instalarlo.</p><button class="btn" type="button" data-ir-a="doctor">Abrir Doctor</button></div></li>
+          <li class="paso" id="primerosIA"><div><h4>Conecta tu IA de confianza</h4><p id="primerosIATexto">Neutron trabaja con la IA que ya uses: Claude Code, Codex u OpenCode. Mira abajo cómo.</p></div></li>
           <li class="paso" id="primerosLlaves"><div><h4>Una llave de IA (opcional)</h4><p id="primerosLlavesTexto">Sin llaves, Neutron usa IAs gratis. Abajo te explico cómo agregar una.</p></div></li>
-          <li class="paso"><div><h4>Haz tu primer pedido</h4><p>Algo pequeño para empezar, por ejemplo: «cambia el color del botón de comprar a verde». También puedes escribirle a Claude Code: «Neutron, …».</p><button class="btn primary" type="button" data-ir-a="pedir">Pedir a Neutron</button></div></li>
+          <li class="paso"><div><h4>Haz tu primer pedido</h4><p>Algo pequeño para empezar, por ejemplo: «cambia el color del botón de comprar a verde». Puedes pedirlo aquí o a tu IA: «Neutron, …».</p><button class="btn primary" type="button" data-ir-a="pedir">Pedir a Neutron</button></div></li>
         </ol>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Conecta tu IA</h3><span class="sub">Neutron no reemplaza a tu IA: le da manos</span></div>
+        <p class="intro">Tú le hablas a tu IA de siempre, y ella usa a Neutron para repartir el trabajo, probarlo aparte y mostrártelo aquí.
+          <b>No tienes que configurar nada</b>: cada vez que Neutron se abre, se conecta solo con las que encuentre instaladas.</p>
+        <div class="table-wrap"><table><thead><tr><th>Tu IA</th><th>Cómo está</th><th>Qué hacer</th></tr></thead><tbody id="primerosConexiones"><tr><td colspan="3" class="sub">Revisando…</td></tr></tbody></table></div>
+        <ol class="pasos-lista" style="margin-top:8px">
+          <li class="paso"><div><h4>Abre tu IA después de Neutron</h4><p>Si ya estaba abierta, ciérrala y ábrela otra vez: así ve la conexión nueva. En Claude Code basta con empezar una conversación nueva.</p></div></li>
+          <li class="paso"><div><h4>Salúdala y pídele que lo compruebe</h4><p>Escríbele: «Neutron, ¿qué puedes hacer?». Si te responde con lo que tiene pendiente y sus herramientas, ya están conectados.</p></div></li>
+          <li class="paso"><div><h4>Desde ahí, pide como siempre</h4><p>«Neutron, haz una página de contacto para mi tienda». Tu IA prepara el encargo, Neutron lo hace en una copia aparte y tú lo ves en el Laboratorio.</p></div></li>
+        </ol>
+        <details class="tecnico"><summary>¿Usas otra IA que hable MCP (Cursor, Windsurf, VS Code…)? Conéctala a mano</summary>
+          <p class="sub" style="margin-top:8px">En los ajustes de servidores MCP de esa IA, agrega uno de tipo «stdio» con este comando (sin argumentos). Ponle de nombre <code>neutron</code> y la variable <code>NEUTRON_CLIENTE</code> con el nombre de la IA, para que no vea nada de tus proyectos privados.</p>
+          <div class="logbox" id="primerosComando" style="margin-top:8px">…</div>
+        </details>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Cómo sacarle provecho</h3></div>
+        <ul class="campos">
+          <li><b>Pide una cosa a la vez</b><span>«Agrega un botón de WhatsApp» sale mejor que «arregla toda la página». Las cosas grandes, por partes.</span></li>
+          <li><b>Di cómo sabrás que quedó bien</b><span>«Que al tocarlo abra el chat con mi número». Neutron lo usa para comprobarlo antes de mostrártelo.</span></li>
+          <li><b>Míralo antes de decir «Sirve»</b><span>En el Laboratorio lo abres y lo pruebas sin tocar tu proyecto. Si no te gusta, «No sirve» y otra IA lo intenta.</span></li>
+          <li><b>Si algo falla, pega el error tal cual</b><span>Aunque no lo entiendas. «Me sale esto: …» es suficiente para que lo reproduzcan y lo arreglen.</span></li>
+          <li><b>Lo privado, márcalo «solo en este equipo»</b><span>En Proyectos. Así nada de ese proyecto sale a internet: trabajan solo las IAs de tu computador.</span></li>
+          <li><b>Fija un tope de gasto</b><span>En Agentes → Gasto. Neutron empieza siempre por lo gratis y no pasa del tope que pongas.</span></li>
+          <li><b>Pregunta qué hay pendiente</b><span>«Neutron, ¿qué quedó pendiente?». El tablero recuerda lo que falta, aunque cambies de IA o de día.</span></li>
+          <li><b>Si te sientes perdido, el modo simple</b><span>Tres pantallas: crear, construyendo y probar. Arriba, «Modo simple».</span></li>
+        </ul>
       </div>
       <div class="card">
         <div class="card-head"><h3>Agregar una IA con su llave (API)</h3><span class="sub">Opcional</span></div>
@@ -1739,8 +1769,17 @@ async function cargarPrimeros(){
   const puestas=L.filter(l=>l.configurada).length;
   $("primerosLlaves").classList.toggle("listo",puestas>0);
   $("primerosLlavesTexto").textContent=puestas?`Tienes ${puestas} ${puestas===1?"llave puesta":"llaves puestas"}. Puedes agregar más abajo.`:"Sin llaves, Neutron usa IAs gratis. Abajo te explico cómo agregar una.";
+  let C=null;try{C=await (await fetch("/api/conexiones")).json()}catch(e){}
+  if(C){
+    const fila=(nombre,c,dondeConseguir)=>`<tr><td><strong>${nombre}</strong></td><td>${c.conectada?'<span class="tag ok">Conectada</span>':c.instalada?'<span class="tag warn">Instalada, sin conectar</span>':'<span class="tag">No instalada</span>'}</td><td>${c.conectada?"Listo: ábrela y escríbele «Neutron, …».":c.instalada?"Cierra y abre Neutron: se conecta solo al arrancar.":`Si la quieres usar, <a href="${dondeConseguir}" target="_blank" rel="noopener noreferrer">instálala</a> y abre Neutron de nuevo.`}</td></tr>`;
+    $("primerosConexiones").innerHTML=fila("Claude Code",C.claude,"https://claude.com/claude-code")+fila("Codex",C.codex,"https://developers.openai.com/codex")+fila("OpenCode",C.opencode,"https://opencode.ai");
+    $("primerosComando").textContent=[C.comando,...(C.args||[])].map(x=>/\s/.test(x)?`"${x}"`:x).join(" ");
+    const conectadas=["claude","codex","opencode"].filter(k=>C[k].conectada).map(k=>({claude:"Claude Code",codex:"Codex",opencode:"OpenCode"})[k]);
+    $("primerosIA").classList.toggle("listo",conectadas.length>0);
+    $("primerosIATexto").textContent=conectadas.length?`Ya ven a Neutron: ${conectadas.join(", ")}. Ábrela y escríbele «Neutron, ¿qué puedes hacer?».`:"Neutron trabaja con la IA que ya uses: Claude Code, Codex u OpenCode. Mira abajo cómo.";
+  }
   const hechos=document.querySelectorAll("#primeros .card:nth-of-type(2) .paso.listo").length;
-  $("primerosCuenta").textContent=`${hechos} de 4 hechos`;
+  $("primerosCuenta").textContent=`${hechos} de 5 hechos`;
   $("primerosServicios").innerHTML=L.length?L.map(l=>`<tr><td><strong>${esc(l.proveedor)}</strong></td><td>${esc(l.para)}</td><td>${l.configurada?'<span class="tag ok">Lista</span>':'<span class="tag">Sin llave</span>'}</td><td>${l.conseguir?`<a class="btn" href="${esc(l.conseguir)}" target="_blank" rel="noopener noreferrer">Conseguir llave</a>`:""}</td></tr>`).join(""):'<tr><td colspan="4" class="sub">No se pudo leer la lista. Ábrela en Doctor → Tus llaves.</td></tr>';
 }
 document.querySelectorAll("[data-primeros-api]").forEach(b=>b.onclick=()=>{

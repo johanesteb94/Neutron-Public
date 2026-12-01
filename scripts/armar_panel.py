@@ -264,7 +264,8 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
   border-bottom:2px solid transparent;margin-bottom:-1px}
 #primeros .pestanas button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--acento)}
 #primeros table{min-width:0;margin-top:12px}
-#primeros td .btn{min-height:36px}
+#primeros td .btn{min-height:36px;white-space:nowrap}
+#primeros th{white-space:nowrap}
 #primeros .nota{display:flex;gap:12px;font-size:14px;color:var(--texto-suave);margin-top:16px}
 #primeros .nota svg{stroke:var(--ok)}
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
