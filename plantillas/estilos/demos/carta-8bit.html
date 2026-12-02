@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carta 8 bits — demo del estilo pixel-8bit</title>
+<link rel="stylesheet" href="../estilos.css">
+<style>
+  /* Lienzo lógico de 135×240 píxeles; cada píxel mide 8 px en 1080×1920. */
+  #escena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .franja { position: absolute; left: 0; width: 1080px; image-rendering: pixelated; }
+  #dibujo { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body data-estilo="pixel-8bit">
+<div id="escena">
+  <div id="cielo"></div>
+  <svg id="dibujo" width="1080" height="1920" viewBox="0 0 135 240" shape-rendering="crispEdges"></svg>
+  <div class="textura"></div>
+</div>
+<script src="../estilos.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.Estilos;
+  var css = getComputedStyle(document.body);
+  function c(nombre) { return css.getPropertyValue(nombre).trim(); }
+  // Paleta cerrada del estilo (estilos.css) + negro para contorno.
+  var P = { k: "#000000", w: c("--tinta"), a: c("--acento"), r: c("--acento-2"), g: c("--verde"),
+            c: c("--cielo"), n: c("--fondo"), m: c("--fondo-2"), t: c("--tenue") };
+
+  var ROBOT_A = ["......a.....", "......k.....", "..kkkkkkkk..", ".kwwwwwwwwk.", ".kwkkwwkkwk.",
+                 ".kwkkwwkkwk.", ".kwwwwwwwwk.", ".kwwrrrrwwk.", "..kkkkkkkk..", "...kccccck..",
+                 "..kkccccckk.", "...kccccck..", "...kk..kk...", "..kkk..kkk.."];
+  var ROBOT_B = ROBOT_A.slice(0, 12).concat(["....kkkk....", "...kk..kk..."]);
+  var SOBRE = ["kkkkkkkkkkkkkkkk", "kwkwwwwwwwwwwkwk", "kwwkwwwwwwwwkwwk", "kwwwkwwwwwwkwwwk",
+               "kwwwwkwwwwkwwwwk", "kwwwwwkrrkwwwwwk", "kwwwwwwrrwwwwwwk", "kwwwwwwwwwwwwwwk",
+               "kwwwwwwwwwwwwwwk", "kkkkkkkkkkkkkkkk"];
+  var SOBRE_ABIERTO = [".......kk.......", ".....kkaakk.....", "...kkaaaaaakk...", ".kkaaaaaaaaaakk.",
+                       "kaaaaaaaaaaaaaak", "kkkwwwwwwwwwwkkk", "kwkkwwwwwwwwkkwk", "kwwwkkwwwwkkwwwk",
+                       "kwwwwwkkkkwwwwwk", "kwwwwwwwwwwwwwwk", "kkkkkkkkkkkkkkkk"];
+  var CORAZON = [".kk.kk.", "krrkrrk", "krrrrrk", ".krrrk.", "..krk..", "...k..."];
+  var LUNA = ["..kkkk..", ".kaaaak.", "kaaaakk.", "kaaak...", "kaaak...", "kaaaakk.", ".kaaaak.", "..kkkk.."];
+
+  var LINEAS = ["¡HOLA!", "", "ESTA CARTA SE", "ESCRIBIO SOLA,", "LINEA POR LINEA,", "CON CODIGO.", "",
+                "♥ NEUTRON"];
+  var DURACION = 12;
+
+  // Cielo tramado en franjas: de --fondo arriba a --fondo-2 abajo (8 colores: el degradado es tramado).
+  var cielo = document.getElementById("cielo");
+  for (var i = 0; i < 7; i++) {
+    var f = document.createElement("div");
+    f.className = "franja";
+    f.style.top = (i * 28 * 8) + "px";
+    f.style.height = (28 * 8) + "px";
+    f.style.backgroundImage = E.tramado(i / 6, P.n, P.m, { tam: 8 });
+    cielo.appendChild(f);
+  }
+
+  var azar = E.semilla(42);
+  var ESTRELLAS = [];
+  for (var s = 0; s < 22; s++) {
+    ESTRELLAS.push({ x: Math.floor(azar() * 131) + 2, y: Math.floor(azar() * 150) + 2, fase: Math.floor(azar() * 8) });
+  }
+
+  function rect(x, y, w, h, color) {
+    return "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h + "\" fill=\"" + color + "\"/>";
+  }
+  function entre(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
+
+  function dibujar(t) {
+    var ts = E.aSaltos(t, 12);              // todo a saltos de 1/12 s
+    var svg = "";
+
+    // Estrellas que titilan (cada una con su fase), la luna y el suelo.
+    var paso = E.cuadro(t, 4, 8);
+    for (var i = 0; i < ESTRELLAS.length; i++) {
+      var e = ESTRELLAS[i];
+      var brillo = (paso + e.fase) % 8;
+      if (brillo === 0) svg += rect(e.x - 1, e.y, 3, 1, P.w) + rect(e.x, e.y - 1, 1, 3, P.w);
+      else if (brillo < 5) svg += rect(e.x, e.y, 1, 1, brillo < 3 ? P.w : P.t);
+    }
+    svg += E.sprite(LUNA, P, { x: 114, y: 8, tam: 1 });
+    svg += rect(0, 196, 135, 44, P.g) + rect(0, 196, 135, 1, P.k);
+    for (var x = 0; x < 135; x += 6) svg += rect(x + (Math.floor(x / 6) % 2) * 3, 203, 2, 1, P.k);
+
+    // Título que se escribe arriba.
+    var titulo = "UNA CARTA";
+    svg += E.textoPixel(titulo, { x: Math.round((135 - E.anchoPixel(titulo, { tam: 2 })) / 2), y: 30, tam: 2,
+                                   color: P.a, sombra: P.k, hasta: entre(t, 0.1, 0.8) * titulo.length });
+
+    // El robot entra caminando (2 cuadros a 6 por segundo) y se queda; al final salta de alegría.
+    var rx = Math.round(-14 + 54 * entre(ts, 0.5, 2.6));
+    var ry = 182;
+    var caminando = ts > 0.5 && ts < 2.6;
+    if (ts > 10.4) ry -= [0, 3, 5, 3][E.cuadro(t, 8, 4)];
+    var frame = caminando ? (E.cuadro(t, 6, 2) ? ROBOT_B : ROBOT_A) : ROBOT_A;
+    svg += E.sprite(frame, P, { x: rx, y: ry, tam: 1 });
+
+    // El sobre: aparece sobre el robot, sube al centro creciendo a saltos enteros y se abre.
+    if (ts >= 2.6 && ts < 5.6) {
+      var k = entre(ts, 3.4, 4.4);
+      var escala = 1 + Math.floor(k * 3.999);   // 1, 2, 3, 4: el píxel sigue en la rejilla
+      var ancho = 16 * escala;
+      var sx = Math.round((rx + 6 - 8) + ((135 - ancho) / 2 - (rx - 2)) * k);
+      var rebote = ts < 3.4 ? [0, 1, 2, 1][E.cuadro(t, 8, 4)] : 0;
+      var sy = Math.round((166 - rebote) + (84 - 166) * k);
+      var abierto = ts >= 4.4;
+      var dibujo = abierto ? SOBRE_ABIERTO : SOBRE;
+      svg += E.sprite(dibujo, P, { x: sx, y: sy - (abierto ? 5 * escala : 0), tam: escala });
+    }
+
+    // La hoja de la carta sube del sobre y el texto se escribe línea por línea.
+    if (ts >= 5.0) {
+      var sube = entre(ts, 5.0, 5.6);
+      var arriba = Math.round(110 + (52 - 110) * sube);
+      var alto = Math.round(20 + (118 - 20) * sube);
+      svg += rect(13, arriba + 2, 112, alto, P.k);                 // sombra dura
+      svg += rect(10, arriba, 112, alto, P.k) + rect(11, arriba + 1, 110, alto - 2, P.w);
+      svg += rect(11, arriba + 1, 110, 1, P.a);
+      if (sube >= 1) {
+        var letras = Math.max(0, (t - 5.7) * 18);
+        var y = arriba + 10;
+        for (var l = 0; l < LINEAS.length; l++) {
+          var linea = LINEAS[l];
+          var cuantas = Math.min(linea.length, letras);
+          if (cuantas > 0) {
+            var esTitulo = l === 0;
+            svg += E.textoPixel(linea, { x: esTitulo ? 18 : 18, y: y, tam: esTitulo ? 2 : 1,
+                                         color: l === LINEAS.length - 1 ? P.r : P.n, hasta: cuantas });
+          }
+          letras -= linea.length + 2;                               // una pausa corta entre líneas
+          y += l === 0 ? 20 : 12;
+        }
+        // Cursor que parpadea donde va la escritura.
+        if (letras < 0 && E.cuadro(t, 4, 2) === 0 && t < 10.4) svg += rect(116, arriba + alto - 8, 4, 1, P.n);
+      }
+    }
+
+    // Corazones que suben a saltos al final.
+    if (ts >= 10.4) {
+      for (var h = 0; h < 5; h++) {
+        var subida = Math.floor((ts - 10.4 - h * 0.15) * 24);
+        if (subida < 0) continue;
+        var hx = 14 + h * 24 + (h % 2 ? 4 : 0);
+        svg += E.sprite(CORAZON, P, { x: hx, y: 186 - subida - (h % 3) * 6, tam: 1 });
+      }
+    }
+
+    document.getElementById("dibujo").innerHTML = svg;
+  }
+
+  window.neutronDuracion = DURACION;
+  window.neutronSeek = function (t) { dibujar(Math.max(0, Math.min(DURACION, t))); };
+  window.neutronSeek(0);
+  window.neutronListo = true;
+
+  // Vista previa en el navegador: carta-8bit.html?play (el render no la usa).
+  if (/[?&]play\b/.test(location.search)) {
+    var inicio = performance.now();
+    var bucle = function (ahora) {
+      window.neutronSeek(((ahora - inicio) / 1000) % DURACION);
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  }
+})();
+</script>
+</body>
+</html>

@@ -6,21 +6,21 @@
 <title>Estudio de Neutron</title>
 <style>
 :root{
-  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
-  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
 }
 :root[data-tema="dia"]{
-  --fondo:#f5f3ee; --superficie:#ffffff; --borde:#dad4c8; --texto:#1b2430;
-  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff;
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
 }
 :root[data-tema="noche"]{
-  --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
-  --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
+  --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+  --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-tema="dia"]){
-    --fondo:#141922; --superficie:#1c2330; --borde:#344054; --texto:#eef2f7;
-    --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922;
+    --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+    --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
   }
 }
 *{box-sizing:border-box}
@@ -58,6 +58,10 @@ button:focus-visible,textarea:focus-visible,input[type="text"]:focus-visible,sum
 .libres{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
 .libres li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--borde)}
 .libres audio{height:36px;max-width:100%}
+.fotos{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.fotos li{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--borde);border-radius:8px}
+.fotos img{width:100%;height:120px;object-fit:contain;background:var(--superficie-2, transparent)}
+.fotos li button{margin-top:auto}
 .descripcion{margin:0;color:var(--texto-suave);overflow-wrap:anywhere}
 .medio{background:#0d0d10;border-radius:10px;overflow:hidden;display:flex;align-items:center;
   justify-content:center;min-height:120px}
@@ -114,27 +118,31 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
 <div class="marco">
   <header>
     <div>
-      <h1>🎬 Estudio</h1>
+      <h1>Estudio</h1>
       <p>Aquí están los videos, música e imágenes que hizo Neutron. Escúchalos, ábrelos en tu
         reproductor o pide un cambio.</p>
     </div>
     <button id="actualizar" type="button">Actualizar</button>
   </header>
   <section id="musica" class="tarjeta" aria-live="polite">
-    <h2>🎵 Música para tus videos</h2>
+    <h2>Música para tus videos</h2>
     <div id="musica-cuerpo"><p class="estado">Cargando…</p></div>
   </section>
   <section id="voz" class="tarjeta" aria-live="polite">
-    <h2>🗣️ Voz para tus videos</h2>
+    <h2>Voz para tus videos</h2>
     <div id="voz-cuerpo"><p class="estado">Cargando…</p></div>
   </section>
   <section id="sonidos" class="tarjeta" aria-live="polite">
-    <h2>🔊 Efectos y música libre</h2>
+    <h2>Efectos y música libre</h2>
     <div id="sonidos-cuerpo"><p class="estado">Cargando…</p></div>
+  </section>
+  <section id="imagenes" class="tarjeta" aria-live="polite">
+    <h2>Imágenes libres</h2>
+    <div id="imagenes-cuerpo"></div>
   </section>
   <div class="barra-medios">
     <h2>Tus medios</h2>
-    <button id="abrir-carpeta" type="button">📂 Abrir la carpeta del Estudio</button>
+    <button id="abrir-carpeta" type="button">Abrir la carpeta del Estudio</button>
   </div>
   <main id="rejilla" class="rejilla" aria-live="polite">
     <p class="vacio">Cargando…</p>
@@ -980,6 +988,84 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
   cargarMusica();
   cargarVoz();
   cargarSonidos();
+  cargarImagenes();
+
+  // ── Imágenes con licencia abierta (Openverse): fotos, ilustraciones y SVG ──
+  function cargarImagenes(){
+    var cuerpo = document.getElementById("imagenes-cuerpo");
+    cuerpo.textContent = "";
+    cuerpo.appendChild(nodo("p", "datos", "Fotos, ilustraciones y dibujos vectoriales (SVG) que se pueden usar en un " +
+      "video o una presentación dando crédito a su autor. Neutron guarda el crédito por ti en CREDITOS.md. Necesita internet."));
+    var fila = nodo("div", "fila");
+    var consulta = nodo("input");
+    consulta.type = "text";
+    consulta.placeholder = "Por ejemplo: montañas al amanecer";
+    consulta.setAttribute("aria-label", "Qué imagen buscar");
+    var tipo = nodo("select");
+    tipo.setAttribute("aria-label", "Tipo de imagen");
+    [["", "Cualquiera"], ["foto", "Foto"], ["ilustracion", "Ilustración o SVG"], ["arte", "Obra de arte"]].forEach(function(o){
+      var op = nodo("option", "", o[1]); op.value = o[0]; tipo.appendChild(op);
+    });
+    var forma = nodo("select");
+    forma.setAttribute("aria-label", "Forma");
+    [["", "Cualquier forma"], ["vertical", "Vertical (celular)"], ["horizontal", "Horizontal"], ["cuadrada", "Cuadrada"]].forEach(function(o){
+      var op = nodo("option", "", o[1]); op.value = o[0]; forma.appendChild(op);
+    });
+    var boton = nodo("button", "principal", "Buscar imágenes");
+    boton.type = "button";
+    [consulta, tipo, forma, boton].forEach(function(x){ fila.appendChild(x); });
+    cuerpo.appendChild(fila);
+    var estado = nodo("p", "estado");
+    var lista = nodo("ul", "fotos");
+    cuerpo.appendChild(estado);
+    cuerpo.appendChild(lista);
+    var buscar = function(){
+      var texto = consulta.value.trim();
+      if (!texto){ estado.className = "estado fallo"; estado.textContent = "Escribe qué buscar."; consulta.focus(); return; }
+      boton.disabled = true;
+      estado.className = "estado";
+      estado.textContent = "Buscando…";
+      lista.textContent = "";
+      pedirJson("/api/estudio/imagenes/buscar", {consulta: texto, tipo: tipo.value, forma: forma.value}).then(function(r){
+        estado.className = r.resultados.length ? "estado ok" : "estado fallo";
+        estado.textContent = r.resultados.length
+          ? r.resultados.length + " imágenes para «" + r.consulta_en + "». Elige las que sirvan."
+          : "No encontré imágenes con licencia libre. Prueba con otras palabras o sin filtros.";
+        r.resultados.forEach(function(f){
+          var li = nodo("li");
+          var img = nodo("img");
+          img.loading = "lazy";
+          img.alt = f.titulo;
+          img.referrerPolicy = "no-referrer";
+          img.src = f.miniatura;
+          li.appendChild(img);
+          li.appendChild(nodo("strong", "", f.titulo));
+          li.appendChild(nodo("span", "datos", f.autor + " · " + f.formato.toUpperCase() +
+            (f.ancho && f.alto ? " " + f.ancho + "×" + f.alto : "") + " · " + f.licencia_texto));
+          var guardar = nodo("button", "", "Guardar en el Estudio");
+          guardar.type = "button";
+          var nota = nodo("span", "estado");
+          guardar.addEventListener("click", function(){
+            guardar.disabled = true;
+            nota.textContent = " Guardando…";
+            pedirJson("/api/estudio/imagenes/descargar", {id: f.id}).then(function(d){
+              nota.className = "estado ok";
+              nota.textContent = " Guardada, con su crédito." + (d.aviso ? " ⚠ " + d.aviso : "");
+              cargar();
+            }).catch(function(e){ nota.className = "estado fallo"; nota.textContent = " " + e.message; guardar.disabled = false; });
+          });
+          li.appendChild(guardar);
+          li.appendChild(nota);
+          lista.appendChild(li);
+        });
+      }).catch(function(e){
+        estado.className = "estado fallo";
+        estado.textContent = e.message || "No se pudo buscar.";
+      }).then(function(){ boton.disabled = false; });
+    };
+    boton.addEventListener("click", buscar);
+    consulta.addEventListener("keydown", function(ev){ if (ev.key === "Enter") buscar(); });
+  }
 })();
 </script>
 </body>

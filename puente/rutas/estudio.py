@@ -29,8 +29,10 @@ PAGINA = Path(__file__).parent.parent / "panel" / "estudio.html"
 EXT = {
     ".mp4": "video", ".webm": "video", ".mov": "video",
     ".mp3": "audio", ".wav": "audio", ".m4a": "audio", ".ogg": "audio", ".flac": "audio",
-    ".png": "imagen", ".jpg": "imagen", ".gif": "imagen",
+    ".png": "imagen", ".jpg": "imagen", ".gif": "imagen", ".webp": "imagen", ".svg": "imagen",
 }
+# Un SVG puede llevar código: imagen_libre ya rechaza los que lo traen, y además se sirve sin poder ejecutar nada.
+_CSP_SVG = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
 
 _PERMITIDO = re.compile(r"^[A-Za-z0-9 _.\-/áéíóúñÁÉÍÓÚÑ]+$")
 
@@ -178,7 +180,11 @@ def listar(request: Request):
 @router.get("/estudio/medio/{nombre:path}")
 def ver_medio(nombre: str):
     """Sirve el archivo para que el navegador lo reproduzca (Starlette maneja Range)."""
-    return FileResponse(_medio(nombre), headers={"Cache-Control": "no-store"})
+    ruta = _medio(nombre)
+    cabeceras = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
+    if ruta.suffix.lower() == ".svg":
+        cabeceras["Content-Security-Policy"] = _CSP_SVG
+    return FileResponse(ruta, headers=cabeceras)
 
 
 @router.post("/api/estudio/abrir")

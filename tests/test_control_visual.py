@@ -130,3 +130,12 @@ def test_frase_encima_del_dibujo_y_con_su_velo(tmp_path):
     assert "sobre_dibujo" in {g["tipo"] for g in r_sin["avisos"] if isinstance(g, dict)}
     r_con = cv.revisar(con, paso=0.1)
     assert "sobre_dibujo" not in {g["tipo"] for g in r_con["avisos"] if isinstance(g, dict)}
+
+
+def test_request_animation_frame_vale_solo_en_la_vista_previa_play():
+    base = "window.neutronDuracion = 2; window.neutronSeek = function (t) {};"
+    assert "requestAnimationFrame" in " ".join(cv.revisar_fuente(base + " requestAnimationFrame(f);"))
+    con_play = base + " if (/[?&]play\b/.test(location.search)) { requestAnimationFrame(f); }"
+    assert cv.revisar_fuente(con_play) == []
+    otro_orden = base + ' if (window.location.search.indexOf("play") !== -1) { requestAnimationFrame(f); }'
+    assert cv.revisar_fuente(otro_orden) == []

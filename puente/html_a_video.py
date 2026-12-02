@@ -301,3 +301,73 @@ def armar(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_trabajo
             temporal.cleanup()
     resultado["segundos"] = round(time.monotonic() - inicio, 3)
     return resultado
+
+
+def foto(html, salida, t=0.0, ancho=1080, alto=1920, lanzar=None) -> dict:
+    """Un PNG del instante `t` de la animación: miniatura, portada o afiche. {"ok", "salida", "t", "duracion"}."""
+    salida = Path(salida)
+    if salida.suffix.lower() != ".png":
+        raise ValueError(f"la imagen tiene que terminar en .png: {salida}")
+    t = float(t)
+    if t < 0:
+        raise ValueError(f"t no puede ser negativo: {t}")
+    with tempfile.TemporaryDirectory(prefix="neutron_foto_") as carpeta:
+        # Con fps=1 y hasta=t+1 sale exactamente un cuadro, el de t (si t pasa del final, lo dice capturar).
+        r = capturar(html, carpeta, fps=1, ancho=ancho, alto=alto, desde=t, hasta=t + 1, lanzar=lanzar)
+        cuadro = Path(carpeta) / "f_0001.png"
+        if not cuadro.is_file():
+            raise ValueError("no salió la captura")
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        salida.write_bytes(cuadro.read_bytes())
+    return {"ok": True, "salida": str(salida), "t": t, "duracion": r["duracion"]}
+
+
+def argv_gif(cuadros, salida, fps=12, ancho_final=540, pixelado=False) -> list[str]:
+    """El comando fijo que une los cuadros en un GIF que se repite: paleta propia del clip (palettegen) y, si no es
+    pixelado, tramado Bayer suave; si es pixelado, escala con vecino más cercano y sin tramado (los píxeles quedan
+    nítidos)."""
+    from . import ffmpeg as _ffmpeg
+    salida = str(salida)
+    if not salida.lower().endswith(".gif"):
+        raise ValueError(f"el GIF tiene que terminar en .gif: {salida}")
+    if isinstance(fps, bool) or not isinstance(fps, int) or not 1 <= fps <= 30:
+        raise ValueError(f"fps de un GIF: entero entre 1 y 30: {fps!r}")
+    if isinstance(ancho_final, bool) or not isinstance(ancho_final, int) or not 120 <= ancho_final <= 1080:
+        raise ValueError(f"ancho del GIF: entero entre 120 y 1080: {ancho_final!r}")
+    escala = f"scale={ancho_final}:-2:flags={'neighbor' if pixelado else 'lanczos'}"
+    tramado = "dither=none" if pixelado else "dither=bayer:bayer_scale=4"
+    filtro = f"{escala},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse={tramado}"
+    return [_ffmpeg.exe(), "-y", "-framerate", str(fps), "-i", str(Path(cuadros) / "f_%04d.png"),
+            "-vf", filtro, "-loop", "0", salida]
+
+
+def gif(html, salida, fps=12, ancho=1080, alto=1920, ancho_final=540, desde=0.0, hasta=None, pixelado=False,
+        correr=subprocess.run, lanzar=None, avance=None) -> dict:
+    """De la animación HTML a un GIF corto que se repite (para un chat o un correo). La página se captura a su
+    tamaño de diseño (`ancho`×`alto`) y se reduce al final, así no cambia la composición. Tope: 20 s.
+    {"ok", "salida", "cuadros", "segundos", "tamano_kb", "error"}."""
+    salida = Path(salida)
+    resultado = {"ok": False, "salida": str(salida), "cuadros": 0, "segundos": 0.0, "tamano_kb": 0, "error": ""}
+    inicio = time.monotonic()
+    try:
+        argv_gif(Path("."), salida, fps, ancho_final, pixelado)  # valida antes de capturar
+        with tempfile.TemporaryDirectory(prefix="neutron_gif_") as carpeta:
+            tope = float(desde) + 20.0
+            capturado = capturar(html, carpeta, fps=fps, ancho=ancho, alto=alto, desde=desde,
+                                 hasta=tope if hasta is None else min(float(hasta), tope), lanzar=lanzar,
+                                 avance=avance)
+            resultado["cuadros"] = capturado["cuadros"]
+            salida.parent.mkdir(parents=True, exist_ok=True)
+            if not _correr_ffmpeg(argv_gif(carpeta, salida, fps, ancho_final, pixelado), correr):
+                resultado["error"] = "FFmpeg no pudo armar el GIF"
+                return resultado
+        resultado["ok"] = True
+        if salida.is_file():
+            resultado["tamano_kb"] = round(salida.stat().st_size / 1024)
+    except ValueError as error:
+        resultado["error"] = str(error)
+    except Exception as error:
+        resultado["error"] = f"{type(error).__name__}: {error}"
+    finally:
+        resultado["segundos"] = round(time.monotonic() - inicio, 3)
+    return resultado

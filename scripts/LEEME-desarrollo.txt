@@ -6,8 +6,8 @@ No es el programa: el programa se instala con la carpeta «1 - Instalar Neutron�
 Úsalo solo si vas a seguir mejorando Neutron en ese equipo (con Claude Code u OpenCode).
 
 En el otro equipo:
-  1. Descomprime el .zip en un disco que no sea C:, por ejemplo E:\Orquestador\
-     Queda la carpeta E:\Orquestador\Orquestador Ia
+  1. Descomprime el .zip en un disco que no sea C:, por ejemplo D:\Neutron-dev\
+     Queda la carpeta D:\Neutron-dev\Neutron
   2. Abre Neutron.bat de esa carpeta: la primera vez arma su propio Python; tarda unos minutos.
   3. Abre Claude Code en esa carpeta y sigue trabajando como siempre.
   Tus llaves, memorias, tablero y lecciones llegan por OneDrive: no van en este zip a propósito.

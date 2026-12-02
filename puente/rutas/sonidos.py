@@ -195,3 +195,46 @@ async def descargar(request: Request):
         raise HTTPException(400, str(error)) from None
     return {"ok": True, "nombre": Path(d["archivo"]).relative_to(_estudio()).as_posix(), "credito": d["credito"],
             "aviso": d["aviso"]}
+
+
+def _il():
+    from .. import imagen_libre
+    return imagen_libre
+
+
+@router.post("/api/estudio/imagenes/buscar")
+async def buscar_imagenes(request: Request):
+    """Busca fotos, ilustraciones y SVG con licencia abierta en Openverse."""
+    import anyio
+    datos = await _datos(request)
+    consulta = " ".join(str(datos.get("consulta") or "").split())[:200]
+    tipo = str(datos.get("tipo") or "")
+    forma = str(datos.get("forma") or "")
+    if not consulta:
+        raise HTTPException(400, "Escribe qué buscar")
+    il = _il()
+    with llamados.llamado("Buscador de imágenes libres", f"buscar: {consulta[:80]}", quien="panel") as nota:
+        try:
+            r = await anyio.to_thread.run_sync(lambda: il.buscar(consulta, tipo, forma, maximo=12))
+        except (ValueError, il.ErrorOpenverse) as error:
+            nota["estado"] = "fallo"
+            raise HTTPException(400, str(error)) from None
+        nota["resultado"] = f"{len(r['resultados'])} resultados"
+    return {"consulta_en": r["consulta_en"], "traducida": r["traducida"], "total": r["total"],
+            "resultados": [{k: f[k] for k in ("id", "titulo", "autor", "licencia_texto", "formato", "ancho", "alto",
+                                              "proveedor", "pagina", "miniatura")} for f in r["resultados"]]}
+
+
+@router.post("/api/estudio/imagenes/descargar")
+async def descargar_imagen(request: Request):
+    """Baja la imagen elegida al Estudio, con su ficha y su crédito en CREDITOS.md."""
+    import anyio
+    datos = await _datos(request)
+    il = _il()
+    carpeta = _estudio() / "imagen_libre"
+    try:
+        d = await anyio.to_thread.run_sync(lambda: il.descargar(str(datos.get("id") or ""), carpeta))
+    except (ValueError, il.ErrorOpenverse) as error:
+        raise HTTPException(400, str(error)) from None
+    return {"ok": True, "nombre": Path(d["archivo"]).relative_to(_estudio()).as_posix(), "credito": d["credito"],
+            "aviso": d["aviso"]}

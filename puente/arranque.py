@@ -103,6 +103,11 @@ def preparar() -> int:
         print("  OpenCode serve:", f"responde en {opencode.url()}" if opencode.iniciar_servidor() else
               f"NO responde ({opencode.diagnostico()['motivo']}); lo reintento solo")
     threading.Thread(target=vigilar_opencode, daemon=True).start()
+    try:  # 2026-11-30: estadísticas del repositorio público, una vez por semana y en segundo plano
+        from puente import estadisticas_publicas
+        estadisticas_publicas.en_fondo()
+    except Exception:  # noqa: BLE001
+        logging.exception("estadísticas públicas")
     return puerto
 
 

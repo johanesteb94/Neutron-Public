@@ -54,7 +54,7 @@ def _licencias(pedidas) -> tuple[str, ...]:
     return pedidas
 
 
-def _pedir(cliente, url, params=None) -> dict:
+def _pedir(cliente, url, params=None, que: str = "ese audio") -> dict:
     try:
         r = cliente.get(url, params=params)
     except httpx.HTTPError as e:
@@ -62,7 +62,7 @@ def _pedir(cliente, url, params=None) -> dict:
     if r.status_code == 429:
         raise ErrorOpenverse("Openverse pidió esperar (límite sin cuenta: 100 consultas por minuto y 1000 por día)")
     if r.status_code == 404:
-        raise ErrorOpenverse("Openverse no tiene ese audio")
+        raise ErrorOpenverse(f"Openverse no tiene {que}")
     if r.status_code >= 400:
         raise ErrorOpenverse(f"Openverse respondió {r.status_code}")
     try:

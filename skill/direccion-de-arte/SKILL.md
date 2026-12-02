@@ -13,6 +13,9 @@ Fuentes: método de composición de `iart-ai/motion-design-skills` (MIT) y leyes
 
 ## 0. Lee primero el proyecto
 
+- Si la pieza presenta un programa o una app, primero la skill `contar-historias`: la historia (quién, dolor, giro,
+  después, lema) decide los planos; esta skill decide cómo se ven.
+
 - `directorio/PROYECTO.md` (o `.neutron/PROYECTO.md`): qué es, para quién y su **estilo propio** si lo tiene.
 - Si el proyecto tiene estilo propio (colores, logo, tono), se usa ese. Si no, se elige uno del catálogo
   (`estilos-visuales`). Nunca se copia el estilo de otro proyecto ni el de un video de referencia: de una referencia se

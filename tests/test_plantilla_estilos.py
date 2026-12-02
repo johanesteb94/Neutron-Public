@@ -19,6 +19,15 @@ FUNCIONES = [
     "isoCubo",
     "cota",
     "ruido",
+    "sprite",
+    "textoPixel",
+    "anchoPixel",
+    "tramado",
+    "aSaltos",
+    "cuadro",
+    "hervor",
+    "semitono",
+    "bordeRasgado",
 ]
 
 PROHIBIDOS = ["setTimeout", "setInterval", "requestAnimationFrame", "Math.random", "Date"]
@@ -74,7 +83,7 @@ necesita_chromium = pytest.mark.skipif(
 
 
 @necesita_chromium
-def test_expone_las_nueve_funciones(evaluar):
+def test_expone_todas_las_funciones(evaluar):
     tipos = evaluar("() => %s.map(function (k) { return typeof Estilos[k]; })" % json.dumps(FUNCIONES))
     assert tipos == ["function"] * len(FUNCIONES)
 
@@ -157,3 +166,48 @@ def test_trazos_y_flecha_devuelven_paths(evaluar):
     assert flecha["cuerpo"].startswith("M0,0")
     assert "Q" in flecha["cuerpo"]
     assert flecha["punta"].count("M") == 2
+
+
+@necesita_chromium
+def test_sprite_junta_corridas_por_color_y_voltea(evaluar):
+    g = evaluar("() => Estilos.sprite(['kk.', 'k.r'], {k: '#000', r: '#f00'}, {tam: 2})")
+    assert g.count("<path") == 2 and 'shape-rendering="crispEdges"' in g
+    assert 'd="M0,0h4v2h-4zM0,2h2v2h-2z"' in g and 'fill="#f00" d="M4,2h2v2h-2z"' in g
+    espejo = evaluar("() => Estilos.sprite(['kk.'], {k: '#000'}, {tam: 2, espejo: true})")
+    assert 'd="M2,0h4v2h-4z"' in espejo
+
+
+@necesita_chromium
+def test_texto_pixel_mide_escribe_y_quita_tildes(evaluar):
+    assert evaluar("() => Estilos.anchoPixel('HOLA', {tam: 2})") == (4 * 6 - 1) * 2
+    vacio = evaluar("() => Estilos.textoPixel('HOLA', {hasta: 0})")
+    assert 'd=""' in vacio
+    # La tilde se quita (Á dibuja la A) y la Ñ tiene su propio glifo.
+    assert evaluar("() => Estilos.textoPixel('Á') === Estilos.textoPixel('A')") is True
+    assert evaluar("() => Estilos.textoPixel('Ñ') !== Estilos.textoPixel('N')") is True
+    assert "<b>" not in evaluar("() => Estilos.textoPixel('x', {color: '<b>'})")
+
+
+@necesita_chromium
+def test_tramado_bayer(evaluar):
+    medio = urllib.parse.unquote(evaluar("() => Estilos.tramado(0.5, '#000', '#fff', {tam: 1})"))
+    assert medio.count("h1v1h-1z") == 8          # la mitad de las 16 celdas
+    nada = urllib.parse.unquote(evaluar("() => Estilos.tramado(0, '#000', '#fff')"))
+    assert "<path" not in nada
+
+
+@necesita_chromium
+def test_tiempo_a_saltos_y_hervor_deterministas(evaluar):
+    assert evaluar("() => Estilos.aSaltos(0.99, 12)") == 11 / 12
+    assert evaluar("() => [Estilos.cuadro(1.0, 4, 3), Estilos.cuadro(9, 4, 3, {bucle: false})]") == [1, 2]
+    a, b, c = evaluar("() => [Estilos.hervor(1, 0.10), Estilos.hervor(1, 0.12), Estilos.hervor(1, 0.30)]")
+    assert a == b and a != c and all(abs(v) <= 2 for v in a + c)
+
+
+@necesita_chromium
+def test_semitono_y_borde_rasgado(evaluar):
+    s = evaluar("() => Estilos.semitono(0.5, '#f0f', {paso: 10, angulo: 30})")
+    assert s["tamano"] == "10px 10px" and s["giro"] == "rotate(30deg)" and "circle" in urllib.parse.unquote(s["imagen"])
+    d = evaluar("() => Estilos.bordeRasgado(0, 0, 100, 50, {semilla: 3})")
+    assert d.startswith("M0,0") and d.endswith("Z")
+    assert d == evaluar("() => Estilos.bordeRasgado(0, 0, 100, 50, {semilla: 3})")

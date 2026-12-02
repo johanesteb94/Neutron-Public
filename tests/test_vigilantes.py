@@ -113,3 +113,24 @@ def test_las_rutas_del_panel(entorno, monkeypatch):
     r = c.post("/api/vigilantes/correr", headers={"X-Orq": "1"}, json={"nombre": "Versiones"})
     assert r.status_code == 200 and r.json()["resumen"] == "nada nuevo"
     assert c.post("/api/vigilantes/correr", headers={"X-Orq": "1"}, json={"nombre": "x"}).status_code == 404
+
+
+def test_un_segundo_hallazgo_va_a_la_misma_tarjeta(entorno, monkeypatch):
+    """Una tarjeta por vigilante mientras siga abierta: lo nuevo es una nota, no otra tarjeta (antes, 19 iguales)."""
+    _modelo(monkeypatch, {"hay_algo": True, "resumen": "Salió la v2.2.7 con Copilot Auto.",
+                          "cita": "v2.2.7 Highlights GitHub Copilot Auto", "para": "claude"})
+    primera = vigilantes.correr("Versiones")["tablero"]
+    otra = PAGINA.replace("v2.2.7", "v2.2.8")
+    monkeypatch.setattr(web, "leer", lambda url, n=20000: {"url_final": url, "titulo": "Releases", "texto": otra})
+    _modelo(monkeypatch, {"hay_algo": True, "resumen": "Salió la v2.2.8 con Copilot Auto.",
+                          "cita": "v2.2.8 Highlights GitHub Copilot Auto", "para": "claude"})
+    assert vigilantes.correr("Versiones")["tablero"] == primera
+    abiertas = [i for i in tablero.listar() if i["etiqueta"] == "vigilante"]
+    assert len(abiertas) == 1 and "v2.2.8" in abiertas[0]["notas"][-1]["texto"]
+    # Cerrada la tarjeta, el siguiente hallazgo abre una nueva.
+    tablero.cerrar(int(primera), "dueno", "visto")
+    monkeypatch.setattr(web, "leer", lambda url, n=20000: {"url_final": url, "titulo": "Releases",
+                                                           "texto": PAGINA.replace("v2.2.7", "v2.2.9")})
+    _modelo(monkeypatch, {"hay_algo": True, "resumen": "Salió la v2.2.9 con Copilot Auto.",
+                          "cita": "v2.2.9 Highlights GitHub Copilot Auto", "para": "claude"})
+    assert vigilantes.correr("Versiones")["tablero"] != primera

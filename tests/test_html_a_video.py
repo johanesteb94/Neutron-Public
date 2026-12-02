@@ -232,3 +232,63 @@ def test_abrir_navegador_no_tapa_otros_errores():
     p.chromium = Roto()
     with pytest.raises(RuntimeError, match="otro fallo"):
         html_a_video.abrir_navegador(p)
+
+
+PNG_FALSO = bytes([0x89]) + b"PNG" + bytes([13, 10, 26, 10])
+
+
+class _PaginaQueEscribe(PaginaFalsa):
+    """Como la falsa, pero la captura deja un PNG de verdad (foto y gif lo leen)."""
+
+    def screenshot(self, path=None, **kwargs):
+        super().screenshot(path=path)
+        Path(path).write_bytes(PNG_FALSO + str(len(self.shots)).encode())
+
+
+def test_foto_captura_un_solo_cuadro_en_t(tmp_path):
+    html = tmp_path / "anim.html"
+    html.write_text("<html></html>", encoding="utf-8")
+    pagina = _PaginaQueEscribe(duracion=4.0)
+    r = html_a_video.foto(html, tmp_path / "sale" / "portada.png", t=2.5, lanzar=_lanzar(pagina))
+    assert r["ok"] and r["t"] == 2.5 and len(pagina.shots) == 1
+    assert (tmp_path / "sale" / "portada.png").read_bytes().startswith(PNG_FALSO)
+    seeks = [args[0] for expr, args in pagina.evals if "neutronSeek" in expr]
+    assert seeks == [2.5]
+    with pytest.raises(ValueError, match=".png"):
+        html_a_video.foto(html, tmp_path / "x.jpg", lanzar=_lanzar(pagina))
+    with pytest.raises(ValueError, match="nada que renderizar"):
+        html_a_video.foto(html, tmp_path / "y.png", t=9, lanzar=_lanzar(pagina))
+
+
+def test_argv_gif(tmp_path):
+    suave = html_a_video.argv_gif(tmp_path, tmp_path / "a.gif", fps=12, ancho_final=540)
+    filtro = suave[suave.index("-vf") + 1]
+    assert "flags=lanczos" in filtro and "dither=bayer" in filtro and "palettegen" in filtro
+    assert suave[-3:] == ["-loop", "0", str(tmp_path / "a.gif")]
+    pixel = html_a_video.argv_gif(tmp_path, tmp_path / "a.gif", pixelado=True)
+    assert "flags=neighbor" in pixel[pixel.index("-vf") + 1] and "dither=none" in " ".join(pixel)
+    for malo in ({"salida": tmp_path / "a.mp4"}, {"fps": 60}, {"ancho_final": 4000}):
+        argumentos = {"salida": tmp_path / "a.gif", **malo}
+        with pytest.raises(ValueError):
+            html_a_video.argv_gif(tmp_path, argumentos.pop("salida"), **argumentos)
+
+
+def test_gif_captura_a_tamano_de_diseno_y_tope_de_20_s(tmp_path):
+    html = tmp_path / "anim.html"
+    html.write_text("<html></html>", encoding="utf-8")
+    pagina = _PaginaQueEscribe(duracion=60.0)
+    llamadas = []
+
+    class Proceso:
+        returncode = 0
+
+    def correr(argv, **opciones):
+        llamadas.append(list(argv))
+        Path(argv[-1]).write_bytes(b"GIF89a" + b"0" * 2048)
+        return Proceso()
+
+    r = html_a_video.gif(html, tmp_path / "a.gif", fps=2, correr=correr, lanzar=_lanzar(pagina))
+    assert r["ok"] and r["cuadros"] == 40 and r["tamano_kb"] == 2   # 20 s a 2 cuadros por segundo, no 60 s
+    assert len(llamadas) == 1 and llamadas[0][-1] == str(tmp_path / "a.gif")
+    malo = html_a_video.gif(html, tmp_path / "a.mp4", lanzar=_lanzar(pagina))
+    assert not malo["ok"] and ".gif" in malo["error"]

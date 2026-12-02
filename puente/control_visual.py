@@ -108,7 +108,12 @@ def avisos_fuente(texto: str) -> list[str]:
 def revisar_fuente(texto: str) -> list[str]:
     """Errores que se ven en el código sin abrirlo: lo que rompe el contrato de video-por-codigo."""
     errores = []
+    # requestAnimationFrame vale SOLO en la vista previa que se enciende con ?play (la skill video-por-codigo lo
+    # permite): el render nunca pasa ?play y llama a neutronSeek(t) directo.
+    vista_previa = re.search(r"location\.search[^\n]{0,40}play|play[^\n]{0,40}location\.search", texto) is not None
     for patron, motivo in _PROHIBIDO:
+        if vista_previa and "requestAnimationFrame" in patron:
+            continue
         if re.search(patron, texto, flags=re.IGNORECASE):
             errores.append(motivo)
     if "neutronSeek" not in texto or "neutronDuracion" not in texto:

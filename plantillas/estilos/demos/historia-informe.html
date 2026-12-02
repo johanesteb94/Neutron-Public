@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El informe del lunes — demo de la skill contar-historias</title>
+<link rel="stylesheet" href="../estilos.css">
+<style>
+  #escena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  #dibujo { position: absolute; left: 0; top: 0; }
+  .frase { position: absolute; left: 90px; right: 90px; top: 1380px; text-align: center; margin: 0;
+           font-family: var(--letra-titular); font-weight: 600; font-size: 84px; line-height: 1.05;
+           color: var(--tinta); }
+  .frase small { display: block; margin-top: 18px; font-family: var(--letra-texto); font-weight: 400;
+                 font-size: 40px; color: var(--tenue); }
+</style>
+</head>
+<body data-estilo="papel-tactil">
+<div id="escena">
+  <div class="fondo-estilo"></div>
+  <div class="textura"></div>
+  <svg id="dibujo" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+  <p id="frase" class="frase"></p>
+</div>
+<script src="../estilos.js"></script>
+<script src="../../movimiento/movimiento.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.Estilos, M = window.Mov;
+  var css = getComputedStyle(document.body);
+  function v(n) { return css.getPropertyValue(n).trim(); }
+  var C = { tinta: v("--tinta"), tenue: v("--tenue"), barro: v("--acento"), salvia: v("--acento-2"),
+            papel: "#FFFDF7", fondo2: v("--fondo-2"), sombra: "rgba(43,42,40,.25)" };
+  var DURACION = 20;
+
+  // Los cinco momentos del guion (skill contar-historias, estructura «antes y después»).
+  var MOMENTOS = [
+    { desde: 0, hasta: 3, texto: "Lunes, 7:00 a. m.", pie: "El informe de siempre." },
+    { desde: 3, hasta: 9, texto: "Doce archivos.<br>Cuatro horas.", pie: "" },
+    { desde: 9, hasta: 13.5, texto: "Hasta que preguntó.", pie: "" },
+    { desde: 13.5, hasta: 17, texto: "Listo antes del café.", pie: "" },
+    { desde: 17, hasta: 20, texto: "Pregunta. Decide. Sigue.", pie: "Tu programa, contado como una historia." }
+  ];
+
+  function papel(x, y, w, h, color, semilla, giro, t) {
+    // Un recorte de papel: borde rasgado, sombra dura y un temblor de stop-motion.
+    var d = E.hervor(semilla, t, { amplitud: 1.5, fps: 12 });
+    var forma = E.bordeRasgado(0, 0, w, h, { semilla: semilla, dientes: 18, hondo: 5 });
+    return "<g transform=\"translate(" + (x + d[0]) + "," + (y + d[1]) + ") rotate(" + giro + "," + w / 2 + "," + h / 2 + ")\">" +
+      "<path d=\"" + forma + "\" fill=\"" + C.sombra + "\" transform=\"translate(10,10)\"/>" +
+      "<path d=\"" + forma + "\" fill=\"" + color + "\"/></g>";
+  }
+
+  function reloj(cx, cy, hora, minuto, t) {
+    var d = E.hervor(3, t, { amplitud: 1, fps: 12 });
+    cx += d[0]; cy += d[1];
+    var am = (minuto / 60) * 360, ah = ((hora % 12) / 12) * 360 + minuto / 2;
+    function aguja(ang, largo, grueso) {
+      var r = (ang - 90) * Math.PI / 180;
+      return "<line x1=\"" + cx + "\" y1=\"" + cy + "\" x2=\"" + (cx + Math.cos(r) * largo) + "\" y2=\"" +
+        (cy + Math.sin(r) * largo) + "\" stroke=\"" + C.tinta + "\" stroke-width=\"" + grueso + "\" stroke-linecap=\"round\"/>";
+    }
+    var marcas = "";
+    for (var i = 0; i < 12; i++) {
+      var r = i * 30 * Math.PI / 180;
+      marcas += "<circle cx=\"" + (cx + Math.cos(r) * 112) + "\" cy=\"" + (cy + Math.sin(r) * 112) + "\" r=\"6\" fill=\"" + C.tenue + "\"/>";
+    }
+    return "<circle cx=\"" + (cx + 10) + "\" cy=\"" + (cy + 10) + "\" r=\"140\" fill=\"" + C.sombra + "\"/>" +
+      "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"140\" fill=\"" + C.papel + "\" stroke=\"" + C.tinta + "\" stroke-width=\"6\"/>" +
+      marcas + aguja(ah, 62, 14) + aguja(am, 98, 8) + "<circle cx=\"" + cx + "\" cy=\"" + cy + "\" r=\"12\" fill=\"" + C.barro + "\"/>";
+  }
+
+  function persona(x, y, encorvada, t) {
+    // Una figura de papel: la postura cuenta la historia (encorvada → erguida).
+    var d = E.hervor(7, t, { amplitud: 1.5, fps: 12 });
+    var giro = 22 * encorvada;
+    var baja = 40 * encorvada;
+    return "<g transform=\"translate(" + (x + d[0]) + "," + (y + d[1]) + ")\">" +
+      "<g transform=\"rotate(" + giro + ",0,180)\">" +
+      "<rect x=\"-70\" y=\"40\" width=\"140\" height=\"190\" rx=\"60\" fill=\"" + C.sombra + "\" transform=\"translate(8,8)\"/>" +
+      "<rect x=\"-70\" y=\"40\" width=\"140\" height=\"190\" rx=\"60\" fill=\"" + C.salvia + "\"/>" +
+      "<circle cx=\"" + (6 * encorvada) + "\" cy=\"" + (-20 + baja) + "\" r=\"58\" fill=\"" + C.tinta + "\"/>" +
+      "</g></g>";
+  }
+
+  function escritorio(t) {
+    return papel(110, 1120, 860, 40, C.tinta, 21, 0, t) +            // la mesa
+           papel(160, 1160, 26, 160, C.tinta, 22, 0, t) +
+           papel(894, 1160, 26, 160, C.tinta, 23, 0, t);
+  }
+
+  function pila(n, t) {
+    var s = "";
+    for (var i = 0; i < n; i++) {
+      var azar = E.semilla(100 + i);
+      s += papel(560 + azar() * 60, 1060 - i * 26, 300, 200, i % 3 === 0 ? C.fondo2 : C.papel, 100 + i,
+                 (azar() * 2 - 1) * 9, t);
+    }
+    return s;
+  }
+
+  function pantalla(t, k) {
+    // La app, como una hoja de papel con una pregunta y una respuesta (datos de ejemplo).
+    var y = M.interpolar(k, 0, 1, 1900, 560, "expoOut");
+    var s = papel(150, y, 780, 560, C.papel, 51, -1.5, t);
+    var pregunta = "¿Cuántos inscritos nuevos hay este mes?";
+    var letras = Math.floor(Math.max(0, (t - 10.0) * 26));
+    s += "<g transform=\"translate(0," + (y - 560) + ")\">";
+    s += "<rect x=\"200\" y=\"610\" width=\"680\" height=\"92\" rx=\"46\" fill=\"" + C.fondo2 + "\"/>";
+    s += "<text x=\"236\" y=\"668\" font-family=\"Segoe UI Variable Text, Segoe UI, sans-serif\" font-size=\"34\" fill=\"" +
+         C.tinta + "\">" + pregunta.slice(0, letras) + "</text>";
+    var barras = [0.45, 0.6, 0.52, 0.9];
+    var crece = M.interpolar(t, 11.6, 12.8, 0, 1, "cubicOut");
+    for (var i = 0; i < barras.length; i++) {
+      var alto = 260 * barras[i] * M.interpolar(t, 11.6 + i * 0.12, 12.6 + i * 0.12, 0, 1, "backOut");
+      s += "<rect x=\"" + (250 + i * 150) + "\" y=\"" + (1050 - alto) + "\" width=\"100\" height=\"" + alto + "\" rx=\"10\" fill=\"" +
+           (i === 3 ? C.barro : C.salvia) + "\"/>";
+    }
+    if (crece > 0.6) {
+      s += "<text x=\"250\" y=\"760\" font-family=\"Sitka Heading, Georgia, serif\" font-size=\"58\" font-weight=\"600\" fill=\"" +
+           C.tinta + "\" opacity=\"" + Math.min(1, (crece - 0.6) / 0.4) + "\">1.284 · +18 %</text>";
+    }
+    return s + "</g>";
+  }
+
+  function vapor(t) {
+    var s = "";
+    for (var i = 0; i < 3; i++) {
+      var sube = ((E.aSaltos(t, 8) * 60 + i * 40) % 120);
+      s += "<path d=\"" + E.trazoMano([[650 + i * 26, 1030 - sube], [662 + i * 26, 990 - sube], [650 + i * 26, 950 - sube]],
+                                       { semilla: i + Math.floor(t * 8), temblor: 4 }) +
+           "\" stroke=\"" + C.tenue + "\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.7\"/>";
+    }
+    return s + papel(600, 1040, 130, 90, C.barro, 61, 0, t);
+  }
+
+  function dibujar(t) {
+    var ts = E.aSaltos(t, 12);
+    var svg = "";
+    // El reloj: 7:00 → corre hasta las 11:40 en el dolor → vuelve a 7:05 después.
+    var minutos;
+    if (ts < 3) minutos = 0;
+    else if (ts < 9) minutos = M.interpolar(ts, 3, 8.5, 0, 280, "quartInOut");
+    else if (ts < 13.5) minutos = 280;
+    else minutos = M.interpolar(ts, 13.5, 14.4, 280, 5, "expoOut");
+    svg += reloj(540, 400, 7 + Math.floor(minutos / 60), minutos % 60, t);
+
+    svg += escritorio(t);
+    // La pila crece en el dolor y sale volando después.
+    var n = ts < 3 ? 2 : ts < 9 ? 2 + Math.floor(M.interpolar(ts, 3, 8, 0, 10, "lineal")) : 12;
+    var vuela = M.interpolar(ts, 13.5, 14.6, 0, 1, "cubicIn");
+    if (vuela < 1) svg += "<g transform=\"translate(" + (vuela * 900) + "," + (-vuela * 500) + ")\">" + pila(n, t) + "</g>";
+
+    var encorvada = ts < 3 ? 0.2 : ts < 13.5 ? Math.min(1, 0.2 + (ts - 3) / 5) : M.interpolar(ts, 13.5, 14.6, 1, 0, "backOut");
+    svg += persona(330, 880, encorvada, t);
+    if (ts >= 14.2) svg += vapor(t);
+
+    // El giro: la app entra como una hoja que se pone encima; se va cuando todo queda resuelto.
+    if (ts >= 9 && ts < 13.6) svg += pantalla(t, M.interpolar(ts, 9, 10, 0, 1, "lineal") - M.interpolar(ts, 13.1, 13.6, 0, 1, "lineal"));
+
+    document.getElementById("dibujo").innerHTML = svg;
+
+    // La frase del momento: entra deslizándose y sale al cambiar de momento.
+    var frase = document.getElementById("frase");
+    for (var i = 0; i < MOMENTOS.length; i++) {
+      var m = MOMENTOS[i];
+      if (t >= m.desde && t < m.hasta || (i === MOMENTOS.length - 1 && t >= m.desde)) {
+        frase.innerHTML = m.texto + (m.pie ? "<small>" + m.pie + "</small>" : "");
+        var entra = M.interpolar(t, m.desde, m.desde + 0.5, 0, 1, "cubicOut");
+        var sale = i === MOMENTOS.length - 1 ? 0 : M.interpolar(t, m.hasta - 0.3, m.hasta, 0, 1, "cubicIn");
+        frase.style.opacity = entra * (1 - sale);
+        frase.style.transform = "translateY(" + ((1 - entra) * 40) + "px)";
+      }
+    }
+  }
+
+  window.neutronDuracion = DURACION;
+  window.neutronSeek = function (t) { dibujar(Math.max(0, Math.min(DURACION - 1e-3, t))); };
+  window.neutronSeek(0);
+  window.neutronListo = true;
+
+  if (/[?&]play\b/.test(location.search)) {
+    var inicio = performance.now();
+    var bucle = function (ahora) { window.neutronSeek(((ahora - inicio) / 1000) % DURACION); requestAnimationFrame(bucle); };
+    requestAnimationFrame(bucle);
+  }
+})();
+</script>
+</body>
+</html>

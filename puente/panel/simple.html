@@ -6,9 +6,9 @@
 <title>NEUTRON · modo simple</title>
 <style>
 :root{
-  --fondo:#0b1020;--fondo-luz:#1b2442;--superficie:#111a2e;--superficie-2:#18233a;--borde:#2b3855;
-  --texto:#f3f6ff;--texto-suave:#9eacc9;--acento:#8b9cff;--acento-fuerte:#6577e9;--sobre-acento:#ffffff;
-  --ok:#63d7ad;--ok-fondo:#16372f;--aviso:#f3c878;--aviso-fondo:#3a301c;--error:#ff8c98;--error-fondo:#3b202b;
+  --fondo:#13151a;--fondo-luz:#1b2442;--superficie:#1c2028;--superficie-2:#262b36;--borde:#363d4d;
+  --texto:#f2efe9;--texto-suave:#a9b0be;--acento:#f08a4b;--acento-fuerte:#6577e9;--sobre-acento:#ffffff;
+  --ok:#4cd48b;--ok-fondo:#16372f;--aviso:#f5b942;--aviso-fondo:#3a301c;--error:#ff8a80;--error-fondo:#3b202b;
   --info:#81baff;--sombra:0 8px 24px #00000055;color-scheme:dark;
   --bg:var(--fondo);--bg-grad:var(--fondo-luz);--panel:var(--superficie);
   --line:var(--borde);--text:var(--texto);--muted:var(--texto-suave);
@@ -29,9 +29,9 @@
   --salida-line:#e2e6f0;--salida-td-line:#eef1f7;--modal-velo:#050a14;--negro:#000000;
 }
 :root[data-tema="dia"]{
-  --fondo:#f5f7fb;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#eef1f8;--borde:#d7deeb;
-  --texto:#18213a;--texto-suave:#55617f;--acento:#4f5fd8;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
-  --ok:#0f7a54;--ok-fondo:#ddf3ea;--aviso:#8a5a00;--aviso-fondo:#fbefd6;--error:#b8283f;--error-fondo:#fbe2e6;
+  --fondo:#f6f4ef;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#efece5;--borde:#dcd6ca;
+  --texto:#1d1b18;--texto-suave:#5b564e;--acento:#b4471b;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
+  --ok:#1d7447;--ok-fondo:#ddf3ea;--aviso:#875800;--aviso-fondo:#fbefd6;--error:#b3261e;--error-fondo:#fbe2e6;
   --info:#1f5fbf;--sombra:0 6px 18px #1a24401a;color-scheme:light;
   --card1:#ffffff;--card2:#f6f8fc;--line-soft:#e2e7f1;--soft:#55607a;
   --surface:#ffffff;--surface2:#f4f6fb;--input:#ffffff;
@@ -48,9 +48,9 @@
 }
 @media (prefers-color-scheme: light){
   :root[data-tema="auto"]{
-    --fondo:#f5f7fb;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#eef1f8;--borde:#d7deeb;
-    --texto:#18213a;--texto-suave:#55617f;--acento:#4f5fd8;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
-    --ok:#0f7a54;--ok-fondo:#ddf3ea;--aviso:#8a5a00;--aviso-fondo:#fbefd6;--error:#b8283f;--error-fondo:#fbe2e6;
+    --fondo:#f6f4ef;--fondo-luz:#e8ecf8;--superficie:#ffffff;--superficie-2:#efece5;--borde:#dcd6ca;
+    --texto:#1d1b18;--texto-suave:#5b564e;--acento:#b4471b;--acento-fuerte:#4453c9;--sobre-acento:#ffffff;
+    --ok:#1d7447;--ok-fondo:#ddf3ea;--aviso:#875800;--aviso-fondo:#fbefd6;--error:#b3261e;--error-fondo:#fbe2e6;
     --info:#1f5fbf;--sombra:0 6px 18px #1a24401a;color-scheme:light;
     --card1:#ffffff;--card2:#f6f8fc;--line-soft:#e2e7f1;--soft:#55607a;
     --surface:#ffffff;--surface2:#f4f6fb;--input:#ffffff;
@@ -199,6 +199,34 @@ main{min-width:0}
   .brand h1{font-size:15px}
   .tab{font-size:12px;padding:10px 6px}
 }
+
+/* Capa 2026-12-01 (sistema de borradores/sistema_neutron.html, el mismo del panel): todas las variables viejas del
+   modo simple salen de los 12 colores con nombre, en los dos temas. html:root gana a los bloques de tema de arriba,
+   que solo fijan los 12. Superficies planas, una sombra, sin degradados ni mayúsculas espaciadas. */
+html:root,html:root[data-tema]{
+  --fondo-luz:var(--fondo);--acento-fuerte:var(--acento);--info:var(--foco);
+  --ok-fondo:color-mix(in srgb,var(--ok) 14%,var(--superficie));--aviso-fondo:color-mix(in srgb,var(--aviso) 14%,var(--superficie));
+  --error-fondo:color-mix(in srgb,var(--error) 14%,var(--superficie));
+  --card1:var(--superficie);--card2:var(--superficie);--line-soft:var(--borde);--soft:var(--texto-suave);
+  --surface:var(--superficie);--surface2:var(--superficie-2);--input:var(--superficie);
+  --btn:var(--superficie);--btn-hover:var(--superficie-2);--btn-text:var(--texto);
+  --primary:var(--acento);--primary-hover:color-mix(in srgb,var(--acento) 88%,var(--texto));
+  --ok-bg:var(--ok-fondo);--ok-line:color-mix(in srgb,var(--ok) 45%,var(--borde));--ok-text:var(--ok);--ok-hover:var(--superficie-2);
+  --warn-line:color-mix(in srgb,var(--aviso) 45%,var(--borde));--warn-text:var(--aviso);
+  --danger-line:color-mix(in srgb,var(--error) 45%,var(--borde));--danger-text:var(--error);--danger-bg:var(--superficie);
+  --ghost-line:var(--borde);--ghost-text:var(--texto-suave);--chip-bg:var(--superficie);--chip-line:var(--borde);
+  --active-bg:var(--superficie-2);--note-line:var(--borde);--tag-ok-text:var(--ok);--modal-bg:var(--superficie);
+  --logo-fin:var(--acento);--logo-sombra:transparent;
+  --salida-boton:var(--acento);--salida-boton-hover:color-mix(in srgb,var(--acento) 88%,#000);
+}
+body{background:var(--fondo);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.logo{background:var(--acento);color:var(--sobre-acento);box-shadow:none;border-radius:12px}
+.brand h1{letter-spacing:0;font-weight:600;font-size:20px}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--texto-suave)}
+.page-head h2{letter-spacing:-.01em;font-weight:600}
+.card{background:var(--superficie);box-shadow:var(--sombra);border-radius:14px}
+.salida th,.modal h4{text-transform:none;letter-spacing:0;font-size:13px}
+.bar span{background:var(--acento)}
 </style>
 <script>/* Neutron se adapta al ancho de la ventana (2026-11-30): todo escala junto, base 1440 px. Dentro del panel (iframe) no: ahí ya escala el panel. */
 (function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();</script>
@@ -209,17 +237,17 @@ main{min-width:0}
     <div class="brand">
       <div class="logo">⚛</div>
       <div>
-        <h1>NEUTRON</h1>
+        <h1>Neutron</h1>
         <p>modo simple</p>
       </div>
     </div>
     <div class="topmeta">
       <span class="pill"><span class="dot green"></span><span id="gastoPill">Hoy: …</span></span>
       <button class="btn small ghost" type="button" data-elegir-tema="auto" aria-pressed="true" onclick="elegirTema('auto')">Automático</button>
-      <button class="btn small ghost" type="button" data-elegir-tema="dia" aria-pressed="false" onclick="elegirTema('dia')">☀ Día</button>
-      <button class="btn small ghost" type="button" data-elegir-tema="noche" aria-pressed="false" onclick="elegirTema('noche')">☾ Noche</button>
-      <button class="btn small ghost" id="ayudaSimple" type="button" onclick="alternarAyuda()" aria-haspopup="dialog" aria-expanded="false" aria-controls="ayudaSimplePanel">❓ Ayuda</button>
-      <button class="btn small" type="button" onclick="abrirAjustes()" aria-label="Ajustes">⚙ Ajustes</button>
+      <button class="btn small ghost" type="button" data-elegir-tema="dia" aria-pressed="false" onclick="elegirTema('dia')">Día</button>
+      <button class="btn small ghost" type="button" data-elegir-tema="noche" aria-pressed="false" onclick="elegirTema('noche')">Noche</button>
+      <button class="btn small ghost" id="ayudaSimple" type="button" onclick="alternarAyuda()" aria-haspopup="dialog" aria-expanded="false" aria-controls="ayudaSimplePanel">Ayuda</button>
+      <button class="btn small" type="button" onclick="abrirAjustes()" aria-label="Ajustes">Ajustes</button>
       <a class="btn small" id="cambiarModo" href="/" title="El panel con todo: Laboratorio, Proyectos, Tablero y más">Modo completo</a>
     </div>
   </header>
@@ -345,8 +373,8 @@ main{min-width:0}
 <div class="modal" id="ayudaSimplePanel" onclick="if(event.target===this)cerrarAyuda()">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ayudaSimpleTitulo">
     <div class="modal-head">
-      <h3 id="ayudaSimpleTitulo">❓ Cómo funciona</h3>
-      <button type="button" id="cerrarAyudaSimple" onclick="cerrarAyuda()" aria-label="Cerrar ayuda">✕</button>
+      <h3 id="ayudaSimpleTitulo">Cómo funciona</h3>
+      <button type="button" id="cerrarAyudaSimple" onclick="cerrarAyuda()" aria-label="Cerrar ayuda"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <h4>1. Crear</h4>
     <p>Cuenta qué quieres. No necesitas saber programar.</p>
@@ -362,8 +390,8 @@ main{min-width:0}
 <div class="modal" id="ajustesModal" onclick="if(event.target===this)cerrarAjustes()">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>⚙ Ajustes</h3>
-      <button type="button" onclick="cerrarAjustes()" aria-label="Cerrar">✕</button>
+      <h3>Ajustes</h3>
+      <button type="button" onclick="cerrarAjustes()" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <h4>Presupuesto de hoy</h4>
     <div class="presupuesto">
@@ -382,7 +410,7 @@ main{min-width:0}
   <div class="modal-card">
     <div class="modal-head">
       <h3 id="confirmTitulo">¿Volver atrás?</h3>
-      <button type="button" onclick="cerrarConfirm()" aria-label="Cerrar">✕</button>
+      <button type="button" onclick="cerrarConfirm()" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <p id="confirmTexto"></p>
     <div class="acts" style="margin-top:12px">

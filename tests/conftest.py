@@ -12,6 +12,7 @@ def sin_tocar_la_configuracion_real(monkeypatch, tmp_path):
     monkeypatch.setattr(instalar, "CLAUDE", tmp_path / "home" / ".claude")
     monkeypatch.setattr(instalar, "CONFIG_CLAUDE", tmp_path / "home" / ".claude.json")
     monkeypatch.setattr(instalar, "CONFIG_OPENCODE", tmp_path / "home" / ".config" / "opencode" / "opencode.json")
+    monkeypatch.setattr(instalar, "CONFIG_CODEX", tmp_path / "home" / ".codex" / "config.toml")
 
 
 @pytest.fixture(autouse=True)

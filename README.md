@@ -8,9 +8,9 @@ Tú pides con tus palabras; las IAs trabajan en una copia aparte; tú ves todo y
 Doble clic en `NeutronSetup-….exe`, siguiente, siguiente. No pide permisos de administrador. Al abrirlo,
 el **Doctor** te dice qué le falta a tu equipo y cómo conseguirlo.
 
-[![Ver el video de presentación (1 minuto)](medios/video-portada.jpg)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)
+[![Ver el video de presentación (1 minuto)](medios/video-portada.jpg)](medios/neutron-presentacion.mp4)
 
-▶ **[Ver el video de presentación (1 minuto, con voz y subtítulos)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)**
+▶ **[Ver el video de presentación (1 minuto, con voz y subtítulos)](medios/neutron-presentacion.mp4)**
 — hecho por el propio Neutron, en un computador, sin servicios de video en la nube.
 
 ![La oficinita de Neutron: los ayudantes trabajando](medios/oficinita.gif)
@@ -37,11 +37,18 @@ Además: un **modo simple** para empezar sin saber nada, un **tablero** de pendi
 
 ## ¿Cómo se usa?
 
+[![Primeros pasos: cómo empezar y usarlo con Claude (40 segundos)](medios/primeros-pasos-portada.jpg)](medios/neutron-primeros-pasos.mp4)
+
+▶ **[Ver «Primeros pasos» (40 segundos): cómo empezar y cómo pedirle algo a Claude](medios/neutron-primeros-pasos.mp4)**
+
 1. Instala Neutron (arriba) y ábrelo.
 2. En **Doctor**, sigue lo que marque en rojo (por ejemplo, instalar OpenCode).
-3. En **Proyectos**, agrega la carpeta de tu proyecto, o crea uno nuevo desde el **modo simple**.
-4. Pide lo que quieras desde **Claude Code** (escribe «Neutron, …») o desde el panel.
-5. Mira el avance en el **Laboratorio** o en la **oficinita**, y aprueba lo que te sirva.
+3. Neutron se conecta solo con tu IA: **Claude Code**, **Codex** u **OpenCode**. Ábrela después de Neutron y
+   escríbele «Neutron, ¿qué puedes hacer?».
+4. Pide lo que quieras con tus palabras («Neutron, agrega un botón de WhatsApp a mi página»), a tu IA o desde el panel.
+5. Mira el avance en el **Laboratorio** o en la **oficinita**, pruébalo y di «Sirve»: solo entonces llega a tu proyecto.
+
+Dentro de Neutron, **Primeros pasos** (en el menú) lo explica paso a paso, con cómo agregar llaves y otras IAs.
 
 Guía paso a paso: [USO.md](USO.md) · Instalación detallada: [INSTALAR.md](INSTALAR.md)
 
@@ -71,7 +78,8 @@ Guía paso a paso: [USO.md](USO.md) · Instalación detallada: [INSTALAR.md](INS
 ## Lo que necesitas
 
 - **Windows 10 u 11.**
-- **[Claude Code](https://claude.com/claude-code)** con tu cuenta: es quien coordina.
+- **Una IA que coordine**, con tu cuenta: [Claude Code](https://claude.com/claude-code) (recomendado) o
+  [Codex](https://developers.openai.com/codex). Neutron se conecta solo con la que tengas.
 - **[OpenCode](https://opencode.ai)** (gratis): es quien escribe el código. Con su plan **Go** rinde mucho más.
 - El Doctor te avisa de lo demás (Git, Python) y lo puede instalar.
 

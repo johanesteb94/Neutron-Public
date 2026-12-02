@@ -73,10 +73,16 @@ Para promos y videos HTML con nivel de redes sociales actuales, el acabado visua
 
 **El orden (2026-11-23, después de un video «genérico y fuera de límites»):**
 1. `directorio/PROYECTO.md`: qué es el proyecto y si tiene estilo propio.
+1b. Si el video presenta un programa: skill `contar-historias` (la historia y el guion por momentos), no un
+   recorrido de botones.
 2. Skill `direccion-de-arte`: tres conceptos, uno elegido, y el plan plano por plano (el contrato).
 3. Skill `estilos-visuales`: UN estilo (del catálogo o el propio) y sus tokens de `plantillas/estilos/estilos.css`.
 4. El HTML, armado con `plantillas/movimiento/movimiento.js` (Mov) y el kit del estilo; no un motor nuevo.
 5. Skill `control-visual`: `control_visual` sin errores antes de renderizar, y la mirada a los cuadros.
+6. **Sacarlo**: `animacion_html(accion="video"|"gif"|"foto", ruta, ...)` en local, sin GPU. GIF para un chat o
+   un correo (12 fps; `pixelado=true` en pixel art), PNG de un instante para la portada. Las demos de
+   `plantillas/estilos/demos/` (carta 8 bits, afiche en risografía) son el punto de partida para copiar.
+   Fotos o ilustraciones ya hechas: `imagen_libre` (con su crédito), copiadas junto al HTML.
 
 1. **Empezar por el criterio.** Leer `skill/diseno/criterio-visual.md` y `plantillas/movimiento/LEEME.md` antes de dibujar. Escribir una tesis visual breve (qué se muestra, qué lidera y por qué), una idea por pantalla y una zona segura acorde al formato.
 2. **Usar la librería común.** Cargar `plantillas/movimiento/movimiento.js` por ruta relativa desde el HTML y usar sus funciones en vez de crear otra colección de easings, gestores de escena o utilidades de interpolación. No se añaden npm, CDN, fuentes remotas ni otras dependencias. Las firmas y el nombre global se toman de `LEEME.md`; no se inventan.

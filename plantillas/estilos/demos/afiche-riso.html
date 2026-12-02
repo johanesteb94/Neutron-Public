@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Afiche en risografía — demo del estilo risografia</title>
+<link rel="stylesheet" href="../estilos.css">
+<style>
+  #escena { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .capa { position: absolute; inset: 0; }
+  #circulo { position: absolute; width: 760px; height: 760px; border-radius: 50%; background: var(--acento); }
+  #puntos { position: absolute; width: 760px; height: 760px; border-radius: 50%; overflow: hidden; }
+  #puntos > div { position: absolute; inset: -30%; }
+  #banda { position: absolute; left: -200px; width: 1500px; height: 230px; background: var(--acento-2); }
+  #sol { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: var(--amarillo); }
+  #titulo { position: absolute; left: 100px; right: 80px; top: 790px; }
+  .renglon { overflow: hidden; height: 205px; }
+  .renglon > div { font-family: var(--letra-titular); font-weight: 700; font-stretch: 75%; font-size: 220px;
+                   line-height: 205px; color: var(--tinta); letter-spacing: -0.02em; white-space: nowrap; }
+  #datos { position: absolute; left: 104px; top: 1440px; font-family: var(--letra-etiqueta); font-size: 46px;
+           font-weight: 700; color: var(--tinta); letter-spacing: 0.04em; }
+</style>
+</head>
+<body data-estilo="risografia">
+<div id="escena">
+  <div class="fondo-estilo"></div>
+  <div id="mesa" class="capa">
+    <div id="tinta-rosa" class="capa tinta">
+      <div id="circulo"></div>
+      <div id="puntos"><div></div></div>
+    </div>
+    <div id="tinta-azul" class="capa tinta">
+      <div id="banda"></div>
+      <div id="sol"></div>
+    </div>
+    <div id="titulo">
+      <div class="renglon"><div>FERIA</div></div>
+      <div class="renglon"><div>DE LA</div></div>
+      <div class="renglon"><div>CIENCIA</div></div>
+    </div>
+    <div id="datos">SÁBADO 14 · PLAZA CENTRAL · 9 A.M.</div>
+  </div>
+  <div class="textura"></div>
+</div>
+<script src="../estilos.js"></script>
+<script src="../../movimiento/movimiento.js"></script>
+<script>
+(function () {
+  "use strict";
+  var E = window.Estilos, M = window.Mov;
+  var DURACION = 8;
+  var acento2 = getComputedStyle(document.body).getPropertyValue("--acento-2").trim();
+  var $ = function (id) { return document.getElementById(id); };
+  var renglones = document.querySelectorAll(".renglon > div");
+
+  function seek(t) {
+    // Desregistro: cada tinta corrida un poco distinto, cambia 6 veces por segundo.
+    var dRosa = E.hervor(11, t, { amplitud: 3, fps: 6 });
+    var dAzul = E.hervor(29, t, { amplitud: 3, fps: 6 });
+
+    // Tinta rosa: el círculo entra por la derecha como una hoja por la máquina; el semitono lo «revela» encima.
+    var cx = M.interpolar(t, 0.0, 1.1, 1300, 600, "expoOut");
+    $("circulo").style.left = (cx - 380 + dRosa[0]) + "px";
+    $("circulo").style.top = (260 + dRosa[1]) + "px";
+    var trama = E.semitono(M.interpolar(t, 1.0, 3.2, 0, 0.5, "cubicOut"), acento2, { paso: 22, angulo: 75 });
+    var puntos = $("puntos");
+    puntos.style.left = (cx - 380 - 120 + dAzul[0]) + "px";
+    puntos.style.top = (260 + 120 + dAzul[1]) + "px";
+    puntos.firstChild.style.backgroundImage = trama.imagen;
+    puntos.firstChild.style.backgroundSize = trama.tamano;
+    puntos.firstChild.style.transform = trama.giro;
+
+    // Tinta azul: una banda barre en diagonal y un sol amarillo cae con rebote corto.
+    var bx = M.interpolar(t, 0.5, 1.5, -1700, -200, "quartOut");
+    $("banda").style.transform = "translate(" + (bx + dAzul[0]) + "px," + (700 + dAzul[1]) + "px) rotate(-12deg)";
+    var sy = M.interpolar(t, 1.4, 2.2, -200, 300, "backOut");
+    $("sol").style.transform = "translate(" + (180 + dAzul[0]) + "px," + (sy + dAzul[1]) + "px)";
+
+    // Titular: cada renglón sube desde detrás de su máscara, en cascada.
+    for (var i = 0; i < renglones.length; i++) {
+      var t0 = M.escalonar(i, 0.18, 1.6);
+      var y = M.interpolar(t, t0, t0 + 0.7, 105, 0, "expoOut");
+      renglones[i].style.transform = "translateY(" + y + "%)";
+    }
+    var datos = $("datos");
+    datos.style.opacity = M.interpolar(t, 2.8, 3.3, 0, 1, "lineal");
+    datos.style.transform = "translateX(" + M.interpolar(t, 2.8, 3.5, -40, 0, "cubicOut") + "px)";
+
+    // Empuje lento de cámara al final, para que el afiche quieto siga vivo.
+    var z = M.interpolar(t, 3.5, DURACION, 1, 1.05, "lineal");
+    $("mesa").style.transform = "scale(" + z + ")";
+    $("mesa").style.transformOrigin = "50% 45%";
+  }
+
+  window.neutronDuracion = DURACION;
+  window.neutronSeek = function (t) { seek(Math.max(0, Math.min(DURACION, t))); };
+  window.neutronSeek(0);
+  window.neutronListo = true;
+
+  if (/[?&]play\b/.test(location.search)) {
+    var inicio = performance.now();
+    var bucle = function (ahora) { window.neutronSeek(((ahora - inicio) / 1000) % DURACION); requestAnimationFrame(bucle); };
+    requestAnimationFrame(bucle);
+  }
+})();
+</script>
+</body>
+</html>

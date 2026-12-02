@@ -163,9 +163,10 @@ def _palabras() -> list[tuple[str, bool]]:
 def _patron(palabra: str) -> re.Pattern:
     """Coincidencia por palabra completa cuando la palabra es alfanumérica: así una
     palabra no cuenta si está pegada a otras letras (por ejemplo, dentro del nombre de
-    una librería). Los símbolos van tal cual."""
+    una librería). El guion bajo separa: «nombre_config» sí cuenta (así se coló un nombre
+    de proyecto en un comentario, 2026-11-30). Los símbolos van tal cual."""
     if palabra.isalnum():
-        return re.compile(rf"(?<!\w){re.escape(palabra)}(?!\w)", re.IGNORECASE)
+        return re.compile(rf"(?<![^\W_]){re.escape(palabra)}(?![^\W_])", re.IGNORECASE)
     return re.compile(re.escape(palabra), re.IGNORECASE)
 
 

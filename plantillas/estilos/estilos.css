@@ -123,6 +123,46 @@
   --textura: repeating-linear-gradient(0deg, transparent 0 47px, var(--linea) 47px 48px);
 }
 
+/* Pixel 8 bits: paleta de 8 colores, píxel grande, letra 5×7 dibujada con Estilos.textoPixel. */
+[data-estilo="pixel-8bit"] {
+  --fondo: #14112B; --fondo-2: #2A2A5C; --tinta: #F3EFE0; --tenue: #8A8FB8; --acento: #FFC24A; --acento-2: #E8566C;
+  --verde: #4FBF6A; --cielo: #4D9BE6;
+  --linea: rgba(243, 239, 224, .12);
+  --letra-titular: "Cascadia Mono", Consolas, monospace; --letra-texto: "Cascadia Mono", Consolas, monospace;
+  --letra-etiqueta: "Cascadia Mono", Consolas, monospace;
+  --peso-titular: 700; --interletra: 0; --interlinea: 1.1; --radio: 0; --borde: 6px solid #F3EFE0;
+  --sombra: 6px 6px 0 #000000;
+  --sub-fondo: #14112B; --sub-tinta: #F3EFE0; --sub-letra: "Cascadia Mono", Consolas, monospace;
+  --textura: repeating-linear-gradient(0deg, rgba(0, 0, 0, .18) 0 2px, transparent 2px 6px);
+}
+[data-estilo="pixel-8bit"] svg, [data-estilo="pixel-8bit"] img { image-rendering: pixelated; }
+
+/* Risografía: dos o tres tintas planas que se montan (multiply), semitono y desregistro. */
+[data-estilo="risografia"] {
+  --fondo: #F3EEE2; --fondo-2: #ECE5D3; --tinta: #23305E; --tenue: #6B6F8A; --acento: #FF4FA3; --acento-2: #1C7FC4;
+  --amarillo: #FFD23A;
+  --linea: rgba(35, 48, 94, .14);
+  --letra-titular: "Bahnschrift", "Segoe UI", sans-serif; --letra-texto: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --letra-etiqueta: "Bahnschrift", "Segoe UI", sans-serif;
+  --peso-titular: 700; --interletra: -0.01em; --interlinea: 0.92; --radio: 0; --sombra: none;
+  --sub-fondo: #F3EEE2; --sub-tinta: #23305E; --sub-letra: "Bahnschrift", sans-serif;
+  --textura: radial-gradient(rgba(35, 48, 94, .07) 1px, transparent 1.3px) 0 0 / 4px 4px;
+}
+[data-estilo="risografia"] .tinta { mix-blend-mode: multiply; }
+
+/* Collage y stop-motion: fotos libres recortadas con borde rasgado, cinta y movimiento a 12 cuadros. */
+[data-estilo="collage-recortes"] {
+  --fondo: #E6D9BF; --fondo-2: #DCCBA8; --tinta: #1E1A17; --tenue: #6A5F52; --acento: #C8372D; --acento-2: #2F6690;
+  --cinta: rgba(246, 232, 170, .82);
+  --linea: rgba(30, 26, 23, .15);
+  --letra-titular: "Arial Black", "Segoe UI Black", sans-serif;
+  --letra-texto: "Georgia", "Sitka Text", serif; --letra-etiqueta: "Segoe Print", "Segoe UI", cursive;
+  --peso-titular: 900; --interletra: -0.02em; --interlinea: 0.9; --radio: 0;
+  --sombra: 4px 8px 14px rgba(30, 26, 23, .35);
+  --sub-fondo: #FFFFFF; --sub-tinta: #1E1A17; --sub-letra: "Georgia", serif;
+  --textura: radial-gradient(rgba(30, 26, 23, .06) 1px, transparent 1.5px) 0 0 / 7px 7px;
+}
+
 /* ---- Piezas comunes: usan solo tokens ---- */
 html, body { margin: 0; height: 100%; }
 body { background: var(--fondo); color: var(--tinta); font-family: var(--letra-texto); overflow: hidden; }
@@ -144,6 +184,10 @@ body { background: var(--fondo); color: var(--tinta); font-family: var(--letra-t
 [data-estilo="terminal-brutalista"] .subtitulos > span::before { content: "> "; color: var(--acento); }
 [data-estilo="neo-brutalismo-pop"] .subtitulos > span { border: 4px solid #111; box-shadow: 6px 6px 0 #111; }
 [data-estilo="papel-tactil"] .subtitulos > span { box-shadow: 6px 6px 0 rgba(43, 42, 40, .25); }
+[data-estilo="pixel-8bit"] .subtitulos > span { border: 4px solid var(--tinta); box-shadow: 4px 4px 0 #000;
+  border-radius: 0; }
+[data-estilo="risografia"] .subtitulos > span { box-shadow: 4px 3px 0 var(--acento); border-radius: 0; }
+[data-estilo="collage-recortes"] .subtitulos > span { box-shadow: var(--sombra); border-radius: 0; }
 /* Un solo bloque: la línea superior va una vez (en línea, cada renglón la repetía y parecía un subrayado). */
 [data-estilo="plano-tecnico"] .subtitulos > span { border-top: 2px solid var(--tinta); border-radius: 0;
   display: inline-block; }

@@ -6,20 +6,20 @@
 <title>Mirar a la IA local</title>
 <style>
 :root{
-  --fondo:#f5f3ee; --superficie:#ffffff; --superficie-2:#ece8df; --borde:#dad4c8; --texto:#1b2430;
-  --texto-suave:#4f5a68; --acento:#1f5fd1; --sobre-acento:#ffffff; --ok:#1b7046; --aviso:#8f5300; --error:#b42318;
-  --marca:#ffe27a; --foco:#1f5fd1;
+  --fondo:#f6f4ef; --superficie:#ffffff; --superficie-2:#efece5; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff; --ok:#1d7447; --aviso:#875800; --error:#b3261e;
+  --marca:#ffe27a; --foco:#1f5fbf;
 }
 :root[data-tema="noche"]{
-  --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --borde:#344054; --texto:#eef2f7;
-  --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86;
-  --marca:#6b5a12; --foco:#7aa7ff;
+  --fondo:#13151a; --superficie:#1c2028; --superficie-2:#262b36; --borde:#363d4d; --texto:#f2efe9;
+  --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a; --ok:#4cd48b; --aviso:#f5b942; --error:#ff8a80;
+  --marca:#6b5a12; --foco:#79b8ff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-tema="dia"]){
-    --fondo:#141922; --superficie:#1c2330; --superficie-2:#263041; --borde:#344054; --texto:#eef2f7;
-    --texto-suave:#a9b4c3; --acento:#7aa7ff; --sobre-acento:#141922; --ok:#5fd39b; --aviso:#f2be5c; --error:#ff8f86;
-    --marca:#6b5a12; --foco:#7aa7ff;
+    --fondo:#13151a; --superficie:#1c2028; --superficie-2:#262b36; --borde:#363d4d; --texto:#f2efe9;
+    --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a; --ok:#4cd48b; --aviso:#f5b942; --error:#ff8a80;
+    --marca:#6b5a12; --foco:#79b8ff;
   }
 }
 *{box-sizing:border-box}
@@ -98,7 +98,7 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
 <body>
 <main class="marco">
   <header>
-    <h1>👀 Mirar a la IA local investigar</h1>
+    <h1>Mirar a la IA local investigar</h1>
     <p class="suave">La IA local no maneja el navegador: Neutron busca y abre cada página, y le pasa el texto. Aquí ves
       ese mismo texto, lo que la IA subrayó como prueba (en amarillo) y lo que dijo sin que estuviera en la página
       (tachado: Neutron lo descarta).</p>

@@ -134,3 +134,96 @@ def test_listar_es_corto_y_el_detalle_a_pedido(tablero_temporal, monkeypatch):
     completo = anyio.run(servidor_mcp.tablero_ver, abierto)
     assert "detalle largo" in completo and "primera nota" in completo and "x" * 400 in completo
     assert "No hay un #999" in anyio.run(servidor_mcp.tablero_ver, 999)
+
+
+def test_esta_semana_tiene_limite_e_ideas_no_cuenta(tablero_temporal):
+    ids = [tablero.agregar(f"P{n}") for n in range(7)]
+    for i in ids[:tablero.LIMITE_SEMANA]:
+        tablero.mover(i, "semana", "dueno")
+    with pytest.raises(ValueError, match="ya tiene 5"):
+        tablero.mover(ids[5], "semana", "dueno")
+    tablero.cerrar(ids[0], "dueno", "hecha")  # al cerrar una, cabe otra
+    tablero.mover(ids[5], "semana", "dueno")
+    tablero.mover(ids[6], "ideas", "claude")
+    assert [i["id"] for i in tablero.listar(cajon="semana") if i["estado"] == "pendiente"] == ids[1:6]
+    assert tablero.siguiente()["id"] == ids[1]  # primero lo de la semana
+    r = tablero.resumen()
+    assert (r["semana"], r["lista"], r["ideas"]) == (5, 0, 1)
+    with pytest.raises(ValueError, match="solo se mueve lo abierto"):
+        tablero.mover(ids[0], "ideas", "dueno")
+    md = (tablero_temporal / "TABLERO.md").read_text(encoding="utf-8")
+    assert md.index("## Esta semana (5)") < md.index("## Pendiente (0)") < md.index("## Ideas (1)")
+
+
+def test_proyecto_sale_de_la_etiqueta_y_filtra(tablero_temporal, monkeypatch):
+    monkeypatch.setattr(tablero.privacidad, "proyectos", lambda: {"tienda": {}, "agenda": {}, "orquestador": {}})
+    a = tablero.agregar("Saludo al desbloquear", etiqueta="tienda-web")
+    b = tablero.agregar("[agenda] Reorganizar")
+    c = tablero.agregar("Panel nuevo", proyecto="Neutron")
+    assert [i["id"] for i in tablero.listar(proyecto="tienda")] == [a]
+    assert [i["id"] for i in tablero.listar(proyecto="agenda")] == [b]
+    assert [i["id"] for i in tablero.listar(proyecto="neutron")] == [c]
+
+
+def test_quietos_y_revision(tablero_temporal, monkeypatch):
+    from datetime import datetime, timedelta
+    monkeypatch.setattr(tablero, "_archivo_revision", lambda: tablero_temporal / "revision.json")
+    viejo, nuevo, semana = (tablero.agregar(t) for t in ("viejo", "nuevo", "semana"))
+    tablero.mover(semana, "semana", "dueno")
+    futuro = datetime.now() + timedelta(days=30)
+    con = tablero.conectar()
+    hace = (datetime.now() - timedelta(days=40)).isoformat(timespec="seconds")
+    con.execute("UPDATE tablero SET creada = ?, actualizada = ? WHERE id = ?", (hace, hace, viejo))
+    con.execute("UPDATE tablero_notas SET fecha = ? WHERE item_id = ?", (hace, viejo))
+    con.commit()
+    assert [i["id"] for i in tablero.quietos()] == [viejo]          # lo de la semana nunca está «quieto»
+    assert len(tablero.quietos(ahora=futuro)) == 2                   # en un mes, también el nuevo
+    assert tablero.toca_revision()
+    assert tablero.revisar([viejo], "ideas", "dueno") == [f"#{viejo}: ideas"]
+    assert not tablero.quietos() and not tablero.toca_revision()
+    assert tablero.revisar([nuevo], "descartar", "dueno") == [f"#{nuevo}: descartar"]
+    assert tablero.listar(estado="descartada")[0]["id"] == nuevo
+    with pytest.raises(ValueError):
+        tablero.revisar([nuevo], "borrar", "dueno")
+
+
+def test_fusionar_trae_cajon_y_proyecto_y_acepta_el_formato_viejo(tablero_temporal, monkeypatch):
+    monkeypatch.setattr(tablero.privacidad, "proyectos", lambda: {"tienda": {}})
+    datos = {"version": 1, "items": [
+        {"uid": "u1", "titulo": "[tienda] de antes", "detalle": "", "etiqueta": "tienda", "prioridad": 2,
+         "estado": "pendiente", "quien": "", "creada": "2026-11-01T10:00:00", "actualizada": "2026-11-01T10:00:00",
+         "depende_de": [], "notas": []},
+        {"uid": "u2", "titulo": "nuevo", "detalle": "", "etiqueta": "", "prioridad": 2, "estado": "pendiente",
+         "quien": "", "cajon": "semana", "proyecto": "", "creada": "2026-11-02T10:00:00",
+         "actualizada": "2026-11-02T10:00:00", "depende_de": [], "notas": []}]}
+    tablero.fusionar(datos)
+    por = {i["titulo"]: i for i in tablero.listar()}
+    assert por["[tienda] de antes"]["proyecto"] == "tienda" and por["[tienda] de antes"]["cajon"] == ""
+    assert por["nuevo"]["cajon"] == "semana"
+    exportado = {i["uid"]: i for i in tablero.a_json()["items"]}
+    assert exportado["u2"]["cajon"] == "semana"
+
+
+def test_rutas_y_mcp_de_cajones_y_revision(tablero_temporal, monkeypatch):
+    from fastapi.testclient import TestClient
+    from puente import panel
+    monkeypatch.setattr(tablero, "_archivo_revision", lambda: tablero_temporal / "revision.json")
+    monkeypatch.setattr(servidor_mcp, "dentro_de_tarea", lambda: False)
+    c = TestClient(panel.app)
+    for ruta, cuerpo in [("/api/tablero/1/mover", {"cajon": "semana"}),
+                         ("/api/tablero/revision", {"ids": [1], "accion": "ideas"})]:
+        assert c.post(ruta, json=cuerpo).status_code == 403, ruta
+    cab = {"X-Orq": "1", "Origin": "http://127.0.0.1:8000"}
+    assert c.post("/api/tablero", json={"titulo": "una idea", "idea": True, "proyecto": "tienda"}, headers=cab).status_code == 200
+    a = tablero.agregar("A")
+    assert c.post(f"/api/tablero/{a}/mover", json={"cajon": "semana"}, headers=cab).json()["cajon"] == "semana"
+    assert c.post(f"/api/tablero/{a}/mover", json={"cajon": "raro"}, headers=cab).status_code == 400
+    rev = c.get("/api/tablero/revision").json()
+    assert rev["resumen"]["semana"] == 1 and rev["resumen"]["ideas"] == 1 and rev["quietos"] == []
+    assert c.post("/api/tablero/revision", json={"ids": [a], "accion": "seguir"}, headers=cab).json()["hecho"]
+    # MCP: la lista no trae las ideas; estado="ideas" sí, y el filtro por proyecto.
+    texto = anyio.run(servidor_mcp.tablero_listar, "", "")
+    assert "Esta semana 1/5" in texto and "ESTA SEMANA" in texto and "una idea" not in texto
+    assert "una idea" in anyio.run(servidor_mcp.tablero_listar, "ideas", "tienda")
+    assert "Ideas" in anyio.run(servidor_mcp.tablero_mover, a, "ideas", "claude")
+    assert "Nada quieto" in anyio.run(servidor_mcp.tablero_revision, "", "", "claude")

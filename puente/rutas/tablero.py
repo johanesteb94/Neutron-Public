@@ -30,7 +30,8 @@ async def tablero_agregar(request: Request):
     d = await request.json()
     try:
         item_id = tablero.agregar(d.get("titulo", ""), d.get("detalle", ""), d.get("etiqueta", ""),
-                                  d.get("prioridad", 2), d.get("depende_de", ""), autor="dueno")
+                                  d.get("prioridad", 2), d.get("depende_de", ""), autor="dueno",
+                                  proyecto=d.get("proyecto") or None, cajon="ideas" if d.get("idea") else "")
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"id": item_id}
@@ -79,3 +80,34 @@ async def tablero_liberar(id: int, request: Request):
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"ok": True}
+
+
+@router.post("/api/tablero/{id}/mover")
+async def tablero_mover(id: int, request: Request):
+    """A «Esta semana» (máx. 5), a «Ideas» o de vuelta a la lista."""
+    from ..panel import _origen_local
+    _origen_local(request)
+    d = await request.json()
+    try:
+        return tablero.mover(id, d.get("cajon", ""), "dueno")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/api/tablero/revision")
+def tablero_revision():
+    """Los números del tablero y lo que lleva 3 semanas o más quieto, para la revisión semanal."""
+    return {"resumen": tablero.resumen(),
+            "quietos": [{k: i[k] for k in ("id", "titulo", "proyecto", "ultimo")} for i in tablero.quietos()]}
+
+
+@router.post("/api/tablero/revision")
+async def tablero_revisar(request: Request):
+    """La revisión semanal: {ids: [..], accion: ideas | descartar | seguir}."""
+    from ..panel import _origen_local
+    _origen_local(request)
+    d = await request.json()
+    try:
+        return {"hecho": tablero.revisar(d.get("ids") or [], d.get("accion", ""), "dueno")}
+    except ValueError as e:
+        raise HTTPException(400, str(e))

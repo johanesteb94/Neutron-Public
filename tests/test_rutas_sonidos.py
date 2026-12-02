@@ -86,3 +86,27 @@ def test_libre_buscar_y_descargar(cliente, monkeypatch, tmp_path):
     assert r.status_code == 200 and "extra" not in r.json()["resultados"][0]
     d = cliente.post("/api/estudio/libre/descargar", headers=H, json={"id": "x"}).json()
     assert d["nombre"] == "audio_libre/calma-x.mp3" and d["credito"] == "Calma de Ana"
+
+
+def test_imagenes_buscar_y_descargar(cliente, monkeypatch):
+    from puente import imagen_libre as il
+
+    def buscar(consulta, tipo, forma, maximo):
+        assert (tipo, forma) == ("foto", "vertical")
+        return {"consulta_en": "mountain", "traducida": True, "total": 1, "resultados": [
+            {"id": "x", "titulo": "Montaña", "autor": "Ana", "licencia_texto": "CC0", "formato": "jpg", "ancho": 10,
+             "alto": 20, "proveedor": "flickr", "pagina": "https://f/1", "miniatura": "https://t/1", "extra": 1}]}
+
+    def descargar(ident, carpeta):
+        carpeta.mkdir(parents=True, exist_ok=True)
+        (carpeta / "montana-x.jpg").write_bytes(b"\xff\xd8\xff")
+        return {"archivo": str(carpeta / "montana-x.jpg"), "credito": "Montaña de Ana", "aviso": ""}
+
+    monkeypatch.setattr(il, "buscar", buscar)
+    monkeypatch.setattr(il, "descargar", descargar)
+    r = cliente.post("/api/estudio/imagenes/buscar", headers=H,
+                     json={"consulta": "montaña", "tipo": "foto", "forma": "vertical"})
+    assert r.status_code == 200 and "extra" not in r.json()["resultados"][0]
+    d = cliente.post("/api/estudio/imagenes/descargar", headers=H, json={"id": "x"}).json()
+    assert d["nombre"] == "imagen_libre/montana-x.jpg" and d["credito"] == "Montaña de Ana"
+    assert cliente.post("/api/estudio/imagenes/buscar", headers=H, json={"consulta": " "}).status_code == 400

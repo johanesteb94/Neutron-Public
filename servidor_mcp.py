@@ -396,15 +396,21 @@ async def pendientes(detalle: bool = False) -> str:
     aún sin revisar, una por renglón. Úsala al empezar una sesión. El paquete de una (objetivo, resultado,
     verificación, bitácora) con estado_tarea(n); detalle=True los trae todos (caro: miles de tokens)."""
     paquetes = await anyio.to_thread.run_sync(laboratorio.pendientes)
+    try:  # la revisión semanal del tablero (2026-11-30): una línea, solo cuando toca
+        revision = (f"\nTablero: toca la revisión semanal ({len(tablero.quietos())} quieto(s)) → tablero_revision()."
+                    if tablero.toca_revision() else "")
+    except Exception:  # noqa: BLE001 — el aviso nunca tumba pendientes()
+        revision = ""
     if not paquetes:
-        return "Nada pendiente para Claude."
+        return "Nada pendiente para Claude." + revision
     if detalle:
         return "\n\n---\n\n".join(_texto_paquete(p) for p in paquetes)
     respuestas = sum(p["modo"] == "informacion" for p in paquetes)
     return (f"{len(paquetes)} pendiente(s). El paquete de uno: estado_tarea(n).\n"
             + "\n".join(_linea_pendiente(p) for p in paquetes)
             + (f"\nLas respuestas a pedidos del dueño salen de aquí al revisarlas: registrar_resultado(n, "
-               f"'correcta') si ya no hace falta nada ({respuestas} esperando)." if respuestas else ""))
+               f"'correcta') si ya no hace falta nada ({respuestas} esperando)." if respuestas else "")
+            + revision)
 
 
 @herramienta
@@ -887,6 +893,21 @@ async def llamados_recientes(limite: int = 20) -> str:
 
 
 @herramienta
+async def estadisticas_publicas(tomar_ahora: bool = False) -> str:
+    """Estadísticas del repositorio público de Neutron: descargas del instalador por release, estrellas, forks y, con
+    el GitHub CLI con sesión, visitas, clones y de dónde llegan. La app guarda una toma por semana sola (repo en
+    equipo.yaml: estadisticas_publicas.repo); con tomar_ahora=True guarda una ahora. Muestra la última y cuánto
+    cambió desde la anterior. Solo lee GitHub."""
+    from puente import estadisticas_publicas as ep
+
+    def hacer():
+        if tomar_ahora:
+            ep.guardar(ep.tomar())
+        return ep.texto()
+    return await anyio.to_thread.run_sync(hacer)
+
+
+@herramienta
 async def agentes() -> str:
     """El directorio de agentes de Neutron: quién es quién (vigilantes, cuaderno de lecciones, preparador de encargos,
     asesores web, revisor de páginas, auditor, guía), con qué modelo, si corre en este equipo o en la nube, cuándo
@@ -1239,7 +1260,9 @@ def _texto_tablero(items: list[dict], completo: bool = True) -> str:
         deps = [d for d in str(i.get("depende_de") or "").split(",") if d.strip()]
         espera = f" · espera a {', '.join('#' + d for d in deps)}" if deps else ""
         titulo = i["titulo"] if completo else i["titulo"][:90]
-        lineas.append(f"#{i['id']} {etq}{titulo} · {i['estado']} · {i.get('quien') or 'sin asignar'}"
+        cajon = {"semana": " · ESTA SEMANA", "ideas": " · idea"}.get(i.get("cajon") or "", "")
+        proy = f" · {i['proyecto']}" if i.get("proyecto") else ""
+        lineas.append(f"#{i['id']} {etq}{titulo} · {i['estado']}{cajon}{proy} · {i.get('quien') or 'sin asignar'}"
                       f" · prioridad {i.get('prioridad')}{espera}")
         notas = i.get("notas", [])
         if completo:
@@ -1254,21 +1277,61 @@ def _texto_tablero(items: list[dict], completo: bool = True) -> str:
     return "\n".join(lineas)
 
 
-ABIERTOS = ("pendiente", "tomada", "bloqueada")
+ABIERTOS = tablero.ABIERTOS
+
+
+def _cabeza_tablero() -> str:
+    r = tablero.resumen()
+    linea = (f"Esta semana {r['semana']}/{r['limite_semana']} · lista {r['lista']} · ideas {r['ideas']} · "
+             f"últimas 4 semanas: {r['creados_28_dias']} creados, {r['cerrados_28_dias']} cerrados")
+    if r["toca_revision"]:
+        linea += f"\nToca la revisión semanal: {r['quietos']} quieto(s) hace 3 semanas o más → tablero_revision()."
+    return linea
 
 
 @herramienta
-async def tablero_listar(estado: str = "") -> str:
-    """El tablero de trabajo compartido entre Claude, OpenCode, la API y el dueño, un pendiente por
-    renglón con su última nota. 'estado': pendiente, tomada, hecha, bloqueada, descartada o «todos»
-    (vacío = los abiertos). El detalle y todas las notas de uno: tablero_ver(id)."""
+async def tablero_listar(estado: str = "", proyecto: str = "") -> str:
+    """El tablero de trabajo compartido entre Claude, OpenCode, la API y el dueño, un pendiente por renglón con su
+    última nota: primero «Esta semana» (máx. 5, lo que se está cerrando), luego la lista. Las «Ideas» no salen (no
+    son deuda): estado="ideas" las muestra. 'estado': pendiente, tomada, hecha, bloqueada, descartada, ideas o
+    «todos» (vacío = los abiertos sin ideas). 'proyecto': neutron o el nombre de un proyecto registrado (vacío = todos). El detalle y todas
+    las notas de uno: tablero_ver(id)."""
+    filtro = proyecto or None
     if estado == "todos":
-        items = tablero.listar(None)
+        items = tablero.listar(None, filtro)
+    elif estado == "ideas":
+        items = [i for i in tablero.listar(None, filtro, "ideas") if i["estado"] in ABIERTOS]
     elif estado:
-        items = tablero.listar(estado)
+        items = tablero.listar(estado, filtro)
     else:
-        items = [i for i in tablero.listar(None) if i["estado"] in ABIERTOS]
-    return _texto_tablero(items, completo=False) + "\nEl detalle y las notas de uno: tablero_ver(id)."
+        items = [i for i in tablero.listar(None, filtro) if i["estado"] in ABIERTOS and i.get("cajon") != "ideas"]
+    return (_cabeza_tablero() + "\n" + _texto_tablero(items, completo=False)
+            + "\nEl detalle y las notas de uno: tablero_ver(id).")
+
+
+@herramienta
+async def tablero_mover(id: int, cajon: str, autor: str = "claude") -> str:
+    """Pasa un pendiente abierto a «semana» (Esta semana: máx. 5; para meter otro hay que cerrar o sacar uno),
+    a «ideas» (no cuenta como deuda) o a «lista» (la lista normal). Qué entra a la semana lo decide el dueño."""
+    item = tablero.mover(id, "" if cajon in ("lista", "") else cajon, autor)
+    return f"#{id} ahora en {({'semana': 'Esta semana', 'ideas': 'Ideas'}).get(item['cajon'] or '', 'la lista')}."
+
+
+@herramienta
+async def tablero_revision(ids: str = "", accion: str = "", autor: str = "claude") -> str:
+    """La revisión semanal del tablero. Sin ids: lo que lleva 3 semanas o más quieto (sin notas ni cambios), para
+    proponérselo al dueño. Con ids (separados por coma) y accion: «ideas» (pasar a Ideas), «descartar» o «seguir»
+    (sigue en la lista y sale de los quietos). Descartar o pasar a Ideas lo decide el dueño: aplícalo con su
+    respuesta, no por tu cuenta."""
+    if not ids:
+        quietos = tablero.quietos()
+        if not quietos:
+            return "Nada quieto: todo lo de la lista se movió en las últimas 3 semanas."
+        return (f"{len(quietos)} quieto(s) desde hace 3 semanas o más:\n"
+                + "\n".join(f"#{i['id']} {i['titulo'][:90]} · {i.get('proyecto') or 'neutron'} · último movimiento "
+                            f"{i['ultimo']}" for i in quietos)
+                + "\nPropónselos al dueño: tablero_revision(ids, 'ideas'|'descartar'|'seguir').")
+    return "\n".join(tablero.revisar([x for x in ids.split(",") if x.strip()], accion, autor))
 
 
 @herramienta
@@ -1548,6 +1611,73 @@ async def control_visual(proyecto: str, ruta: str, ancho: int = 1080, alto: int 
 
 
 @herramienta
+async def animacion_html(accion: str = "video", ruta: str = "", proyecto: str = "", salida: str = "",
+                         t: float = 0.0, fps: int = 0, ancho: int = 1080, alto: int = 1920, ancho_final: int = 540,
+                         desde: float = 0.0, hasta: float = 0.0, pixelado: bool = False, voz: str = "",
+                         musica: str = "", subtitulos: str = "") -> str:
+    """Saca una animación HTML (contrato de video-por-codigo: neutronDuracion + neutronSeek) como MP4, GIF o PNG, en
+    LOCAL (Playwright y FFmpeg; sin GPU ni red: la página no puede cargar nada de internet). «video»: MP4 (fps 30 por
+    omisión; opcional 'voz', 'musica' y 'subtitulos' .srt). «gif»: GIF que se repite para un chat o un correo (fps 12,
+    'ancho_final' 540 px; 'pixelado'=true para pixel art: sin suavizar ni tramar; tope 20 s; 'desde'/'hasta' para un
+    trozo). «foto»: PNG del instante 't' (miniatura, portada, afiche). 'ruta': el .html, relativa a la carpeta del
+    'proyecto' (o absoluta dentro de Neutron si no hay proyecto: p. ej. plantillas/estilos/demos/carta-8bit.html).
+    'ancho'×'alto' es el tamaño de diseño de la página (1080×1920 vertical; 1920×1080 horizontal). 'salida' por
+    omisión en datos/estudio/animaciones (se ve en el Estudio). Antes de renderizar, control_visual."""
+    from puente import html_a_video as hv
+
+    if proyecto:
+        exigir_para_cliente(proyecto)
+        conf = proyectos().get(proyecto)
+        if not conf:
+            return f"No conozco el proyecto «{proyecto}»."
+        base = Path(conf["ruta_abs"]).resolve()
+    else:
+        base = RAIZ.resolve()
+    candidato = Path(ruta)
+    archivo = (candidato if candidato.is_absolute() else base / candidato).resolve()
+    if not archivo.is_relative_to(base):
+        return f"RECHAZADO: «{ruta}» queda fuera de {'la carpeta del proyecto' if proyecto else 'Neutron'}."
+    if not archivo.is_file() or archivo.suffix.lower() != ".html":
+        return f"No existe la página «{ruta}» (.html)."
+    extension = {"video": ".mp4", "gif": ".gif", "foto": ".png"}.get(accion)
+    if not extension:
+        return "accion: «video», «gif» o «foto»."
+    destino = Path(salida) if salida else RAIZ / "datos" / "estudio" / "animaciones" / (archivo.stem + extension)
+    if destino.suffix.lower() != extension:
+        return f"La salida de «{accion}» tiene que terminar en {extension}."
+    destino.parent.mkdir(parents=True, exist_ok=True)
+
+    def correr():
+        if accion == "foto":
+            return hv.foto(archivo, destino, t=t, ancho=int(ancho), alto=int(alto))
+        if accion == "gif":
+            return hv.gif(archivo, destino, fps=int(fps or 12), ancho=int(ancho), alto=int(alto),
+                          ancho_final=int(ancho_final), desde=desde, hasta=hasta or None, pixelado=pixelado)
+        return hv.armar(archivo, destino, fps=int(fps or 30), voz=voz or None, musica=musica or None,
+                        srt=subtitulos or None)
+
+    with llamados.llamado("Render de animaciones", f"{accion}: {archivo.name}") as nota:
+        try:
+            r = await anyio.to_thread.run_sync(correr)
+        except ValueError as e:
+            nota["estado"] = "fallo"
+            return f"No salió: {e}"
+        if not r.get("ok"):
+            nota["estado"] = "fallo"
+            return f"No salió: {r.get('error') or 'error desconocido'}"
+        nota["resultado"] = destino.name
+    import json
+    if destino.resolve().is_relative_to((RAIZ / "datos" / "estudio").resolve()):
+        (destino.parent / (destino.name + ".json")).write_text(json.dumps(
+            {"titulo": archivo.stem.replace("-", " "), "descripcion": f"{accion} de {archivo.name}",
+             "herramienta": "animacion_html"}, ensure_ascii=False, indent=2), encoding="utf-8")
+    peso = f"{destino.stat().st_size / 1024:,.0f} KB" if destino.is_file() else "?"
+    extra = (f" · {r['cuadros']} cuadros" if "cuadros" in r else "") + (
+        f" · {r['segundos']} s de render" if r.get("segundos") else "")
+    return f"Listo: {destino} ({peso}{extra})."
+
+
+@herramienta
 async def leer_web(url: str, proyecto: str = "", max_caracteres: int = 20000) -> str:
     """Lee una página web PÚBLICA y devuelve su texto limpio, por ejemplo para construir algo a
     partir de un ejemplo de la web. No abre direcciones de esta máquina ni de la red local. Con
@@ -1785,6 +1915,42 @@ async def audio_libre(accion: str = "buscar", consulta: str = "", tipo: str = ""
 
 
 @herramienta
+async def imagen_libre(accion: str = "buscar", consulta: str = "", tipo: str = "", forma: str = "",
+                       licencias: str = "", maximo: int = 10, id: str = "", carpeta: str = "",
+                       proyecto: str = "") -> str:
+    """Imágenes YA HECHAS con licencia abierta desde Openverse (Flickr, Wikimedia, StockSnap…): fotos, ilustraciones
+    y SVG para videos, presentaciones y páginas, en cualquier equipo y sin GPU. «buscar»: 'consulta' en español o
+    inglés (un modelo local la traduce); 'tipo' foto|ilustracion|arte; 'forma' vertical|horizontal|cuadrada;
+    'licencias' por omisión cc0,pdm,by; by-sa solo si se pide; NC y ND nunca. «descargar»: 'id' de la búsqueda; queda
+    en 'carpeta' (por omisión datos/estudio/imagen_libre, se ve en el Estudio) con su ficha y su crédito en
+    CREDITOS.md. El archivo se reconoce por sus bytes y un SVG con código (scripts, on…, enlaces de fuera) se rechaza.
+    Límite de Openverse sin cuenta: 100 consultas por minuto y 1000 por día. Lo que se busca sale a internet: si es de
+    un proyecto solo_local, pasa 'proyecto' y se negará."""
+    from puente import imagen_libre as il
+    if proyecto:
+        exigir_nube(proyecto)
+    lic = tuple(x for x in licencias.replace(" ", "").split(",") if x) or il.POR_OMISION
+    try:
+        if accion == "buscar":
+            with llamados.llamado("Buscador de imágenes libres", f"buscar: {consulta[:80]}") as nota:
+                r = await anyio.to_thread.run_sync(lambda: il.buscar(consulta, tipo, forma, lic, int(maximo)))
+                nota["resultado"] = f"{len(r['resultados'])} resultados"
+            return il.texto_busqueda(r)
+        if accion == "descargar":
+            destino = Path(carpeta) if carpeta else RAIZ / "datos" / "estudio" / "imagen_libre"
+            d = await anyio.to_thread.run_sync(lambda: il.descargar(id, destino, lic))
+            f = d["ficha"]
+            return (f"🖼 Descargada: {d['archivo']}\n«{f['titulo']}» de {f['autor']} · {f['licencia_texto']} · "
+                    f"{d['formato'].upper()}"
+                    + (f" {f['ancho']}×{f['alto']}" if f["ancho"] and f["alto"] else "")
+                    + f"\nCrédito (ya está en {Path(d['archivo']).parent / 'CREDITOS.md'}): {d['credito']}"
+                    + (f"\n⚠ {d['aviso']}" if d["aviso"] else ""))
+    except il.ErrorOpenverse as e:
+        return f"Openverse: {e}"
+    return "accion: «buscar» o «descargar»."
+
+
+@herramienta
 async def datos_abiertos(accion: str = "buscar", texto: str = "", id: str = "", select: str = "", where: str = "",
                          group: str = "", order: str = "", limite: int = 50, campo_grupo: str = "",
                          campo_valor: str = "", top: int = 15, guardar_como: str = "") -> str:
@@ -1911,12 +2077,16 @@ async def tablero_siguiente(quien: str) -> str:
 
 @herramienta
 async def tablero_agregar(titulo: str, detalle: str = "", etiqueta: str = "", prioridad: int = 2,
-                          depende_de: str = "", autor: str = "claude") -> str:
-    """Agrega un pendiente al tablero. 'prioridad': 1 alta, 2 media, 3 baja. 'depende_de': ids
-    separados por coma que deben estar hechas antes de poder tomarla. 'autor'/'quien' son texto
-    libre (claude, opencode, dueno, api-claude…). Devuelve el número del pendiente."""
-    item_id = tablero.agregar(titulo, detalle, etiqueta, prioridad, depende_de, autor)
-    return f"Tablero #{item_id} agregado: {titulo}."
+                          depende_de: str = "", autor: str = "claude", proyecto: str = "",
+                          idea: bool = False) -> str:
+    """Agrega un pendiente al tablero. Antes, tablero_buscar: si el tema ya tiene tarjeta, una nota en ella
+    (tablero_nota) en vez de otra tarjeta. 'prioridad': 1 alta, 2 media, 3 baja. 'depende_de': ids separados por
+    coma que deben estar hechas antes de poder tomarla. 'proyecto': neutron (vacío) o el nombre de un proyecto registrado (si no, sale
+    de la etiqueta). idea=True la deja en «Ideas»: lo que nadie pidió o no tiene siguiente paso claro va ahí, no a la
+    lista. 'autor'/'quien' son texto libre (claude, opencode, dueno, api-claude…). Devuelve su número."""
+    item_id = tablero.agregar(titulo, detalle, etiqueta, prioridad, depende_de, autor,
+                              proyecto=proyecto or None, cajon="ideas" if idea else "")
+    return f"Tablero #{item_id} agregado{' a Ideas' if idea else ''}: {titulo}."
 
 
 @herramienta

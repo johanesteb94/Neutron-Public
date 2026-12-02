@@ -613,7 +613,7 @@ def _lanzados_bat(repo: Path, listado: list, archivos: list) -> dict:
 
 
 def _modulos(archivos: list) -> dict:
-    """Nombre importable -> ruta: 'lesli_config' y 'paquete.modulo' (y 'paquete' para su __init__.py)."""
+    """Nombre importable -> ruta: 'mi_config' y 'paquete.modulo' (y 'paquete' para su __init__.py)."""
     salida = {}
     for ruta in archivos:
         punto = ruta[:-3].replace("/", ".")
@@ -680,7 +680,7 @@ def _descripciones(repo: Path, archivos: list) -> dict:
             doc = ""
         if doc.strip():
             salida[ruta] = doc.strip().splitlines()[0][:110]
-    # «lesli_desercion.py — Ausentismo…»: el nombre ya va delante en el árbol.
+    # «informe.py — Resumen…»: el nombre ya va delante en el árbol.
     return {r: re.sub(r"^" + re.escape(r.rsplit("/", 1)[-1]) + r"\s*[—–-]+\s*", "", t, flags=re.I) or t
             for r, t in salida.items()}
 

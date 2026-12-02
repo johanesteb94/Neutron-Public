@@ -194,6 +194,11 @@ def _fijos() -> list[dict]:
         _agente("Buscador de audio libre", "🎵", "Busco música y sonidos que se pueden usar dando crédito (Openverse) "
                 "y guardo el crédito de cada uno por ti.", "", "este equipo (lee internet)",
                 "a pedido (Estudio o audio_libre)"),
+        _agente("Buscador de imágenes libres", "🖼", "Busco fotos, ilustraciones y dibujos SVG que se pueden usar "
+                "dando crédito (Openverse), reviso que el archivo sea de verdad una imagen y guardo su crédito.", "",
+                "este equipo (lee internet)", "a pedido (Estudio o imagen_libre)"),
+        _agente("Render de animaciones", "🎞", "Convierto una animación hecha con código en video, GIF o imagen, "
+                "aquí mismo y sin internet.", "", "este equipo", "a pedido (animacion_html)"),
     ]
 
 
