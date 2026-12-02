@@ -8,9 +8,9 @@ Tú pides con tus palabras; las IAs trabajan en una copia aparte; tú ves todo y
 Doble clic en `NeutronSetup-….exe`, siguiente, siguiente. No pide permisos de administrador. Al abrirlo,
 el **Doctor** te dice qué le falta a tu equipo y cómo conseguirlo.
 
-[![Ver el video de presentación (1 minuto)](medios/video-portada.jpg)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)
+[![Ver el video de presentación (1 minuto)](medios/video-portada.jpg)](medios/neutron-presentacion.mp4)
 
-▶ **[Ver el video de presentación (1 minuto, con voz y subtítulos)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-presentacion.mp4)**
+▶ **[Ver el video de presentación (1 minuto, con voz y subtítulos)](medios/neutron-presentacion.mp4)**
 — hecho por el propio Neutron, en un computador, sin servicios de video en la nube.
 
 ![La oficinita de Neutron: los ayudantes trabajando](medios/oficinita.gif)
@@ -37,9 +37,9 @@ Además: un **modo simple** para empezar sin saber nada, un **tablero** de pendi
 
 ## ¿Cómo se usa?
 
-[![Primeros pasos: cómo empezar y usarlo con Claude (40 segundos)](medios/primeros-pasos-portada.jpg)](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-primeros-pasos.mp4)
+[![Primeros pasos: cómo empezar y usarlo con Claude (40 segundos)](medios/primeros-pasos-portada.jpg)](medios/neutron-primeros-pasos.mp4)
 
-▶ **[Ver «Primeros pasos» (40 segundos): cómo empezar y cómo pedirle algo a Claude](https://github.com/johanesteb94/Neutron-Public/releases/latest/download/neutron-primeros-pasos.mp4)**
+▶ **[Ver «Primeros pasos» (40 segundos): cómo empezar y cómo pedirle algo a Claude](medios/neutron-primeros-pasos.mp4)**
 
 1. Instala Neutron (arriba) y ábrelo.
 2. En **Doctor**, sigue lo que marque en rojo (por ejemplo, instalar OpenCode).
