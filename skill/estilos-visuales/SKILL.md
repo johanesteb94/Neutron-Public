@@ -1,6 +1,7 @@
 ---
 name: estilos-visuales
 description: Catálogo de estilos visuales con nombre para videos, animaciones y presentaciones hechas por código (editorial suizo, terminal brutalista, papel táctil, bento kinético, plano técnico, neo-brutalismo pop, isométrico, dibujo a mano, pixel 8 bits, risografía, collage y stop-motion) o el estilo PROPIO de un proyecto. Cada estilo trae paleta, tipografías del sistema, formas, texturas, movimiento, cámara, subtítulos y lo prohibido, y usa el kit determinista de plantillas/estilos. Usar cuando se pida un estilo, «que se vea como…», «dale un estilo», un video o una presentación que no se vea genérica, o cuando direccion-de-arte elija estilo.
+disable-model-invocation: true
 ---
 
 # Estilos visuales

@@ -13,6 +13,11 @@ Tres skills trabajan juntas; esta es la que manda dentro de Neutron:
 | `ui-ux-pro-max` | Los **datos**: estilos, paletas, tipografías, guías de UX y accesibilidad por tipo de producto | `python "$HOME/.claude/skills/ui-ux-pro-max/scripts/search.py" "<qué es>" --design-system` (y `--domain ux`, `--domain color`…). Sin red |
 | `diseno` (esta) | Las **reglas de Neutron**: quién lo usa, qué no puede cargar, cómo se comprueba | Siempre, encima de las otras dos |
 
+**Esta es la única de las tres en el listado de skills** (2026-12-02, idea de OmniSkill): `frontend-design` y
+`ui-ux-pro-max` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas tú en
+`<carpeta de esta skill>/../frontend-design/SKILL.md` y `<carpeta de esta skill>/../ui-ux-pro-max/SKILL.md`
+cuando llegues a su paso (o se llaman a mano con `/nombre`).
+
 Lo que diga `ui-ux-pro-max` es una **propuesta**, no una orden: su buscador sugiere patrones de *landing page* aunque
 se trate de una app, y fuentes de Google que aquí no se cargan. Se toma lo que sirve y se dice qué se descartó.
 

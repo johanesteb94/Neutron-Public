@@ -23,15 +23,19 @@ falso). Debe ofrecer:
 """
 
 import json
+import os
 import random
 import re
 import threading
 import time
 import unicodedata
 from datetime import date, datetime
+from pathlib import Path
+
+import yaml
 
 from .config import BANDEJA, CONFIG, DATOS, RAIZ
-from .privacidad import exigir_nube
+from .privacidad import EQUIPO_YAML, exigir_nube
 from .registro import conectar, registrar_consulta
 
 # Ritmo y tiempos. Se pueden ajustar en config/orquestador.yaml (asesores_web.*).
@@ -537,6 +541,46 @@ def cambiar_tipo(clave: str, tipo: str) -> None:
                                   tipo, str(a.get("cuadro") or ""))
             return
     raise ValueError("Ese asesor no es tuyo (no está en datos/asesores.json).")
+
+
+def encender(archivo: Path | None = None) -> None:
+    """Enciende el navegador de asesores EN ESTE EQUIPO: `asesores_web.activo: true` en equipo.yaml (2026-12-02: en un
+    equipo recién instalado no hay equipo.yaml, venía apagado y el panel escondía la tarjeta sin decir cómo
+    encenderlo). Solo cambia esa línea (o agrega el bloque al final); lo demás y sus comentarios quedan igual. Vale al
+    momento: activo() lee CONFIG en cada llamada."""
+    archivo = archivo or EQUIPO_YAML
+    crudo = archivo.read_bytes() if archivo.is_file() else b""
+    texto = crudo.decode("utf-8-sig").replace("\r\n", "\n")
+    antes = yaml.safe_load(texto) or {}
+    if not isinstance(antes, dict) or not isinstance(antes.get("asesores_web") or {}, dict):
+        raise RuntimeError("equipo.yaml no tiene la forma esperada; no se cambió nada.")
+    lineas = texto.splitlines()
+    i = next((j for j, linea in enumerate(lineas) if re.match(r"asesores_web\s*:\s*(#.*)?$", linea)), None)
+    if i is None:
+        while lineas and not lineas[-1].strip():
+            lineas.pop()
+        lineas += ([""] if lineas else []) + ["asesores_web:", "  activo: true  # lo encendió la persona desde el panel"]
+    else:
+        fin = i + 1
+        while fin < len(lineas) and (not lineas[fin].strip() or lineas[fin][:1] in " \t"):
+            fin += 1
+        hijas = [j for j in range(i + 1, fin) if lineas[j].strip() and not lineas[j].lstrip().startswith("#")]
+        sangria = (re.match(r"\s*", lineas[hijas[0]]).group(0) if hijas else "") or "  "
+        k = next((j for j in hijas if re.match(re.escape(sangria) + r"activo\s*:", lineas[j])), None)
+        if k is not None:
+            lineas[k] = sangria + "activo: true"
+        else:
+            lineas.insert(i + 1, sangria + "activo: true")
+    nuevo = "\n".join(lineas) + "\n"
+    despues = yaml.safe_load(nuevo) or {}
+    esperado = dict(antes)
+    esperado["asesores_web"] = {**(antes.get("asesores_web") or {}), "activo": True}
+    if despues != esperado:
+        raise RuntimeError("equipo.yaml quedaría mal formado; no se cambió nada.")
+    tmp = archivo.with_name(archivo.name + ".tmp")
+    tmp.write_text(nuevo, encoding="utf-8", newline="\r\n" if b"\r\n" in crudo else "\n")
+    os.replace(tmp, archivo)
+    CONFIG.setdefault("asesores_web", {})["activo"] = True
 
 
 # Cargar los asesores del dueño en PLATAFORMAS, sin pisar claves existentes (las del código y la config).

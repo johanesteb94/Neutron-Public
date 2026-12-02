@@ -1,6 +1,7 @@
 ---
 name: contar-historias
 description: Contar la HISTORIA de un programa o una app en video por código, en vez de un instructivo o una presentación de funciones. Una persona con un problema, un momento de cambio y el programa como ayuda, en el estilo que pida el tono (papel, pixel, risografía, collage, pizarra…). Usar cuando pidan «un video de mi programa», «cuenta la historia de…», «que no parezca un tutorial», «un video para presentar la app en un evento», «algo que emocione»; antes de direccion-de-arte y video-por-codigo. Sirve para los proyectos que construye Neutron.
+disable-model-invocation: true
 ---
 
 # Contar historias de programas

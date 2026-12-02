@@ -1,6 +1,7 @@
 ---
 name: direccion-de-arte
 description: Dirección de arte y composición ANTES de animar: decidir el concepto, el estilo y cómo se compone cada plano de un video, una animación o una presentación, para que no parezca hecho por aficionado ni una diapositiva. Usar cuando se pida un video, una animación, un explicador, un opener, una presentación o una pieza visual; cuando la persona diga «se ve genérico», «parece PowerPoint», «parece de aficionado» o «dale estilo»; y siempre antes de video-por-codigo. Trabaja con estilos-visuales (el catálogo) y control-visual (el chequeo).
+disable-model-invocation: true
 ---
 
 # Dirección de arte

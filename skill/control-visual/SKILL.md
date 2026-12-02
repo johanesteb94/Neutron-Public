@@ -1,6 +1,7 @@
 ---
 name: control-visual
 description: Revisar una animación o un video HTML (contrato de video-por-codigo) ANTES de renderizarlo, y su resultado después, para que no salga con textos fuera de límites, cortados, encimados, sin contraste, con demasiado texto o con aspecto de diapositiva. Usar siempre antes de html_a_video o de entregar un video, una presentación o una animación; cuando digan «se sale de la pantalla», «se ve cortado», «fuera de límites», «detalles mal hechos»; y como criterio verificable en cada encargo visual.
+disable-model-invocation: true
 ---
 
 # Control visual

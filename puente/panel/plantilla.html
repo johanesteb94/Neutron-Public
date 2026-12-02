@@ -208,7 +208,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           <input class="buscar" id="asesorUrl" type="url" placeholder="https://chat.ejemplo.com/" required style="flex:2">
           <button class="btn primary" type="submit">Agregar mi IA</button>
         </form>
-        <p class="sub" style="margin-top:2px">¿Usas otra IA en la web? Pega su dirección: Neutron la abre en una pestaña para que inicies sesión una vez y luego puede preguntarle. Funciona con casi cualquier chat; si una no responde bien, quítala.</p>
+        <p class="sub" id="asesorNuevoAyuda" style="margin-top:2px">¿Usas otra IA en la web? Pega su dirección: Neutron la abre en una pestaña para que inicies sesión una vez y luego puede preguntarle. Funciona con casi cualquier chat; si una no responde bien, quítala.</p>
         <p class="sub" style="margin-top:10px">⚠ Es tu cuenta y tus términos de uso: úsalo con moderación. Nunca un proyecto <b>solo_local</b>. Si pide iniciar sesión o aparece un CAPTCHA, Neutron se detiene y te avisa; nunca lo resuelve.</p>
       </div>
       <script>
@@ -219,8 +219,14 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         async function cargar(){
           try{
             const d=await (await fetch("/api/asesores_web/estado")).json();
-            if(!d.activo){card.hidden=true;return}
             card.hidden=false;
+            const form=document.getElementById("asesorNuevo");
+            if(!d.activo){
+              est.textContent="apagados en este equipo";form.hidden=true;document.getElementById("asesorNuevoAyuda").hidden=true;
+              bot.innerHTML=`<p class="sub" style="margin:0 0 8px;flex-basis:100%">Vienen apagados en cada equipo nuevo: enciéndelos si quieres que Claude u OpenCode les pregunten a tus IAs de la web con tu cuenta. Es tu decisión, en cada equipo.</p><button class="btn primary" data-encender="1">Encender asesores</button>`;
+              return;
+            }
+            form.hidden=false;document.getElementById("asesorNuevoAyuda").hidden=false;
             if(!d.disponible){est.textContent=d.mensaje||"no disponible";bot.innerHTML="";return}
             est.textContent="disponible · inicia sesión una vez";
             bot.innerHTML=`<button class="btn primary" data-asesor="" title="Todas las pestañas, cada una en su página o en su inicio de sesión">Abrir el navegador</button> `+d.plataformas.map(p=>
@@ -229,6 +235,11 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
           }catch(e){card.hidden=true}
         }
         bot.addEventListener("click",async function(e){
+          if(e.target.closest("[data-encender]")){
+            try{await post("/api/asesores_web/encender",{});toast("Listo: asesores encendidos. Abre el navegador e inicia sesión una vez en cada IA.");cargar();}
+            catch(err){toast("No se pudo: "+err.message)}
+            return;
+          }
           const q=e.target.closest("[data-quitar]");
           if(q){
             if(!confirm("¿Quitar «"+q.dataset.nombre+"» de tus asesores? Tu sesión en esa página no se borra."))return;

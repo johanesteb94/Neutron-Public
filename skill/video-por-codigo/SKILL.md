@@ -1,6 +1,7 @@
 ---
 name: video-por-codigo
 description: Hacer animaciones y videos cortos POR CÓDIGO en este equipo, sin nube, con HVE (renderizador WebGPU) y FFmpeg a través de la herramienta MCP video_local de Neutron. Usar cuando se pida «haz una animación», «un video de N segundos», «un loop», «un GIF», «presenta el logo», «muestra cómo funciona X en video»; o para explicadores de un proyecto. No es para video generado por IA a partir de texto ni para editar video grabado.
+disable-model-invocation: true
 ---
 
 # Video por código

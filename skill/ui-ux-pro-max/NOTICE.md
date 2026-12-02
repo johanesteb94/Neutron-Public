@@ -11,3 +11,5 @@ Cambios de Neutron (2026-11-15):
 Revisado antes de traerla: los scripts usan solo la biblioteca estándar, no abren red ni procesos y solo escriben con
 `--persist` o `--preview` (en `design-system/` o en `--output-dir`). Las vistas previas que genera cargan Google
 Fonts: en Neutron se usan fuentes del sistema (ver skill diseno).
+
+- 2026-12-02: `disable-model-invocation: true` en la cabecera de SKILL.md (se lee desde la skill `diseno`, no se carga sola).

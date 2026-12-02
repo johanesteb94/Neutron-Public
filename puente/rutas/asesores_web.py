@@ -37,10 +37,22 @@ def estado():
         p["propio"] = p.get("id") in propias
     return {
         "disponible": nav is not None,
-        "activo": nav.activo() if nav is not None else False,
+        "activo": asesores_web.NavegadorAsesores.activo(),
         "plataformas": plataformas,
         "mensaje": "" if nav is not None else MSG_SIN_APP,
     }
+
+
+@router.post("/api/asesores_web/encender")
+async def encender(request: Request):
+    """Enciende los asesores en este equipo (equipo.yaml). Es decisión de la persona: solo desde el panel local."""
+    from ..panel import _origen_local
+    _origen_local(request)
+    try:
+        await anyio.to_thread.run_sync(asesores_web.encender)
+    except (RuntimeError, OSError) as e:
+        raise HTTPException(400, str(e))
+    return estado()
 
 
 @router.post("/api/asesores_web/abrir")
