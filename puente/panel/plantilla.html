@@ -739,8 +739,10 @@ let E=null;
 // Salud (2026-12-01): un solo indicador «Todo listo» / «N sin respuesta»; el detalle de cada servicio, al pulsarlo.
 let saludAbierta=false;
 function pintarSalud(){
-  const s=(E&&E.servicios||[]).slice(0,4),mal=s.filter(x=>!x.ok);
-  const lista=s.map(x=>`<span class="pill"><span class="dot ${x.ok?"green":"red"}"></span>${esc(x.nombre)}${x.ok?"":" · sin respuesta"}</span>`).join("");
+  const s=(E&&E.servicios||[]).filter(x=>x.ok||!/API$/.test(x.nombre)),mal=s.filter(x=>!x.ok);
+  const cl=(E&&E.clientes||[]);
+  const lista=s.map(x=>`<span class="pill"><span class="dot ${x.ok?"green":"red"}"></span>${esc(x.nombre)}${x.ok?"":" · sin respuesta"}</span>`).join("")
+    +(cl.length?`<span class="sub salud-titulo">Usan Neutron (7 días)</span>`+cl.map(c=>`<span class="pill" title="${c.veces} llamada(s) · última ${esc(c.ultima.replace("T"," ").slice(0,16))}">${esc(c.etiqueta)}<span class="sub">${esc(c.ultima.slice(5,16).replace("T"," "))}</span></span>`).join(""):"");
   $("pills").innerHTML=`<button type="button" class="salud${mal.length?" mal":""}" aria-expanded="${saludAbierta}" title="Los servicios que usa Neutron"><span class="punto"></span>${mal.length?`${mal.length} sin respuesta`:"Todo listo"}</button>`
     +`<div class="salud-lista"${saludAbierta?"":" hidden"}>${lista}</div>`;
   $("pills").querySelector(".salud").onclick=ev=>{ev.stopPropagation();saludAbierta=!saludAbierta;pintarSalud()};
@@ -806,7 +808,7 @@ function render(){
 function renderFilas(){
   const fe=$("fEstado").value,fp=$("fProyecto").value;
   const lista=E.historial.filter(t=>(!fe||t.estado===fe)&&(!fp||t.proyecto===fp));
-  $("filas").innerHTML=lista.map(t=>{const [txt,cls]=etiqueta[t.estado]||[t.estado,""];return `<tr data-id="${t.id}"><td><strong>${esc(t.titulo)}</strong><div class="sub">#${t.id} · ${esc(t.proyecto)} · ${t.creada.slice(5,16).replace("T"," ")}</div></td><td><span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span></td><td><span class="tag ${cls}">${txt}</span></td><td>${duracion(t)}</td><td>${t.costo_usd?t.costo_usd+" USD":"0"}</td></tr>`}).join("")||`<tr><td colspan="5">No hay tareas para estos filtros.</td></tr>`;
+  $("filas").innerHTML=lista.map(t=>{const [txt,cls]=etiqueta[t.estado]||[t.estado,""];return `<tr data-id="${t.id}"><td><strong>${esc(t.titulo)}</strong><div class="sub">#${t.id} · ${esc(t.proyecto)} · ${t.creada.slice(5,16).replace("T"," ")}${t.pidio?" · pidió "+esc(t.pidio):""}</div></td><td><span class="tag ${clsEjecutor(t.ejecutor)}">${esc(t.modelo||t.ejecutor)}</span></td><td><span class="tag ${cls}">${txt}</span></td><td>${duracion(t)}</td><td>${t.costo_usd?t.costo_usd+" USD":"0"}</td></tr>`}).join("")||`<tr><td colspan="5">No hay tareas para estos filtros.</td></tr>`;
   document.querySelectorAll("#filas tr[data-id]").forEach(r=>r.onclick=()=>abrirLab(+r.dataset.id));
 }
 // Recorrido (2026-11-30): en qué paso va una tarea, en palabras, y «Ver lo que hizo»
@@ -944,7 +946,7 @@ async function refrescarLab(){
   $("labPausar").hidden=t.estado!=="en_curso"||info;$("labRetomar").hidden=t.estado!=="pausada";
   $("labRama").hidden=true;
   const enDev=(t.directorio||"").endsWith("-dev");
-  fijar("labRama",((t.origen==="dueno")?"✍ Pedido tuyo · ":"")+(info?`❓ Pedido de información: leyó <code>${esc(t.repo)}</code> sin poder cambiar nada.`:t.rama?`🧪 Trabaja aparte en la rama <code>${esc(t.rama)}</code>, con su propio entorno: tu proyecto (<code>${esc(t.repo)}</code>) no cambia. Integrar la lleva a <b>dev</b>; de ahí la llevas al proyecto desde Proyectos.`:enDev?`⤵ Ya está en <b>dev</b> (<code>${esc(t.directorio)}</code>). «Ejecutar» corre ahí, con todo lo integrado junto.`:t.repo?`Proyecto: <code>${esc(t.repo)}</code> · sin worktree (se descartó o pasó a un reintento).`:""),true);
+  fijar("labRama",((t.origen==="dueno")?"✍ Pedido tuyo · ":t.pidio?"Lo pidió "+esc(t.pidio)+" · ":"")+(info?`❓ Pedido de información: leyó <code>${esc(t.repo)}</code> sin poder cambiar nada.`:t.rama?`🧪 Trabaja aparte en la rama <code>${esc(t.rama)}</code>, con su propio entorno: tu proyecto (<code>${esc(t.repo)}</code>) no cambia. Integrar la lleva a <b>dev</b>; de ahí la llevas al proyecto desde Proyectos.`:enDev?`⤵ Ya está en <b>dev</b> (<code>${esc(t.directorio)}</code>). «Ejecutar» corre ahí, con todo lo integrado junto.`:t.repo?`Proyecto: <code>${esc(t.repo)}</code> · sin worktree (se descartó o pasó a un reintento).`:""),true);
   const donde=pintarDonde(t);$("labDonde").hidden=!donde;fijar("labDonde",donde,true);enlazarDonde($("labDonde"));
   $("labDeps").hidden=!t.dependencias?.length;
   fijar("labDeps",t.dependencias?.length?`⚠ <b>Dependencias nuevas</b>: ${t.dependencias.map(esc).join(", ")}. Instalarlas ejecuta código de terceros: revisa que sean las que esperas (nombre exacto, sin parecidos raros) antes de integrar.`:"",true);
@@ -1049,7 +1051,7 @@ function pintarActividad(){
     caja.innerHTML=`<span class="tag ${a.en_fila?"warn":"ok"}">${a.en_fila?"En fila":"En reposo"}</span> <span class="sub">${a.en_fila?`${a.en_fila} esperando turno`:"Nada en marcha."}</span>`;
     caja.dataset.tarea="";document.title="Neutron";return;
   }
-  caja.innerHTML=a.tareas.map(t=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0"><span class="tag warn">⚙ ${esc(t.frase)}</span><strong>«${esc(t.titulo.slice(0,70))}»</strong><span class="sub">${esc(t.proyecto)} · ${esc(t.modelo)} · lleva ${dura(t.lleva_s)}</span><span class="sub" style="flex-basis:100%">${t.quieto_s>90&&t.fase==="trabajando"?`sin movimiento hace ${dura(t.quieto_s)} · `:""}último paso: ${esc(t.ultimo||"empezando…")}</span></div>`).join("")+ias.map(lineaIA).join("")+(a.en_fila?`<div class="sub">y ${a.en_fila} más en fila</div>`:"");
+  caja.innerHTML=a.tareas.map(t=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0"><span class="tag warn">⚙ ${esc(t.frase)}</span><strong>«${esc(t.titulo.slice(0,70))}»</strong><span class="sub">${t.pidio?"pidió "+esc(t.pidio)+" · ":""}${esc(t.proyecto)} · ${esc(t.modelo)} · lleva ${dura(t.lleva_s)}</span><span class="sub" style="flex-basis:100%">${t.quieto_s>90&&t.fase==="trabajando"?`sin movimiento hace ${dura(t.quieto_s)} · `:""}último paso: ${esc(t.ultimo||"empezando…")}</span></div>`).join("")+ias.map(lineaIA).join("")+(a.en_fila?`<div class="sub">y ${a.en_fila} más en fila</div>`:"");
   caja.dataset.tarea=a.tareas[0].id;document.title=`⚙ Neutron · ${a.tareas[0].frase}`;
 }
 $("actividad").onclick=()=>{const t=$("actividad").dataset.tarea;if(t)abrirLab(+t)};

@@ -29,6 +29,9 @@ opciones reales con `codex exec --help`: la CLI cambia y esta skill no debe inve
   `laboratorio.delegar_inicio`) o uno propio: `git -C <repo> worktree add <ruta-en-worktrees> -b codex/<tema>`.
 - **El encargo** se escribe con la skill `preparar-encargo` (objetivo, archivos permitidos, no tocar, criterios
   verificables y su línea `VERIFICACIÓN:`) y se guarda en un archivo; así sale al primer intento y gasta menos.
+- **Las skills de su tipo de trabajo** (las mismas que recibiría OpenCode: video, interfaz, documentos o codigo):
+  `.venv\Scripts\python.exe scripts\paquete_skills.py <worktree> <encargo.md> [paquete]` las copia a
+  `<worktree>\.neutron\skills\` e imprime un índice corto: agrégalo al final del encargo.
 
 ## 3. Correrlo sin ventanas
 

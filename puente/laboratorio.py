@@ -18,7 +18,7 @@ from . import aislamiento, apis_extra, artefactos, auditoria, broker, cupos, dir
 from .config import CONFIG, DATOS
 from .privacidad import exigir_nube, privacidad, proyecto_de_ruta, proyectos
 from .paquete import para_tarea
-from . import procesos
+from . import clientes, procesos
 
 SALIDA_MAX = 30_000
 MARCA_INTENTO = "\n\n## Intento anterior"
@@ -126,11 +126,13 @@ ENTORNO_TXT = {"propio": "con su propio .venv (copia del real)", "perfil": "con 
 
 
 def delegar_inicio(ruta_repo: str, especificacion: str, titulo: str, modelo: str = "", intento: int = 1,
-                   continuar_de: dict | None = None, origen: str = "claude", modo: str = "desarrollo") -> int:
+                   continuar_de: dict | None = None, origen: str = "", modo: str = "desarrollo") -> int:
     """Valida y registra la tarea y le crea su worktree con su propio entorno (o, en un
     reintento, sigue en el de la anterior). Un pedido de información no necesita worktree:
     lee el proyecto real con las herramientas de escritura apagadas. Devuelve el id."""
     ruta_repo = str(Path(ruta_repo).resolve())
+    # Quién la pidió (#161): el cliente MCP que llama (claude, codex, chatgpt…), salvo que se diga.
+    origen = origen or llamados.quien_llama()
     proyecto = exigir_nube(ruta=ruta_repo)  # los ejecutores de código son de nube
     if not (Path(ruta_repo) / ".git").exists():
         raise ValueError(f"{ruta_repo} no es un repositorio git: sin git no se pueden ver ni deshacer los cambios.")
@@ -1319,5 +1321,6 @@ def actividad(ahora: datetime | None = None) -> dict:
                  else "pensando" if quieto > 20 else "trabajando")
         tareas.append({"id": t["id"], "titulo": t["titulo"] or "", "proyecto": t["proyecto"] or "",
                        "modelo": t["modelo"] or "", "fase": fase, "frase": frase, "lleva_s": lleva,
-                       "ultimo": (ultimo["texto"] or "")[:140], "quieto_s": quieto})
+                       "ultimo": (ultimo["texto"] or "")[:140], "quieto_s": quieto,
+                       "pidio": clientes.etiqueta(llamados.quien_de_tarea(t))})
     return {"tareas": tareas, "en_fila": en_fila, "ocupado": bool(tareas or en_fila)}

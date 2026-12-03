@@ -22,6 +22,7 @@ from . import (__version__, aislamiento, catalogo, cola, doctor, gasto, laborato
                produccion, registro, vista)
 from .config import CONFIG, RAIZ
 from .privacidad import ErrorPrivacidad
+from . import clientes as _clientes
 from . import llamados as _llamados
 
 _llamados.fijar_origen("panel")  # lo que se pida desde el panel lo pidió quien lo usa (tablero #113)
@@ -139,6 +140,7 @@ FUERA_DEL_HISTORIAL = ("diff",)
 def _liviana(t: dict) -> dict:
     """Sin diff; y, salvo las que muestra «Ahora» (en curso o por revisar), con el encargo y la respuesta recortados."""
     t = {k: v for k, v in t.items() if k not in FUERA_DEL_HISTORIAL}
+    t["pidio"] = _clientes.etiqueta(_llamados.quien_de_tarea(t))   # quién la pidió: Claude, ChatGPT, tú… (#161)
     if t.get("estado") in ("en_curso", "por_revisar"):
         return t
     for campo, largo in CORTE_HISTORIAL.items():
@@ -156,6 +158,28 @@ def estado(request: Request):
     if request.headers.get("if-none-match") == etiqueta:
         return Response(status_code=304, headers={"ETag": etiqueta})
     return Response(cuerpo, media_type="application/json", headers={"ETag": etiqueta, "Cache-Control": "no-cache"})
+
+
+_clientes_cache = {"hora": 0.0, "datos": []}
+
+
+def _clientes_conectados() -> list[dict]:
+    """Las IAs que usaron Neutron por MCP en 7 días (Claude, Codex, ChatGPT, OpenCode…), una por cliente, con su
+    última vez (#161: la app de ChatGPT delegaba y no aparecía en ninguna parte). Cada 30 s como mucho."""
+    if time.time() - _clientes_cache["hora"] < 30:
+        return _clientes_cache["datos"]
+    try:
+        por_quien: dict[str, dict] = {}
+        for c in _llamados.clientes_vistos(7):
+            d = por_quien.setdefault(c["quien"], {"quien": c["quien"], "etiqueta": c["etiqueta"], "veces": 0,
+                                                  "ultima": c["ultima"]})
+            d["veces"] += c["veces"]
+            d["ultima"] = max(d["ultima"], c["ultima"])
+        datos = sorted(por_quien.values(), key=lambda d: d["ultima"], reverse=True)
+    except Exception:  # noqa: BLE001 — sin bitácora, el panel sigue
+        datos = []
+    _clientes_cache.update(hora=time.time(), datos=datos)
+    return datos
 
 
 def _llamados_en_curso() -> list[dict]:
@@ -179,7 +203,7 @@ def _estado() -> dict:
         "version": __version__, "equipo": os.environ.get("COMPUTERNAME", ""),
         "fase": _fase(), "servicios": _servicios(),
         "en_curso": en_curso, "historial": todas, "actividad": laboratorio.actividad(),
-        "llamados_en_curso": _llamados_en_curso(),
+        "llamados_en_curso": _llamados_en_curso(), "clientes": _clientes_conectados(),
         "hoy": {"tareas": sum(t["creada"].startswith(hoy) for t in todas),
                 "correctas": sum(t["creada"].startswith(hoy) and t["estado"] == "correcta" for t in todas)},
         "aprobaciones": registro.aprobaciones(con, solo_pendientes=True),

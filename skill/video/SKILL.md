@@ -31,5 +31,5 @@ relativas a su carpeta, resuélvelas desde la suya, no desde esta.
 
 ## Al delegar a OpenCode
 
-No hace falta copiar este router: `skills_tarea` le pasa a cada tarea las especializadas que pide (por nombre o por
-parecido) junto con sus acompañantes (`video-por-codigo` va con `direccion-de-arte` y `control-visual`).
+No hace falta copiar nada: un encargo de video (o `paquete="video"` en encolar_tarea / opencode_ejecutar) recibe el
+**paquete video** completo en `.neutron/skills/`: este router, sus cinco especializadas y `diseno`, nada más.

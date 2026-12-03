@@ -199,6 +199,8 @@ a.btn{text-decoration:none}
 .salud-lista{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:240px;background:var(--superficie);border:1px solid var(--borde);
   border-radius:var(--r-grande);box-shadow:var(--sombra);padding:8px;display:grid;gap:2px;text-align:left}
 .salud-lista .pill{display:flex;align-items:center;gap:8px;border:0;background:none;padding:8px 10px;font-size:14px;border-radius:var(--r-chico)}
+.salud-lista .pill .sub{margin-left:auto;font-size:12px}
+.salud-titulo{display:block;padding:10px 10px 2px;border-top:1px solid var(--borde);margin-top:4px;font-size:12px}
 #pills{position:relative}
 .brand p{font-size:13px}
 /* El aviso de servicios y la franja «En reposo» solo donde sirven: no se repiten en cada página */

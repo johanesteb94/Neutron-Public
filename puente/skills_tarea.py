@@ -8,6 +8,12 @@ caro (una obra gastó 5,5 M tokens). Aquí se eligen SOLO las que pide la tarea,
   descripciones cortas falla con encargos ambiguos): por encima del mínimo y claramente por encima del promedio.
 Las elegidas se copian a <copia de trabajo>/.neutron/skills/<nombre>/ (git lo ignora) y el encargo lleva solo un índice
 corto: el ejecutor lee la skill completa únicamente si la necesita. Si Ollama no responde, solo entran las nombradas.
+
+PAQUETES (2026-12-03, el dueño: «un video: video, video por código y diseño, nada más; programar: código y código
+seguro»): según el TIPO de trabajo viaja un paquete completo, sin contar en `maximo` (un router sin sus especializadas
+no sirve). El paquete se pide en el encargo («PAQUETE DE SKILLS: video», o el parámetro `paquete` de encolar_tarea y
+opencode_ejecutar) o se reconoce por palabras del encargo; si no se reconoce ninguno, va `codigo` (desarrollo-seguro)
+y el parecido por embeddings completa como antes. `skills_tarea.paquetes` en la config los cambia o agrega.
 """
 
 import json
@@ -23,7 +29,23 @@ CACHE = DATOS / "vectores" / "skills.json"
 # Las que sirven a quien ESCRIBE código. Las demás usan herramientas MCP que dentro de una tarea no existen
 # (neutron, leer-repos, investigar-mercados, ias-web) o son de Claude (preparar-encargo, codex).
 CANDIDATAS = ("diseno", "frontend-design", "ui-ux-pro-max", "video-por-codigo", "desarrollo-seguro",
-              "direccion-de-arte", "estilos-visuales", "control-visual")
+              "direccion-de-arte", "estilos-visuales", "control-visual", "video", "contar-historias",
+              "documentar-para-usuarios")
+# Paquetes por tipo de trabajo: (skills que viajan juntas, palabras que lo reconocen en el encargo).
+PAQUETES = {
+    "video": (("video", "contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo",
+               "control-visual", "diseno"),
+              r"\bvideos?\b|animaci[oó]n|animad[oa]|\bgif\b|\bloop\b|neutronseek|\bhve\b"),
+    "interfaz": (("diseno", "frontend-design", "ui-ux-pro-max", "desarrollo-seguro"),
+                 r"\binterfaz|\bp[aá]gina|\bpantalla|\bboceto|\bpanel\b|\bhtml\b|\bcss\b|\bbot[oó]n|"
+                 r"\bformulario|\bdise[nñ]o\b|\bmockup"),
+    "documentos": (("documentar-para-usuarios",),
+                   r"\bmanual\b|\btutorial|gu[ií]a (de|para) (usuario|uso|primeros)|preguntas frecuentes|"
+                   r"notas de (la )?versi[oó]n|\bleeme\b|\breadme\b"),
+    "codigo": (("desarrollo-seguro",), ""),  # el de siempre si no se reconoce otro
+}
+# Orden al reconocer por palabras: el más específico primero (un video también trae «html»).
+ORDEN_PAQUETES = ("video", "documentos", "interfaz")
 # Las que van juntas (2026-11-23, el dueño: «se deben activar a demanda, genérica o con estilo especial o propio»): un video
 # sin dirección de arte ni control visual salió «genérico y fuera de límites». Las acompañantes no cuentan en `maximo`.
 ACOMPANAN = {"video-por-codigo": ("direccion-de-arte", "control-visual"),
@@ -53,6 +75,35 @@ def catalogo(carpeta: Path | None = None) -> list[dict]:
         salida.append({"nombre": nombre, "descripcion": (m.group(1).strip() if m else "")[:600],
                        "carpeta": archivo.parent})
     return salida
+
+
+def paquetes() -> dict[str, tuple[str, ...]]:
+    """{nombre: skills} con lo de la config encima de lo de fábrica."""
+    salida = {n: tuple(v[0]) for n, v in PAQUETES.items()}
+    for n, v in (_conf().get("paquetes") or {}).items():
+        salida[str(n)] = tuple(v.get("skills", ()) if isinstance(v, dict) else v)
+    return salida
+
+
+def paquete_pedido(texto: str) -> tuple[str, str]:
+    """(paquete, motivo): el que nombra el encargo («PAQUETE DE SKILLS: video»), el que se reconoce por sus palabras
+    o ("codigo", ...) si no hay otro. ("", ...) si el encargo dice «paquete: ninguno»."""
+    disponibles = paquetes()
+    m = re.search(r"paquete(?: de skills)?\s*:\s*([\w-]+)", texto, re.I)
+    if m:
+        nombre = m.group(1).lower().replace("ó", "o")
+        if nombre in ("ninguno", "nada"):
+            return "", "el encargo pide ninguno"
+        if nombre in disponibles:
+            return nombre, "lo pide el encargo"
+    palabras = {**{n: v[1] for n, v in PAQUETES.items()},
+                **{str(n): v.get("palabras", "") for n, v in (_conf().get("paquetes") or {}).items()
+                   if isinstance(v, dict)}}
+    for nombre in [*ORDEN_PAQUETES, *[n for n in palabras if n not in ORDEN_PAQUETES]]:
+        patron = palabras.get(nombre)
+        if patron and nombre in disponibles and re.search(patron, texto, re.I):
+            return nombre, "por las palabras del encargo"
+    return ("codigo", "trabajo de código") if "codigo" in disponibles else ("", "")
 
 
 def _nombradas(texto: str, skills: list[dict]) -> list[str]:
@@ -115,17 +166,24 @@ def _vectores_ollama(textos: list[str], modelo: str) -> list:
 
 
 def elegir(texto: str, skills: list[dict] | None = None, vectores=None) -> list[dict]:
-    """[{nombre, motivo, puntaje}] de las skills que pide la tarea (como mucho `maximo`)."""
+    """[{nombre, motivo, puntaje}] de las skills que pide la tarea: su paquete completo, las nombradas y, si el
+    paquete es el de código, las que más se parezcan (como mucho `maximo` sin contar el paquete)."""
     skills = catalogo() if skills is None else skills
     if not skills or not texto.strip():
         return []
     maximo = int(_conf().get("maximo", MAXIMO))
-    # Las que nombra el encargo entran todas: quien lo escribió ya decidió.
-    elegidas = [{"nombre": n, "motivo": "la nombra el encargo", "puntaje": 1.0} for n in _nombradas(texto, skills)]
     disponibles = {s["nombre"] for s in skills}
+    paquete, motivo = paquete_pedido(texto)
+    elegidas = [{"nombre": n, "motivo": f"paquete {paquete} ({motivo})", "puntaje": 1.0}
+                for n in paquetes().get(paquete, ()) if n in disponibles]
+    # Las que nombra el encargo entran todas: quien lo escribió ya decidió.
+    elegidas += [{"nombre": n, "motivo": "la nombra el encargo", "puntaje": 1.0} for n in _nombradas(texto, skills)
+                 if n not in {e["nombre"] for e in elegidas}]
+    del_paquete = len([e for e in elegidas if e["motivo"].startswith("paquete ")])
+    maximo += del_paquete
     if estilo_pedido(texto) and "estilos-visuales" in disponibles and             "estilos-visuales" not in {e["nombre"] for e in elegidas}:
         elegidas.append({"nombre": "estilos-visuales", "motivo": "pide un estilo", "puntaje": 1.0})
-    if len(elegidas) < maximo:
+    if len(elegidas) < maximo and paquete in ("codigo", ""):
         _por_parecido(texto, skills, elegidas, maximo, vectores)
     for e in elegidas:  # la lista crece mientras se recorre: la acompañante de una acompañante también entra
         for compa in ACOMPANAN.get(e["nombre"], ()):
@@ -169,6 +227,16 @@ def _ignorar(reglas: list):
     return ignorar
 
 
+def con_paquete(especificacion: str, paquete: str) -> str:
+    """La especificación con su línea «PAQUETE DE SKILLS: x» (para encolar_tarea y opencode_ejecutar)."""
+    paquete = (paquete or "").strip().lower()
+    if not paquete:
+        return especificacion
+    if paquete not in paquetes() and paquete not in ("ninguno", "nada"):
+        raise ValueError(f"paquete de skills desconocido: {paquete} (hay: {', '.join(paquetes())}, ninguno)")
+    return f"PAQUETE DE SKILLS: {paquete}\n{especificacion}"
+
+
 def preparar(copia: str | Path, texto: str, skills: list[dict] | None = None, vectores=None) -> tuple[str, list[dict]]:
     """Copia las skills elegidas a <copia>/.neutron/skills/ y devuelve (índice para el encargo, elegidas)."""
     if not _conf().get("activo", True):
@@ -180,6 +248,11 @@ def preparar(copia: str | Path, texto: str, skills: list[dict] | None = None, ve
     por_nombre = {s["nombre"]: s for s in skills}
     destino = Path(copia) / ".neutron" / "skills"
     estilo = estilo_pedido(texto)
+    # Lo de un paquete anterior en la misma copia (reintento, otro encargo) se va: solo viaja lo de este encargo.
+    if destino.is_dir():
+        for vieja in destino.iterdir():
+            if vieja.is_dir() and vieja.name not in {e["nombre"] for e in elegidas}:
+                shutil.rmtree(vieja, ignore_errors=True)
     lineas = []
     for e in elegidas:
         s = por_nombre[e["nombre"]]

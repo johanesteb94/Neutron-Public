@@ -22,11 +22,12 @@ import logging
 import os
 from datetime import datetime, timedelta
 
-from . import registro
+from . import clientes, registro
 
 log = logging.getLogger(__name__)
 
-QUIENES = ("claude", "opencode", "panel", "neutron")
+# Quién puede llamar: los clientes MCP que se reconocen (puente/clientes.py) más el panel y neutron solo.
+QUIENES = tuple(clientes.CONOCIDOS)
 ESTADOS = ("en_curso", "ok", "fallo", "sin_cierre")
 # Un llamado abierto hace más de esto se da por perdido (el proceso que lo anotó se cerró sin cerrarlo).
 SIN_CIERRE_H = 3
@@ -41,6 +42,11 @@ CREATE TABLE IF NOT EXISTS llamados (
   estado TEXT DEFAULT 'en_curso', resultado TEXT DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS llamados_inicio ON llamados (inicio);
+CREATE TABLE IF NOT EXISTS usos_mcp (
+  id INTEGER PRIMARY KEY, inicio TEXT, herramienta TEXT, quien TEXT, cliente TEXT,
+  segundos REAL, estado TEXT, proyecto TEXT
+);
+CREATE INDEX IF NOT EXISTS usos_mcp_inicio ON usos_mcp (inicio);
 """
 
 _origen = "neutron"
@@ -80,8 +86,9 @@ def con_quien(quien: str, funcion, *args, **kwargs):
 
 
 def quien_de_tarea(t: dict) -> str:
-    """El origen guardado en una tarea: claude, opencode o dueno (pedida desde el panel)."""
-    return {"claude": "claude", "opencode": "opencode", "dueno": "panel"}.get((t or {}).get("origen") or "", "neutron")
+    """El origen guardado en una tarea (claude, codex, chatgpt…; dueno = pedida desde el panel)."""
+    origen = (t or {}).get("origen") or ""
+    return "panel" if origen == "dueno" else _normal(origen)
 
 
 def _conectar(con=None):
@@ -206,3 +213,52 @@ def texto(lista: list[dict] | None = None) -> str:
         + (f" ({d['modelo']})" if d["modelo"] else "") + f": {d['para']}"
         + (f" · {d['segundos']:.0f} s" if d.get("segundos") is not None else "")
         + (f" · {d['resultado']}" if d.get("resultado") else "") for d in lista) or "Aún no hay llamados."
+
+
+# Uso de herramientas MCP (2026-12-03, medición): cada herramienta que se llama, quién la llamó, cuánto tardó y cómo
+# terminó. Sirve para saber qué se usa (y qué sobra en los ~24 mil tokens de esquemas que carga cada cliente) y qué
+# es lento. Barato: un INSERT por llamada; nunca tumba la herramienta.
+def anotar_uso(herramienta: str, quien: str, cliente: str, segundos: float, estado: str, proyecto: str = "",
+               con=None) -> None:
+    try:
+        con = _conectar(con)
+        cur = con.execute("INSERT INTO usos_mcp (inicio, herramienta, quien, cliente, segundos, estado, proyecto)"
+                          " VALUES (?,?,?,?,?,?,?)",
+                          (registro.ahora(), _corto(herramienta, 60), _normal(quien), _corto(cliente, 60),
+                           round(float(segundos), 2), estado if estado in ("ok", "rechazado", "error") else "ok",
+                           _corto(proyecto, 80)))
+        con.commit()
+        if cur.lastrowid % 500 == 0:
+            con.execute("DELETE FROM usos_mcp WHERE id <= ?", (cur.lastrowid - 20 * CONSERVAR,))
+            con.commit()
+    except Exception as e:  # noqa: BLE001 — la medición nunca tumba la herramienta
+        log.warning("uso de herramientas: no se pudo anotar (%s)", e)
+
+
+def usos(dias: int = 7, con=None) -> list[dict]:
+    """Por herramienta en los últimos `dias`: veces, quiénes, rechazadas, segundos promedio y máximo."""
+    con = _conectar(con)
+    desde = (datetime.now() - timedelta(days=max(1, int(dias or 7)))).isoformat(timespec="seconds")
+    filas = con.execute(
+        "SELECT herramienta, COUNT(*) AS veces, GROUP_CONCAT(DISTINCT quien) AS quienes,"
+        " SUM(estado != 'ok') AS fallas, ROUND(AVG(segundos), 2) AS promedio_s, MAX(segundos) AS maximo_s"
+        " FROM usos_mcp WHERE inicio >= ? GROUP BY herramienta ORDER BY veces DESC", (desde,)).fetchall()
+    return [dict(f) for f in filas]
+
+
+def clientes_vistos(dias: int = 30, con=None) -> list[dict]:
+    """Los clientes que usaron Neutron: quién, el nombre crudo que mandó, cuántas veces y la última."""
+    con = _conectar(con)
+    desde = (datetime.now() - timedelta(days=max(1, int(dias or 30)))).isoformat(timespec="seconds")
+    filas = con.execute("SELECT quien, cliente, COUNT(*) AS veces, MAX(inicio) AS ultima FROM usos_mcp"
+                        " WHERE inicio >= ? GROUP BY quien, cliente ORDER BY ultima DESC", (desde,)).fetchall()
+    return [dict(f) | {"etiqueta": clientes.etiqueta(f["quien"])} for f in filas]
+
+
+def texto_usos(dias: int = 7) -> str:
+    lista = usos(dias)
+    if not lista:
+        return f"Ninguna herramienta usada en {dias} día(s)."
+    return "\n".join(f"{u['herramienta']}: {u['veces']} vez/veces · {u['quienes']} · {u['promedio_s']} s prom."
+                     f" (máx. {u['maximo_s']} s)" + (f" · {u['fallas']} rechazada(s)" if u["fallas"] else "")
+                     for u in lista)

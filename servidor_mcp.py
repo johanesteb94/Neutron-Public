@@ -13,13 +13,14 @@ from pathlib import Path
 
 import anyio
 import httpx
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
 from puente import artefactos, auditoria, buscar, catalogo, cola, consejo, directorio, guia, laboratorio, llamados, memoria, modelos, opencode, produccion, registro, revisor_web, tablero, web
 from puente import doctor as doctor_mod
+from puente import clientes, skills_tarea
 from puente.config import BANDEJA, CONFIG, DATOS, RAIZ
 from puente.config import dentro_de_tarea
-from puente.privacidad import ErrorPrivacidad, cliente_nube, exigir_nube, exigir_para_cliente, proyectos
+from puente.privacidad import ErrorPrivacidad, exigir_nube, exigir_para_cliente, proyectos
 
 # stdout es el canal MCP: los registros van a archivo, nunca a la consola.
 logging.basicConfig(filename=DATOS / "puente.log", level=logging.INFO,
@@ -39,8 +40,20 @@ servidor = MCPServer(
         "lo aprueba el dueño tras la revisión de Claude. Desde OpenCode no se ve nada de un proyecto solo_local."))
 
 
-# Bitácora de llamados (tablero #113): lo que se pida por este MCP lo pidió Claude, o OpenCode si así lo registró.
-llamados.fijar_origen("opencode" if cliente_nube() else "claude")
+# Bitácora de llamados (tablero #113): quién usa este MCP. NEUTRON_CLIENTE lo pone instalar.py al registrarlo; en
+# cada llamada manda el saludo MCP del cliente (puente/clientes.py, #161: la app de ChatGPT quedaba como Claude).
+llamados.fijar_origen(clientes.reconocer("", os.environ.get("NEUTRON_CLIENTE", "")))
+
+
+def _cliente_de(ctx) -> tuple[str, str]:
+    """(quién, nombre crudo del saludo MCP) de esta llamada; sin saludo, el de NEUTRON_CLIENTE."""
+    crudo = ""
+    try:
+        info = ctx.session.client_params.client_info if ctx is not None and ctx.session.client_params else None
+        crudo = f"{info.name} {info.version or ''}".strip() if info else ""
+    except Exception:  # noqa: BLE001 — sin contexto (pruebas, versión del SDK): se sigue con la variable
+        pass
+    return clientes.reconocer(crudo, os.environ.get("NEUTRON_CLIENTE", "")), crudo
 
 # Herramientas que llaman a una IA sin pasar por un módulo que ya lo anote (tareas, asesores, investigador,
 # vigilantes y lecciones se anotan solos): a qué agente del directorio llaman.
@@ -61,8 +74,27 @@ def herramienta(func):
     mcp 2.x devuelve solo 'Error executing tool' y Claude no sabría por qué falló."""
     import functools
 
+    import inspect
+    import time
+
     @functools.wraps(func)
-    async def envoltura(*args, **kwargs):
+    async def envoltura(*args, ctx_neutron: Context | None = None, **kwargs):
+        quien, crudo = _cliente_de(ctx_neutron)
+        inicio, estado = time.perf_counter(), "ok"
+        try:
+            with llamados.como(quien):
+                salida = await _cuerpo(*args, **kwargs)
+            if isinstance(salida, str) and salida.startswith("RECHAZADO"):
+                estado = "rechazado"
+            return salida
+        except BaseException:
+            estado = "error"
+            raise
+        finally:
+            await anyio.to_thread.run_sync(lambda: llamados.anotar_uso(
+                func.__name__, quien, crudo, time.perf_counter() - inicio, estado, str(kwargs.get("proyecto") or "")))
+
+    async def _cuerpo(*args, **kwargs):
         if dentro_de_tarea():
             # Lo arrancó el OpenCode de una tarea (hereda NEUTRON_EJECUTOR): una tarea no delega,
             # no lee memorias ni aprueba nada. Defensa doble: opencode/opencode.json ya lo apaga.
@@ -87,6 +119,13 @@ def herramienta(func):
         except httpx.HTTPError as e:
             log.warning("%s: %s", func.__name__, e)
             return f"RECHAZADO (sin conexión): {type(e).__name__} {e}"
+    # El contexto MCP (para saber quién llama) entra como parámetro oculto: el SDK lo reconoce por su tipo y no lo
+    # pone en el esquema que ve el cliente.
+    firma = inspect.signature(func)
+    envoltura.__signature__ = firma.replace(parameters=[
+        *firma.parameters.values(),
+        inspect.Parameter("ctx_neutron", inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Context | None)])
+    envoltura.__annotations__ = {**func.__annotations__, "ctx_neutron": Context | None}
     return servidor.tool()(envoltura)
 
 
@@ -260,19 +299,23 @@ def _ejecutar(ruta_repo: str, especificacion: str, titulo: str, modelo: str, tie
 
 @herramienta
 async def opencode_ejecutar(ruta_repo: str, especificacion: str, titulo: str, modelo: str = "",
-                            tiempo_max_s: int = 0) -> str:
+                            tiempo_max_s: int = 0, paquete: str = "") -> str:
     """Delega una tarea de código a OpenCode en un repositorio git. Trabaja en un worktree aparte (rama
     neutron/tarea-N): el proyecto real no cambia hasta integrar_tarea. Por defecto usa DeepSeek gratis y,
     si no sirve, pasa solo una vez a DeepSeek V4 Pro.
     'especificacion' sigue la plantilla del plan: objetivo, archivos permitidos, no tocar, criterios,
     comando de verificación. Espera a que termine, corre la verificación del proyecto y devuelve si pasó,
     el resumen del ejecutor, archivos cambiados y el diff real. El dueño lo ve todo en el panel.
-    Los cambios quedan sin commit: Claude decide. Rechaza proyectos solo_local."""
+    Los cambios quedan sin commit: Claude decide. Rechaza proyectos solo_local.
+    'paquete': las skills que viajan con la tarea según el tipo de trabajo (video, interfaz, documentos, codigo o
+    ninguno). Vacío: Neutron lo reconoce por las palabras del encargo; si no, codigo (desarrollo-seguro)."""
+    especificacion = skills_tarea.con_paquete(especificacion, paquete)
     return await anyio.to_thread.run_sync(_ejecutar, ruta_repo, especificacion, titulo, modelo, tiempo_max_s)
 
 
 @herramienta
-async def encolar_tarea(ruta_repo: str, especificacion: str, titulo: str, modelo: str = "", obra: str = "") -> str:
+async def encolar_tarea(ruta_repo: str, especificacion: str, titulo: str, modelo: str = "", obra: str = "",
+                        paquete: str = "") -> str:
     """Encolda una tarea de código para que la corra el panel de Neutron y vuelve al instante, sin
     esperar a que termine: así la tarea sigue aunque se cierre esta sesión. Sirve cuando quieres dejar
     algo construyéndose y seguir con otra cosa. 'especificacion' sigue la plantilla del plan (objetivo,
@@ -281,7 +324,9 @@ async def encolar_tarea(ruta_repo: str, especificacion: str, titulo: str, modelo
     esperar_tarea(N). A diferencia de opencode_ejecutar, no devuelve el resultado.
     'obra': el nombre de la obra si la tarea es un segmento (DISENO_COLABORATIVO.md). Los segmentos de
     una misma obra corren a la vez (hasta opencode.paralelo_obra) porque su contrato reparte los
-    archivos; cada uno debe traer su línea «VERIFICACIÓN:». Sin obra, una tarea a la vez por proyecto."""
+    archivos; cada uno debe traer su línea «VERIFICACIÓN:». Sin obra, una tarea a la vez por proyecto.
+    'paquete': skills por tipo de trabajo (video, interfaz, documentos, codigo, ninguno), como en opencode_ejecutar."""
+    especificacion = skills_tarea.con_paquete(especificacion, paquete)
     tid = await anyio.to_thread.run_sync(laboratorio.delegar_inicio, ruta_repo, especificacion, titulo, modelo)
     con = registro.conectar()
     proyecto = (registro.tarea(con, tid) or {}).get("proyecto") or ""
@@ -885,10 +930,19 @@ async def contrato(tarea: int) -> str:
 
 
 @herramienta
-async def llamados_recientes(limite: int = 20) -> str:
-    """La bitácora de llamados: cada vez que algo convocó a una IA (Claude o OpenCode por este MCP, el panel o
-    Neutron solo), a quién (OpenCode, revisor de criterios, cuaderno de lecciones, vigilantes, investigador, asesores
-    web, Ollama, NVIDIA…), para qué, cuánto tardó y cómo terminó. Del más nuevo al más viejo."""
+async def llamados_recientes(limite: int = 20, uso_dias: int = 0) -> str:
+    """La bitácora de llamados: cada vez que algo convocó a una IA (Claude, Codex, ChatGPT u OpenCode por este MCP,
+    el panel o Neutron solo), a quién (OpenCode, revisor de criterios, cuaderno de lecciones, vigilantes,
+    investigador, asesores web, Ollama, NVIDIA…), para qué, cuánto tardó y cómo terminó. Del más nuevo al más viejo.
+    uso_dias>0: en cambio, el uso de las herramientas de Neutron en esos días (veces, quién, segundos, rechazos) y
+    qué clientes se conectaron."""
+    if uso_dias > 0:
+        def _uso():
+            vistos = llamados.clientes_vistos(uso_dias)
+            return (llamados.texto_usos(uso_dias) + "\n\nClientes: "
+                    + ("; ".join(f"{c['etiqueta']} ({c['cliente'] or 'sin saludo'}): {c['veces']}" for c in vistos)
+                       or "ninguno"))
+        return await anyio.to_thread.run_sync(_uso)
     return await anyio.to_thread.run_sync(lambda: llamados.texto(llamados.recientes(limite)))
 
 

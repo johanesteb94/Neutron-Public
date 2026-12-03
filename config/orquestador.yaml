@@ -233,6 +233,8 @@ asesores_web:
 
 # Skills a demanda para las tareas de OpenCode (puente/skills_tarea.py, 2026-11-23): solo las que pide cada tarea,
 # copiadas a su carpeta con un índice corto (las lee si las necesita). Las nombradas en el encargo entran siempre.
+# Paquetes por tipo de trabajo (2026-12-03): video, interfaz, documentos y codigo vienen de fábrica; aquí se cambian o
+# agregan: paquetes: {datos: {skills: [desarrollo-seguro], palabras: '\bsql\b'}}.
 skills_tarea:
   activo: true
   maximo: 2

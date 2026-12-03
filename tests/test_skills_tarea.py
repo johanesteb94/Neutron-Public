@@ -23,15 +23,18 @@ TEMAS = ("video", "diseño", "seguridad")
 
 
 def _vectores(textos, modelo):
-    return [[1.0 if tema in t.lower() else 0.05 for tema in TEMAS] for t in textos]
+    # «promo» apunta al tema video sin decir «video» (así no lo reconoce el paquete por palabras).
+    return [[1.0 if tema in t.lower() or (tema == "video" and "promo" in t.lower()) else 0.05 for tema in TEMAS]
+            for t in textos]
 
 
-def test_elige_la_que_se_parece_y_ninguna_si_no_hace_falta(tmp_path, monkeypatch):
+def test_codigo_trae_desarrollo_seguro_y_el_parecido_completa(tmp_path, monkeypatch):
     monkeypatch.setattr(st, "CACHE", tmp_path / "cache.json")
     skills = _skills(tmp_path)
-    [e] = st.elegir("haz un video del logo", skills, _vectores)
-    assert e["nombre"] == "video-por-codigo" and e["motivo"] == "se parece al encargo"
-    assert st.elegir("arregla el cálculo de la tasa", skills, _vectores) == []
+    seguro, parecida = st.elegir("prepara el promo del logo", skills, _vectores)
+    assert seguro["nombre"] == "desarrollo-seguro" and seguro["motivo"].startswith("paquete codigo")
+    assert parecida["nombre"] == "video-por-codigo" and parecida["motivo"] == "se parece al encargo"
+    assert [e["nombre"] for e in st.elegir("arregla el cálculo de la tasa", skills, _vectores)] == ["desarrollo-seguro"]
 
 
 def test_la_nombrada_entra_siempre_aunque_no_haya_ollama(tmp_path, monkeypatch):
@@ -39,8 +42,8 @@ def test_la_nombrada_entra_siempre_aunque_no_haya_ollama(tmp_path, monkeypatch):
 
     def sin_ollama(textos, modelo):
         raise ConnectionError("apagado")
-    [e] = st.elegir("Usa la skill diseno para el boceto", _skills(tmp_path), sin_ollama)
-    assert e == {"nombre": "diseno", "motivo": "la nombra el encargo", "puntaje": 1.0}
+    elegidas = st.elegir("Paquete: ninguno. Usa la skill diseno en el correo", _skills(tmp_path), sin_ollama)
+    assert elegidas == [{"nombre": "diseno", "motivo": "la nombra el encargo", "puntaje": 1.0}]
 
 
 def test_preparar_copia_la_skill_y_devuelve_un_indice_corto(tmp_path, monkeypatch):
@@ -48,10 +51,10 @@ def test_preparar_copia_la_skill_y_devuelve_un_indice_corto(tmp_path, monkeypatc
     copia = tmp_path / "copia"
     copia.mkdir()
     indice, elegidas = st.preparar(copia, "un video corto", _skills(tmp_path), _vectores)
-    assert [e["nombre"] for e in elegidas] == ["video-por-codigo"]
+    assert [e["nombre"] for e in elegidas] == ["video-por-codigo", "diseno"]   # el paquete video, sin seguridad
     assert (copia / ".neutron" / "skills" / "video-por-codigo" / "SKILL.md").is_file()
     assert (copia / ".neutron" / "skills" / "video-por-codigo" / "extra.md").is_file()
-    assert ".neutron/skills/video-por-codigo/SKILL.md" in indice and "diseno" not in indice
+    assert ".neutron/skills/video-por-codigo/SKILL.md" in indice and "desarrollo-seguro" not in indice
     assert len(indice) < 600
 
 
@@ -63,8 +66,8 @@ def test_las_descripciones_se_guardan_y_no_se_piden_dos_veces(tmp_path, monkeypa
         pedidos.append(len(textos))
         return _vectores(textos, modelo)
     skills = _skills(tmp_path)
-    st.elegir("un video", skills, contar)
-    st.elegir("otro video", skills, contar)
+    st.elegir("un promo", skills, contar)
+    st.elegir("otro promo", skills, contar)
     assert pedidos == [1, 3, 1]   # consulta, las 3 descripciones (una vez) y la segunda consulta
 
 
@@ -98,8 +101,7 @@ def _con_estilos(tmp_path: Path, monkeypatch) -> list[dict]:
 def test_video_trae_direccion_de_arte_y_control_visual(tmp_path, monkeypatch):
     skills = _con_estilos(tmp_path, monkeypatch)
     nombres = [e["nombre"] for e in st.elegir("usa video-por-codigo para el promo", skills, lambda t, m: 1 / 0)]
-    assert nombres[0] == "video-por-codigo"
-    assert {"direccion-de-arte", "control-visual", "estilos-visuales"} <= set(nombres)
+    assert {"video-por-codigo", "direccion-de-arte", "control-visual", "estilos-visuales"} <= set(nombres)
 
 
 def test_las_nombradas_entran_todas_aunque_pasen_del_maximo(tmp_path, monkeypatch):
@@ -130,3 +132,35 @@ def test_con_un_estilo_pedido_se_copia_solo_ese_archivo(tmp_path, monkeypatch):
     indice, _ = st.preparar(copia, "estilo propio del proyecto", skills, lambda t, m: 1 / 0)
     assert sorted(p.name for p in (copia / ".neutron/skills/estilos-visuales/estilos").iterdir()) == ["_plantilla.md"]
     assert "_plantilla.md" in indice
+
+
+def test_paquete_pedido_explicito_por_palabras_y_ninguno():
+    assert st.paquete_pedido("PAQUETE DE SKILLS: interfaz\nhaz el video")[0] == "interfaz"
+    assert st.paquete_pedido("una animación en html del logo")[0] == "video"      # video gana a html
+    assert st.paquete_pedido("arregla el botón del formulario")[0] == "interfaz"
+    assert st.paquete_pedido("escribe el manual de primeros pasos")[0] == "documentos"
+    assert st.paquete_pedido("corrige la consulta SQL")[0] == "codigo"
+    assert st.paquete_pedido("paquete: ninguno. corrige la consulta")[0] == ""
+
+
+def test_el_paquete_video_viaja_completo_y_sin_parecido(tmp_path, monkeypatch):
+    skills = _con_estilos(tmp_path, monkeypatch)
+    llamado = []
+    nombres = [e["nombre"] for e in st.elegir("un video del logo", skills, lambda t, m: llamado.append(1) or 1 / 0)]
+    assert nombres == ["direccion-de-arte", "estilos-visuales", "video-por-codigo", "control-visual", "diseno"]
+    assert not llamado   # con un paquete de tipo no se consulta el parecido
+
+
+def test_paquete_de_la_config_y_con_paquete(monkeypatch):
+    monkeypatch.setitem(st.CONFIG, "skills_tarea", {"paquetes": {"datos": {"skills": ["desarrollo-seguro"],
+                                                                          "palabras": r"\bsql\b"}}})
+    assert st.paquetes()["datos"] == ("desarrollo-seguro",)
+    assert st.paquete_pedido("corrige la consulta SQL")[0] == "datos"
+    assert st.con_paquete("objetivo", "video").startswith("PAQUETE DE SKILLS: video\n")
+    assert st.con_paquete("objetivo", "") == "objetivo"
+    try:
+        st.con_paquete("objetivo", "inventado")
+    except ValueError as e:
+        assert "datos" in str(e)
+    else:
+        raise AssertionError("debía rechazar un paquete desconocido")
