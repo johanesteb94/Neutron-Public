@@ -70,6 +70,15 @@ def _ultimo_commit_migrado(proyecto: str) -> str | None:
     return next((v["commit"] for v in versiones(proyecto) if v.get("estado") not in ("revertida", "deshecha")), None)
 
 
+def _ultima_traida(proyecto: str) -> dict | None:
+    """Lo último que llegó al proyecto y se puede deshacer (para «↩ Volver a la versión anterior»)."""
+    from . import deshacer
+    try:
+        return deshacer.ultima_traida(proyecto)
+    except Exception:  # noqa: BLE001 — sin esto, el panel sigue
+        return None
+
+
 def estado(proyecto: str) -> dict:
     """Todo lo que el panel muestra de un proyecto: dev, cambios desde la última versión y versiones."""
     conf = _conf(proyecto)
@@ -87,7 +96,7 @@ def estado(proyecto: str) -> dict:
                                                  "publicar_tipo", "produccion_ruta", "incluir", "excluir", "reiniciar",
                                                  "salud", "probar")},
         "tareas_en_dev": list(aislamiento.tareas_en_dev(repo).values()), "ruta_dev": str(aislamiento.ruta_dev(proyecto)),
-        "carpeta": repo, "funcionando": funcionando(proyecto),
+        "carpeta": repo, "funcionando": funcionando(proyecto), "ultima_traida": _ultima_traida(proyecto),
         "probar": (json.loads((_carpeta(proyecto) / PROBAR).read_text(encoding="utf-8"))
                    if (_carpeta(proyecto) / PROBAR).exists() else None),
         "versiones": versiones(proyecto), "actual": actual(proyecto),

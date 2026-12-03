@@ -554,6 +554,16 @@ async def produccion_accion(proyecto: str, accion: str, request: Request):
         if accion == "deshacer":
             from . import publicar_carpeta
             return await anyio.to_thread.run_sync(publicar_carpeta.deshacer_ultima, proyecto)
+        if accion == "volver":   # «↩ Volver a la versión anterior», el dueño con el botón (con qué falló)
+            from . import deshacer
+            ultima = await anyio.to_thread.run_sync(deshacer.ultima_traida, proyecto)
+            if not ultima:
+                raise ValueError("No hay nada traído con commit que deshacer.")
+            if int(d.get("tarea") or 0) != ultima["tarea"]:   # lo que vio en pantalla ya no es lo último
+                raise ValueError("Lo último que se trajo cambió: vuelve a abrir el proyecto.")
+            r = await anyio.to_thread.run_sync(deshacer.aplicar, ultima["tarea"], str(d.get("que_fallo") or ""))
+            _en_pruebas_cache["hora"] = 0
+            return r
         if accion == "migrar":
             return {"estado": produccion.migrar_en_fondo(proyecto)}
         if accion == "actual":
@@ -624,7 +634,7 @@ async def aprobar(aprobacion_id: int, request: Request):
         # El dueño aprobó el «botón de deshacer»: Neutron revierte en el proyecto el commit de la tarea.
         from puente import deshacer
         try:
-            r = deshacer.aplicar(accion["tarea"])
+            r = deshacer.aplicar(accion["tarea"], accion.get("que_fallo", ""))
         except (ValueError, RuntimeError) as e:
             raise HTTPException(409, str(e))
         return {"ok": True, "ejecutando": "deshacer", "commit": r.get("commit"),

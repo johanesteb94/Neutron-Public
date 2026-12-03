@@ -34,6 +34,12 @@ CONFIG_CLAUDE = Path.home() / ".claude.json"
 CONFIG_OPENCODE = Path.home() / ".config" / "opencode" / "opencode.json"
 CONFIG_CODEX = Path.home() / ".codex" / "config.toml"
 CABECERA_CODEX = "[mcp_servers.neutron]"
+# Las skills que también reciben las OTRAS IAs que usan Neutron por MCP (2026-12-03, #161: la app de ChatGPT delegó
+# sin saber cómo y lo que hizo no quedó visible). Van a la carpeta de skills de cada una, si está instalada. En Claude
+# usar-neutron va apagada (disable-model-invocation: ya tiene la skill neutron); a las otras se les copia sin ese campo.
+SKILLS_OTRAS_IAS = ("usar-neutron", "preparar-encargo", "desarrollo-seguro")
+CARPETAS_OTRAS_IAS = (Path.home() / ".codex" / "skills", Path.home() / ".gemini" / "skills",
+                      Path.home() / ".agents" / "skills")
 
 
 def comando_mcp() -> list[str]:
@@ -65,7 +71,41 @@ def instalar_skills() -> list[str]:
     vieja = CLAUDE / "skills" / "orquestador" / "SKILL.md"
     if vieja.exists() and "name: orquestador" in vieja.read_text(encoding="utf-8"):
         shutil.rmtree(vieja.parent)
-    return [instalar_skill(d.name) for d in sorted((RAIZ / "skill").iterdir()) if (d / "SKILL.md").is_file()]
+    hechas = [instalar_skill(d.name) for d in sorted((RAIZ / "skill").iterdir()) if (d / "SKILL.md").is_file()]
+    return hechas + instalar_skills_otras_ias()
+
+
+def instalar_skills_otras_ias(carpetas=None) -> list[str]:
+    """Copia SKILLS_OTRAS_IAS a la carpeta de skills de cada IA instalada (la de arriba de 'skills' existe)."""
+    salida = []
+    for carpeta in (CARPETAS_OTRAS_IAS if carpetas is None else carpetas):
+        if not carpeta.parent.is_dir():
+            continue
+        for nombre in SKILLS_OTRAS_IAS:
+            origen = RAIZ / "skill" / nombre
+            if not (origen / "SKILL.md").is_file():
+                continue
+            destino = carpeta / nombre
+            try:
+                cambio = False
+                for f in origen.rglob("*"):
+                    if not f.is_file() or "__pycache__" in f.parts:
+                        continue
+                    datos = f.read_bytes()
+                    if f.name == "SKILL.md":   # sin el campo de Claude: en las otras IAs debe poder cargarse sola
+                        datos = b"".join(l for l in datos.splitlines(keepends=True)
+                                         if not l.startswith(b"disable-model-invocation:"))
+                    final = destino / f.relative_to(origen)
+                    if final.is_file() and final.read_bytes() == datos:
+                        continue
+                    final.parent.mkdir(parents=True, exist_ok=True)
+                    final.write_bytes(datos)
+                    cambio = True
+                if cambio:
+                    salida.append(f"skill {nombre} en {carpeta.parent.name}: al día")
+            except OSError as e:
+                salida.append(f"skill {nombre} en {carpeta.parent.name}: no se pudo ({e})")
+    return salida
 
 
 def _escribir_json(ruta: Path, datos: dict, respaldo: Path) -> None:

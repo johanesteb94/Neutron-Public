@@ -33,7 +33,9 @@ def test_las_especializadas_no_se_cargan_solas_y_su_router_si():
 
 
 def test_una_especializada_de_router_no_queda_huerfana():
-    nombradas = {h for hojas in ROUTERS.values() for h in hojas}
+    from puente import instalar
+    # usar-neutron está apagada en Claude (ya tiene la skill neutron) y viaja encendida a las otras IAs.
+    nombradas = {h for hojas in ROUTERS.values() for h in hojas} | set(instalar.SKILLS_OTRAS_IAS)
     for carpeta in SKILL.iterdir():
         if (carpeta / "SKILL.md").is_file() and _desactivada(carpeta.name):
             assert carpeta.name in nombradas, f"{carpeta.name} no se carga sola y ningún router la nombra"
@@ -44,3 +46,21 @@ def test_skills_tarea_sigue_viendo_las_especializadas():
     assert {"video-por-codigo", "direccion-de-arte", "control-visual", "frontend-design", "ui-ux-pro-max"} <= nombres
     for s in skills_tarea.catalogo(SKILL):
         assert s["descripcion"], s["nombre"]
+
+
+def test_las_otras_ias_reciben_sus_skills_sin_el_campo_de_claude(tmp_path):
+    from puente import instalar
+    codex = tmp_path / ".codex"
+    codex.mkdir()
+    sin_instalar = tmp_path / ".gemini"          # Gemini no está: no se le crea nada
+    carpetas = (codex / "skills", sin_instalar / "skills")
+
+    hechas = instalar.instalar_skills_otras_ias(carpetas)
+
+    texto = (codex / "skills" / "usar-neutron" / "SKILL.md").read_text(encoding="utf-8")
+    assert "name: usar-neutron" in texto and "disable-model-invocation" not in texto
+    assert (codex / "skills" / "preparar-encargo" / "SKILL.md").is_file()
+    assert not sin_instalar.exists()
+    assert any("usar-neutron" in h for h in hechas)
+    assert instalar.instalar_skills_otras_ias(carpetas) == []   # la segunda vez no hay nada que cambiar
+    assert _desactivada("usar-neutron")                          # en Claude sigue apagada

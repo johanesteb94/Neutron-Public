@@ -11,7 +11,7 @@ from puente import aislamiento, deshacer, laboratorio, privacidad, produccion, r
 
 def _git(carpeta, *args):
     return subprocess.run(["git", "-C", str(carpeta), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                          check=True, capture_output=True, text=True).stdout
+                          check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 @pytest.fixture
@@ -75,7 +75,7 @@ def test_aplicar_revierte_los_archivos_y_deja_el_evento(proyecto):
     assert not (proyecto / f"t{tid}.py").exists()
     assert _git(proyecto, "status", "--porcelain") == ""
     eventos = registro.eventos(registro.conectar(), tid)
-    assert any("↩ deshecha en tu proyecto (commit " + sha[:7] + ")" in e["texto"] for e in eventos)
+    assert any("↩ deshecha en tu proyecto (commit " + sha[:7] + " → vuelta" in e["texto"] for e in eventos)
 
 
 def test_no_deshace_si_esos_archivos_tienen_cambios_sin_commit(proyecto):
@@ -126,4 +126,52 @@ def test_la_herramienta_del_mcp_pide_aprobacion_y_no_revierte(proyecto, monkeypa
     pendientes = registro.aprobaciones(con, solo_pendientes=True)
     mía = [a for a in pendientes if a["tarea_id"] == tid]
     assert len(mía) == 1 and mía[0]["opciones"] == ["Deshacer", "No"]
-    assert registro.aprobacion(con, mía[0]["id"])["accion"] == {"tipo": "deshacer", "tarea": tid}
+    assert registro.aprobacion(con, mía[0]["id"])["accion"] == {"tipo": "deshacer", "tarea": tid, "que_fallo": ""}
+
+
+def test_ultima_traida_es_la_mas_nueva_y_salta_las_deshechas(proyecto):
+    una, _ = _tarea(proyecto, titulo="Agregar b")
+    _llevar_como_commit(proyecto, una)
+    otra, _ = _tarea(proyecto, titulo="Agregar c")
+    _llevar_como_commit(proyecto, otra)
+
+    assert deshacer.ultima_traida("p")["tarea"] == otra
+    deshacer.aplicar(otra)
+    assert deshacer.ultima_traida("p")["tarea"] == una     # la deshecha ya no cuenta: la anterior es la última
+    deshacer.aplicar(una)
+    assert deshacer.ultima_traida("p") is None
+
+
+def test_volver_atras_con_que_fallo_queda_en_commit_bitacora_y_leccion(proyecto, monkeypatch):
+    from puente import lecciones
+    guardadas = []
+    monkeypatch.setattr(lecciones, "agregar", lambda proyecto, texto, origen, tarea=None, **k:
+                        guardadas.append((proyecto, texto, origen, tarea)) or True)
+    tid, _ = _tarea(proyecto, titulo="Nuevo menú")
+    _llevar_como_commit(proyecto, tid)
+
+    r = deshacer.aplicar(tid, "el menú tapa el botón de guardar en el celular")
+
+    mensaje = _git(proyecto, "log", "-1", "--format=%B")
+    assert "vuelve a la versión anterior" in mensaje and "Qué falló en la nueva: el menú tapa" in mensaje
+    assert r["leccion"] and guardadas == [("p", "Se volvió atrás «Nuevo menú» porque: el menú tapa el botón de "
+                                                "guardar en el celular", "vuelta atrás", tid)]
+    eventos = [e["texto"] for e in registro.eventos(registro.conectar(), tid)]
+    assert any("qué falló: el menú tapa" in e for e in eventos)
+    assert _git(proyecto, "status", "--porcelain") == ""
+
+
+def test_la_herramienta_sin_tarea_usa_lo_ultimo_traido_del_proyecto(proyecto, monkeypatch):
+    import anyio
+    import servidor_mcp
+
+    monkeypatch.setattr(servidor_mcp, "dentro_de_tarea", lambda: False)
+    tid, _ = _tarea(proyecto)
+    _llevar_como_commit(proyecto, tid)
+
+    salida = anyio.run(lambda: servidor_mcp.deshacer_tarea(proyecto="p", que_fallo="no abre la app"))
+
+    assert f"deshacer la tarea {tid}" in salida and "Qué falló: no abre la app" in salida
+    con = registro.conectar()
+    [a] = [a for a in registro.aprobaciones(con, solo_pendientes=True) if a["tarea_id"] == tid]
+    assert registro.aprobacion(con, a["id"])["accion"]["que_fallo"] == "no abre la app"

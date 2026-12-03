@@ -21,8 +21,10 @@ servidor, `revisar_pagina` para ver los errores de consola de una página).
 
 ## 2. Si algo que la persona usa está roto, primero que vuelva a servir
 
-- Si empezó tras traer una tarea: `deshacer_tarea(n)` deja en *Por aprobar* revertir su commit (la persona lo
-  aprueba con un clic; nada se revierte solo). Si fue una publicación a producción: «Deshacer la última» en Proyectos.
+- Si empezó tras traer una tarea: `deshacer_tarea(proyecto=..., que_fallo="lo que se dañó")` deja en *Por aprobar*
+  volver a la versión anterior (revierte lo último que se trajo con un commit nuevo; la persona lo aprueba con un clic;
+  nada se revierte solo). O la persona misma: Proyectos → «↩ Volver a la versión anterior». **Di siempre qué falló**:
+  queda como lección del proyecto y el arreglo siguiente no repite el error. Si fue una publicación a producción: «Deshacer la última» en Proyectos.
 - Dile qué se va a deshacer y qué se pierde mientras tanto. Arreglar con calma viene después.
 
 ## 3. Reproducir antes de arreglar

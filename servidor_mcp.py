@@ -37,7 +37,12 @@ servidor = MCPServer(
         "Si te usa OpenCode (el dueño trabajando sin Claude): delega con opencode_ejecutar, prueba con "
         "probar_tarea y, al terminar una sesión de trabajo, llama a entregar_a_claude con lo hecho y lo que "
         "falta; Claude lo revisa después con pendientes(). No integres a main ni migres a productivo: eso "
-        "lo aprueba el dueño tras la revisión de Claude. Desde OpenCode no se ve nada de un proyecto solo_local."))
+        "lo aprueba el dueño tras la revisión de Claude. Desde OpenCode no se ve nada de un proyecto solo_local. "
+        "Las guías de trabajo (skills) se leen con skill_leer, sin instalar nada. "
+        "Si eres otra IA (Codex, ChatGPT, Gemini…) o un Claude sin las skills de Neutron: empieza por "
+        "skill_leer(\"usar-neutron\"); prepara el encargo (armar_encargos) "
+        "antes de encolar_tarea, parte lo grande, y si haces algo tú mismo déjalo visible con entregar_a_claude y "
+        "artefacto_registrar: si no, para Neutron no existe."))
 
 
 # Bitácora de llamados (tablero #113): quién usa este MCP. NEUTRON_CLIENTE lo pone instalar.py al registrarlo; en
@@ -605,27 +610,38 @@ async def descartar_tarea(tarea_id: int) -> str:
 
 
 @herramienta
-async def deshacer_tarea(tarea_id: int) -> str:
-    """Prepara deshacer en el proyecto lo que trajo una tarea (revierte su commit). No revierte nada
-    por su cuenta: el dueño lo aprueba con un clic en «Por aprobar»."""
+async def deshacer_tarea(tarea_id: int = 0, proyecto: str = "", que_fallo: str = "") -> str:
+    """Prepara volver a la versión anterior: deshace en el proyecto lo que trajo una tarea (revierte su commit con
+    un commit nuevo, nada se borra). Sin tarea_id, lo ÚLTIMO que se trajo a 'proyecto'. 'que_fallo': qué se dañó
+    en la nueva versión; queda en el commit, en la bitácora y como lección del proyecto para el próximo encargo.
+    No revierte nada por su cuenta: el dueño lo aprueba con un clic en «Por aprobar»."""
     from puente import deshacer  # local: la herramienta no se carga si el módulo falla al arrancar
 
     def preparar():
-        v = deshacer.vista_previa(tarea_id)
+        tid = tarea_id
+        if not tid:
+            if not proyecto:
+                raise ValueError("Da tarea_id o el proyecto (se deshace lo último que se trajo).")
+            ultima = deshacer.ultima_traida(proyecto)
+            if not ultima:
+                return f"{proyecto}: no hay nada traído con commit que deshacer."
+            tid = ultima["tarea"]
+        v = deshacer.vista_previa(tid)
         exigir_para_cliente(v["proyecto"])  # la vista previa lleva nombres de archivos del proyecto
         if not v["commit_proyecto"]:
-            return f"Tarea {tarea_id}: {v['nota']}."
-        lineas = [f"Deshacer la tarea {tarea_id} «{v['titulo']}»: revertiría el commit "
-                  f"{v['commit_proyecto'][:7]} en {v['repo']}.",
+            return f"Tarea {tid}: {v['nota']}."
+        lineas = [f"Volver a la versión anterior: deshacer la tarea {tid} «{v['titulo']}» (revertiría el commit "
+                  f"{v['commit_proyecto'][:7]} en {v['repo']}).",
+                  f"Qué falló: {que_fallo}" if que_fallo else "Qué falló: (sin anotar; mejor decirlo para no repetirlo)",
                   v["diffstat"],
                   "Archivos: " + (", ".join(v["archivos"]) or "—")]
         if v["otras_tareas"]:
             lineas.append(v["nota"] + ".")
         detalle = "\n".join(x for x in lineas if x)
         aid = registro.pedir_aprobacion(
-            registro.conectar(), titulo=f"Deshacer tarea {tarea_id} en tu proyecto", detalle=detalle,
-            opciones=["Deshacer", "No"], proyecto=v["proyecto"], tarea_id=tarea_id,
-            accion={"tipo": "deshacer", "tarea": tarea_id})
+            registro.conectar(), titulo=f"Volver atrás: deshacer la tarea {tid} en tu proyecto", detalle=detalle,
+            opciones=["Deshacer", "No"], proyecto=v["proyecto"], tarea_id=tid,
+            accion={"tipo": "deshacer", "tarea": tid, "que_fallo": que_fallo})
         return detalle + f"\n\nPreparada (aprobación {aid}): queda en Por aprobar."
 
     return await anyio.to_thread.run_sync(preparar)
@@ -930,6 +946,19 @@ async def contrato(tarea: int) -> str:
 
 
 @herramienta
+async def skill_leer(nombre: str = "", archivo: str = "") -> str:
+    """Las guías (skills) de Neutron, para CUALQUIER IA conectada (Claude en otro equipo, Codex, ChatGPT, Gemini,
+    OpenCode): no hace falta tenerlas instaladas. Sin nombre: la lista con su descripción. Con nombre: su SKILL.md;
+    'archivo': otro archivo de esa skill (ruta relativa, p. ej. estilos/plano-tecnico.md). Si no eres Claude,
+    empieza por nombre="usar-neutron": cómo delegar bien y cómo dejar visible lo que hagas."""
+    if not nombre:
+        lista = await anyio.to_thread.run_sync(skills_tarea.listado)
+        return ("Skills de Neutron (léelas con skill_leer(nombre)). Otras IAs: empieza por usar-neutron.\n"
+                + "\n".join(f"- {s['nombre']}: {s['descripcion'][:220]}" for s in lista))
+    return await anyio.to_thread.run_sync(skills_tarea.leer, nombre, archivo)
+
+
+@herramienta
 async def llamados_recientes(limite: int = 20, uso_dias: int = 0) -> str:
     """La bitácora de llamados: cada vez que algo convocó a una IA (Claude, Codex, ChatGPT u OpenCode por este MCP,
     el panel o Neutron solo), a quién (OpenCode, revisor de criterios, cuaderno de lecciones, vigilantes,
@@ -1179,7 +1208,7 @@ async def entregar_a_claude(proyecto: str, resumen: str, pendiente: str = "", ru
     """Relevo: deja lo avanzado sin Claude (el dueño desde OpenCode o a mano) para que Claude lo revise al
     volver. Guarda el resumen, lo que falta y los cambios sin commit de la carpeta del proyecto (o de
     'ruta', p. ej. un worktree), y registra sus artefactos. Aparece en pendientes() y en el panel."""
-    origen = os.environ.get("NEUTRON_CLIENTE") or "claude"
+    origen = llamados.quien_llama()   # quién entrega: claude, codex, chatgpt… (#161)
     tid = await anyio.to_thread.run_sync(lambda: laboratorio.entregar(proyecto, resumen, pendiente, ruta, origen))
     p = await anyio.to_thread.run_sync(laboratorio.paquete, tid)
     return (f"Entregado a Claude como tarea {tid} ({len(p['archivos'])} archivo(s) con cambios"

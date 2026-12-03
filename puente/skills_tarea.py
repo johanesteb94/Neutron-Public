@@ -278,3 +278,38 @@ def preparar(copia: str | Path, texto: str, skills: list[dict] | None = None, ve
         return "", []
     return ("\n\nSKILLS PARA ESTA TAREA (guías del proyecto; ábrelas SOLO si las necesitas, con read):\n"
             + "\n".join(lineas) + "\n"), elegidas
+
+
+# Las skills servidas por MCP (2026-12-03, el dueño: «que cualquier IA, incluida otra versión de Claude en otro equipo,
+# tome las skills desde Neutron»): no todas las IAs leen una carpeta de skills, pero todas pueden llamar una
+# herramienta. `listado()` y `leer()` sirven skill/<nombre>/ tal cual, solo dentro de esa carpeta y solo texto.
+TEXTO = (".md", ".txt", ".csv", ".json", ".yaml", ".yml", ".py", ".js", ".html", ".css")
+
+
+def listado(carpeta: Path | None = None) -> list[dict]:
+    """[{nombre, descripcion}] de todas las skills del repositorio."""
+    carpeta = carpeta or CARPETA
+    salida = []
+    for d in sorted(carpeta.iterdir()) if carpeta.is_dir() else []:
+        archivo = d / "SKILL.md"
+        if not archivo.is_file():
+            continue
+        m = re.search(r"^description:\s*(.+)$", archivo.read_text(encoding="utf-8"), re.M)
+        salida.append({"nombre": d.name, "descripcion": (m.group(1).strip() if m else "")})
+    return salida
+
+
+def leer(nombre: str, archivo: str = "", carpeta: Path | None = None) -> str:
+    """El SKILL.md de una skill, o uno de sus archivos (ruta relativa a su carpeta). Nada fuera de ella."""
+    carpeta = (carpeta or CARPETA).resolve()
+    base = (carpeta / nombre).resolve()
+    if not nombre or base.parent != carpeta or not (base / "SKILL.md").is_file():
+        raise ValueError(f"No hay una skill «{nombre}». Las que hay: " + ", ".join(s["nombre"] for s in listado(carpeta)))
+    ruta = (base / (archivo or "SKILL.md")).resolve()
+    if base not in ruta.parents or not ruta.is_file():
+        otros = sorted(str(p.relative_to(base)).replace("\\", "/") for p in base.rglob("*")
+                       if p.is_file() and p.suffix.lower() in TEXTO and "__pycache__" not in p.parts)
+        raise ValueError(f"«{archivo}» no está en la skill {nombre}. Archivos: " + ", ".join(otros[:60]))
+    if ruta.suffix.lower() not in TEXTO:
+        raise ValueError(f"«{archivo}» no es un archivo de texto.")
+    return ruta.read_text(encoding="utf-8", errors="replace")
