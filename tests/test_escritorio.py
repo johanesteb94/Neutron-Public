@@ -167,7 +167,7 @@ def test_instalar_registra_el_mcp_que_corresponde(monkeypatch, tmp_path):
     assert mcp["command"] == r"D:\N\app\neutron-mcp.exe" and mcp["args"] == []
     instalar.registrar_en_opencode()
     oc = json.loads((tmp_path / "opencode" / "opencode.json").read_text(encoding="utf-8"))["mcp"]["neutron"]
-    assert oc["command"] == [r"D:\N\app\neutron-mcp.exe"] and oc["environment"] == {"NEUTRON_CLIENTE": "opencode"}
+    assert oc["command"] == [r"D:\N\app\neutron-mcp.exe"] and oc["environment"] == {"NEUTRON_CLIENTE": "opencode", "NEUTRON_PERFIL": "corto"}
 
 def test_panel_viejo_por_la_ruta_que_falta(monkeypatch):
     """El .exe de antes del 2026-10-28 no tiene /api/asesores_web/estado: 404 = copia vieja

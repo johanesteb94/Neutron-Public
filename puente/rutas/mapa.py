@@ -70,3 +70,45 @@ def estado_mapa(proyecto: str, request: Request):
         return {"hay": False, "url": f"/mapa/{proyecto}", "fecha": None}
     fecha = datetime.fromtimestamp(arbol.stat().st_mtime).astimezone().isoformat(timespec="seconds")
     return {"hay": True, "url": f"/mapa/{proyecto}", "fecha": fecha}
+
+
+# La línea de tiempo (puente/linea_tiempo.py): versiones, quién las pidió, qué partes tocaron y qué se deshizo.
+LINEA = Path(".neutron") / "mapa" / "LINEA.html"
+
+
+@router.get("/linea/{proyecto}")
+def ver_linea(proyecto: str):
+    """La línea ya armada. Solo lee, como el mapa."""
+    linea = _ruta(proyecto) / LINEA
+    if not linea.is_file():
+        raise HTTPException(404, "Todavía no hay línea de tiempo: ármala desde Proyectos")
+    return FileResponse(linea, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/api/proyectos/{proyecto}/linea")
+async def armar_linea(proyecto: str, request: Request):
+    """Arma la línea de tiempo (git + registro + grafo, sin modelo) y la deja en la carpeta del proyecto."""
+    from .. import linea_tiempo
+    from ..panel import _origen_local
+
+    _origen_local(request)
+    ruta = _ruta(proyecto)
+    inicio = time.monotonic()
+    try:
+        await anyio.to_thread.run_sync(lambda: linea_tiempo.escribir(ruta, proyecto))
+    except RuntimeError as e:   # no es un repositorio git, o git falló
+        return JSONResponse(status_code=500, content={"ok": False, "error": str(e)})
+    return {"ok": True, "url": f"/linea/{proyecto}", "segundos": round(time.monotonic() - inicio, 3)}
+
+
+@router.get("/propuestas/{pid}")
+def ver_propuestas(pid: str):
+    """La comparación de propuestas (puente/propuestas.py) ya armada. La arma comparar_propuestas (MCP o CLI)."""
+    from .. import propuestas
+    try:
+        ruta = propuestas._ruta(pid).with_suffix(".html")
+    except ValueError as e:
+        raise HTTPException(404, str(e)) from None
+    if not ruta.is_file():
+        raise HTTPException(404, "Esa comparación todavía no está armada: comparar_propuestas(id)")
+    return FileResponse(ruta, headers={"Cache-Control": "no-store"})

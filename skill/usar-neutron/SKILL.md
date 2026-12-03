@@ -47,6 +47,11 @@ traer al proyecto, publicar, deshacer) lo aprueba la persona con un clic.
 | 6. Ver si sirve | `probar_tarea(n)`, `revisar_pagina(p, ruta)`, `explicar_cambios(n)` | Correrlo y mirarlo antes de opinar |
 | 7. Entregar | `entregar_a_claude(...)` | Claude revisa e integra; la persona aprueba |
 
+Si tu programa no tiene el MCP conectado pero puede correr comandos, la CLI hace lo mismo:
+`neutron-mcp.exe herramientas`, `neutron-mcp.exe ayuda encolar_tarea` y
+`neutron-mcp.exe encolar_tarea ruta_repo=... especificacion=@encargo.md titulo=... --como codex`.
+Usa `--como` con tu nombre para que el panel diga quién lo pidió.
+
 Para lo pequeño (resumir un log, clasificar, una pregunta corta), usa `ollama_resumir` y `ollama_consultar`: son
 locales y gratis. No delegues a OpenCode lo que Ollama resuelve en segundos.
 
@@ -90,6 +95,12 @@ VERIFICACIÓN: <el comando de pruebas del proyecto>
   los fragmentos que importan (colores, estructura, textos).
 - **Explorar con `buscar_codigo` una y otra vez** sin llegar a delegar. Si con 2 o 3 búsquedas no ubicas lo que
   necesitas, pregúntale a la persona o haz un encargo de solo lectura.
+
+## Comparar propuestas e historia del proyecto
+
+- **Varias IAs con el mismo encargo:** `proponer_varias(..., ejecutores="web/chatgpt, web/gemini")` y luego
+  `comparar_propuestas(id)`. Sirve para bocetos y para código chico. La persona elige con la comparación a la vista.
+- **Qué pasó en un proyecto:** `linea_tiempo(proyecto)`. Muestra cada versión, quién la pidió y qué se deshizo.
 
 ## Si algo se dañó tras traer un cambio
 

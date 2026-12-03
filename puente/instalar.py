@@ -165,7 +165,7 @@ def registrar_mcp(forzar_dev: bool = False) -> str:
 
 def registrar_en_opencode(forzar_dev: bool = False) -> str:
     deseado = {"type": "local", "enabled": True, "timeout": 30000, "command": comando_mcp(),
-               "environment": {"NEUTRON_CLIENTE": "opencode"}}
+               "environment": {"NEUTRON_CLIENTE": "opencode", "NEUTRON_PERFIL": "corto"}}
     respaldo = CONFIG_OPENCODE.with_name("opencode.json.neutron-respaldo")
     if CONFIG_OPENCODE.exists():
         crudo = CONFIG_OPENCODE.read_bytes()
@@ -201,7 +201,8 @@ def _bloque_codex() -> str:
             f"args = [{', '.join(_toml_literal(a) for a in args)}]\n"
             "startup_timeout_sec = 30\n\n"
             "[mcp_servers.neutron.env]\n"
-            'NEUTRON_CLIENTE = "codex"\n')
+            'NEUTRON_CLIENTE = "codex"\n'
+            'NEUTRON_PERFIL = "corto"\n')
 
 
 def _partir_codex(texto: str) -> tuple[str, str, str]:

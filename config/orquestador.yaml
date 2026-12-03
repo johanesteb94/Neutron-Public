@@ -123,6 +123,11 @@ lecciones:
   activas: true
   modelo: gemma4:e4b
 
+# Línea de tiempo (puente/linea_tiempo.py): el modelo LOCAL que resume cada versión en una frase cuando se pide
+# explicar=True. Vacío: ollama.modelo_lector. Para uno más robusto, cámbialo aquí (p. ej. gemma4:e4b o colibri/…).
+linea_tiempo:
+  modelo: ""
+
 # Definición de terminado (puente/terminado.py, tablero #94): al pasar la verificación, el modelo local revisa cada
 # criterio del encargo contra el diff. Sin «modelo», el de lecciones.
 terminado:

@@ -17,7 +17,7 @@ from mcp.server.mcpserver import Context, MCPServer
 
 from puente import artefactos, auditoria, buscar, catalogo, cola, consejo, directorio, guia, laboratorio, llamados, memoria, modelos, opencode, produccion, registro, revisor_web, tablero, web
 from puente import doctor as doctor_mod
-from puente import clientes, skills_tarea
+from puente import clientes, perfil, skills_tarea
 from puente.config import BANDEJA, CONFIG, DATOS, RAIZ
 from puente.config import dentro_de_tarea
 from puente.privacidad import ErrorPrivacidad, exigir_nube, exigir_para_cliente, proyectos
@@ -131,6 +131,11 @@ def herramienta(func):
         *firma.parameters.values(),
         inspect.Parameter("ctx_neutron", inspect.Parameter.KEYWORD_ONLY, default=None, annotation=Context | None)])
     envoltura.__annotations__ = {**func.__annotations__, "ctx_neutron": Context | None}
+    envoltura.es_herramienta = True   # la CLI (puente/cli.py) las encuentra por esto
+    if not perfil.incluye(func.__name__):
+        # Perfil corto (NEUTRON_PERFIL=corto, puente/perfil.py): la función existe (la CLI y las pruebas la
+        # llaman), pero el cliente MCP no la ve.
+        return envoltura
     return servidor.tool()(envoltura)
 
 
@@ -339,6 +344,40 @@ async def encolar_tarea(ruta_repo: str, especificacion: str, titulo: str, modelo
     return (f"Tarea {tid} en la fila{f' (obra «{obra.strip()}»)' if obra.strip() else ''}: la corre el panel de Neutron "
             f"(si no está abierto, ábrelo con Neutron.bat). "
             f"Mírala con estado_tarea({tid}) o esperar_tarea({tid}).")
+
+
+@herramienta
+async def proponer_varias(ruta_repo: str, especificacion: str, titulo: str,
+                          ejecutores: str = "web/chatgpt, web/gemini", paquete: str = "") -> str:
+    """El MISMO encargo a varias IAs para comparar sus propuestas en local (2 a 4): 'ejecutores' separados por coma,
+    p. ej. «web/chatgpt, web/gemini, web/deepseek» (IAs web con la sesión del dueño, por el Navegador de asesores)
+    o modelos de la escalera de OpenCode («go/…», «gemini/…»). Cada una es una tarea normal en su propia copia, con
+    su verificación, pero NO baja de escalón si falla. Vuelve al instante con el id de la comparación; cuando
+    terminen, comparar_propuestas(id). Sirve para bocetos (cada una deja su HTML y se compara la captura) y código
+    chico. El encargo, como siempre: preparado (archivos permitidos, criterios, VERIFICACIÓN)."""
+    from puente import propuestas
+    especificacion = skills_tarea.con_paquete(especificacion, paquete)
+    lista = propuestas.ejecutores(ejecutores)
+    p = await anyio.to_thread.run_sync(propuestas.lanzar, ruta_repo, especificacion, titulo, lista)
+    filas = "\n".join(f"- tarea {x['tarea']}: {propuestas.etiqueta(x['modelo'])}" for x in p["propuestas"])
+    return (f"Comparación {p['id']}: {len(p['propuestas'])} propuestas en la fila (las corre el panel, una tras otra)."
+            f"\n{filas}\nCuando terminen: comparar_propuestas(\"{p['id']}\").")
+
+
+@herramienta
+async def comparar_propuestas(id: str = "", capturar: bool = True) -> str:
+    """La comparación de proponer_varias, lado a lado: quién, si pasó su verificación, cuánto cambió (+/−), tiempo,
+    costo, lo que dijo y la captura de la página que dejó (Edge del equipo, sin red). La deja en una página local
+    (en el panel: /propuestas/<id>). Sin id: las comparaciones que hay. Se puede pedir antes de que terminen todas."""
+    from puente import propuestas
+    if not id:
+        lista = propuestas.todas()
+        if not lista:
+            return "No hay comparaciones. Empieza una con proponer_varias."
+        return "\n".join(f"- {p['id']} · {p['titulo']} · tareas {', '.join(str(x['tarea']) for x in p['propuestas'])}"
+                         for p in lista[:15])
+    c = await anyio.to_thread.run_sync(propuestas.comparar, id, capturar)
+    return propuestas.texto(c) + f"\nEn el panel: /propuestas/{id}"
 
 
 @herramienta
@@ -1612,6 +1651,23 @@ async def proyecto_mapa(proyecto: str) -> str:
         return f"No pude armar el mapa: {grafo.motivo()}"
     return (grafo.texto_mapa(m, profundidad=1)
             + f"\nEl árbol completo (desplegable): {m['html']}\nEn Markdown: {m['md']}")
+
+
+@herramienta
+async def linea_tiempo(proyecto: str, versiones: int = 30, explicar: bool = False) -> str:
+    """La línea de tiempo de un proyecto: cada versión (commit) con quién la pidió (Claude, ChatGPT, tú…), qué tarea
+    de Neutron la trajo, qué partes tocó según el grafo (núcleo, entradas; de cuántos archivos dependen) y qué se
+    deshizo con su «qué falló». Sin modelo y local (sirve para solo_local); ~3 s con el grafo ya armado, más la
+    primera vez. explicar=True: un modelo LOCAL resume en una frase las 8 versiones más nuevas para quien no lee
+    código (con caché). Deja LINEA.html en <proyecto>/.neutron/mapa/ y en el panel: /linea/<proyecto>."""
+    exigir_para_cliente(proyecto)
+    conf = proyectos().get(proyecto)
+    if not conf:
+        return f"No conozco el proyecto «{proyecto}»."
+    from puente import linea_tiempo as lt
+    r = await anyio.to_thread.run_sync(lambda: lt.escribir(conf["ruta_abs"], proyecto, max(1, min(versiones, 200)),
+                                                            explicar))
+    return lt.texto(r) + f"\n\nLa línea visual: {r['html']} (en el panel: /linea/{proyecto})"
 
 
 def _texto_revision(resultados: dict) -> str:

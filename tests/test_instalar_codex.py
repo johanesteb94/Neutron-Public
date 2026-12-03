@@ -40,7 +40,7 @@ def test_registra_y_conserva_lo_demas(monkeypatch, tmp_path):
     assert "registrado" in instalar.registrar_en_codex()
     datos = tomllib.loads(ruta.read_text(encoding="utf-8"))
     assert datos["mcp_servers"]["neutron"]["command"] == r"D:\N\app\neutron-mcp.exe"
-    assert datos["mcp_servers"]["neutron"]["env"] == {"NEUTRON_CLIENTE": "codex"}
+    assert datos["mcp_servers"]["neutron"]["env"] == {"NEUTRON_CLIENTE": "codex", "NEUTRON_PERFIL": "corto"}
     assert datos["mcp_servers"]["otro"] == {"command": "node", "args": ["otro.js"], "env": {"A": "1"}}
     assert datos["windows"] == {"sandbox": "elevated"} and datos["model"] == "gpt-5"
     assert (ruta.parent / "config.toml.neutron-respaldo").read_text(encoding="utf-8") == PREVIO

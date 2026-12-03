@@ -21,6 +21,7 @@ CONOCIDOS = {
     "gemini": ("Gemini", "🔷"),
     "deepseek": ("DeepSeek", "🐋"),
     "cursor": ("Cursor", "🔳"),
+    "terminal": ("Terminal", "⌨️"),   # la CLI (puente/cli.py) sin --como
     "otro": ("Otra IA", "🔌"),
     "panel": ("Tú", "🙂"),
     "neutron": ("Neutron", "⚛️"),

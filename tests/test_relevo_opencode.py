@@ -71,7 +71,7 @@ def test_neutron_se_registra_en_opencode_sin_pisar_lo_demas(tmp_path, monkeypatc
     assert "registrado" in mod.registrar_en_opencode()
     datos = json.loads(mod.CONFIG_OPENCODE.read_text(encoding="utf-8"))
     n = datos["mcp"]["neutron"]
-    assert n["type"] == "local" and n["environment"] == {"NEUTRON_CLIENTE": "opencode"}
+    assert n["type"] == "local" and n["environment"] == {"NEUTRON_CLIENTE": "opencode", "NEUTRON_PERFIL": "corto"}
     assert n["command"][-1].endswith("servidor_mcp.py")
     datos["model"] = "lo-que-eligio-el-dueno"
     mod.CONFIG_OPENCODE.write_text(json.dumps(datos), encoding="utf-8")

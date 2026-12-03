@@ -129,3 +129,24 @@ def test_el_pedido_no_trae_un_ejemplo_que_se_confunda_con_la_respuesta(tarea):
     pedido, _ = ejecutor_web.armar_pedido(str(tarea), ENCARGO)
     assert "carpeta/nombre.py" not in pedido and "FIN DEL ARCHIVO" in pedido
     assert ejecutor_web.leer_texto(pedido) == {}   # lo que mandamos no se lee como archivos devueltos
+
+
+def test_con_archivos_permitidos_solo_se_mandan_esos(tarea):
+    """2026-12-03: «no dependas de index.html ni de juego.js» adjuntaba los dos y el boceto no cabía."""
+    (tarea / "index.html").write_text("<p>" + "x" * 30_000 + "</p>", encoding="utf-8")
+    encargo = ("OBJETIVO: un boceto nuevo. No dependas de index.html ni de puente/suma.py.\n\n"
+               "ARCHIVOS PERMITIDOS: boceto-inicio.html (nuevo)\nNO TOCAR: todo lo demás.")
+    pedido, permitidos = ejecutor_web.armar_pedido(str(tarea), encargo)
+    assert permitidos == ["boceto-inicio.html"]
+    assert "ARCHIVO ACTUAL" not in pedido and len(pedido) < 2_000
+
+
+def test_la_etiqueta_del_bloque_y_un_titulo_repetido_no_entran_al_archivo():
+    """2026-12-03: ChatGPT web dejó «HTML» y «ARCHIVO: boceto-inicio.html» como primeras líneas del boceto."""
+    respuesta = ("ARCHIVO: boceto-inicio.html\nHTML\nARCHIVO: boceto-inicio.html\n<!DOCTYPE html>\n<p>hola</p>\n"
+                 "FIN DEL ARCHIVO\nRESUMEN: listo")
+    assert ejecutor_web.leer_texto(respuesta) == {"boceto-inicio.html": "<!DOCTYPE html>\n<p>hola</p>\n"}
+    respuesta = "ARCHIVO: a.py\npython\nimport os\nFIN DEL ARCHIVO"
+    assert ejecutor_web.leer_texto(respuesta) == {"a.py": "import os\n"}
+    respuesta = "ARCHIVO: notas.md\nHola\nFIN DEL ARCHIVO"     # una palabra que no es etiqueta se queda
+    assert ejecutor_web.leer_texto(respuesta) == {"notas.md": "Hola\n"}

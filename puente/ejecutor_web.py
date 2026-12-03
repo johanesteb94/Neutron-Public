@@ -56,7 +56,13 @@ def archivos_del_encargo(directorio: str, especificacion: str) -> list[str]:
     existen se pueden crear). Sin llaves, sin .git ni entornos, sin salir de la carpeta."""
     base = Path(directorio).resolve()
     vistas = []
-    for crudo in _RUTA.findall(especificacion.split("\n\n## Intento anterior")[0]):
+    encargo = especificacion.split("\n\n## Intento anterior")[0]
+    # Con «ARCHIVOS PERMITIDOS:» (la plantilla de preparar-encargo) cuentan solo esos: el 2026-12-03 un boceto que
+    # decía «no dependas de index.html ni de juego.js» adjuntó los dos (37 KB) y no cupo en la IA web.
+    linea = next((l for l in encargo.splitlines() if l.strip().upper().startswith("ARCHIVOS PERMITIDOS:")), "")
+    if linea:
+        encargo = linea.split(":", 1)[1]
+    for crudo in _RUTA.findall(encargo):
         ruta = crudo.replace("\\", "/")
         ruta = ruta[2:] if ruta.startswith("./") else ruta
         partes = ruta.split("/")
@@ -120,11 +126,25 @@ def leer_texto(respuesta: str) -> dict[str, str]:
                 ruta = ruta[2:] if ruta.startswith("./") else ruta
         elif _CIERRA.match(linea):
             cuerpo = [l for l in lineas if l.strip() != "```"]  # una valla que la página no dibujó
+            while cuerpo and not cuerpo[0].strip():
+                cuerpo.pop(0)
+            if cuerpo and cuerpo[0].strip().strip("`").lower() in _ETIQUETAS:
+                cuerpo.pop(0)   # la etiqueta del bloque de código que dibuja la página («HTML»), no el archivo
             archivos[ruta] = "\n".join(cuerpo).rstrip("\n") + "\n"
             ruta = None
+        elif _ABRE.match(linea):
+            # Otro «ARCHIVO:» antes de cerrar: el anterior era un título suelto (2026-12-03, ChatGPT escribió
+            # «ARCHIVO: x», luego la etiqueta «HTML» del bloque y otra vez «ARCHIVO: x»). Manda el último.
+            ruta, lineas = _ABRE.match(linea).group(1).replace("\\", "/"), []
+            ruta = ruta[2:] if ruta.startswith("./") else ruta
         else:
             lineas.append(linea)
     return archivos
+
+
+_ETIQUETAS = {"html", "css", "js", "javascript", "ts", "typescript", "python", "py", "json", "md", "markdown",
+              "text", "plaintext", "txt", "bash", "sh", "powershell", "ps1", "yaml", "yml", "toml", "xml", "svg",
+              "jsx", "tsx", "sql", "bat", "cmd", "ini"}
 
 
 def leer_bloques(bloques: list[str]) -> dict[str, str]:

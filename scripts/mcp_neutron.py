@@ -6,6 +6,8 @@ intérprete, así que no hay «python -m puente.broker»).
   neutron-mcp.exe --broker     el broker de llaves (lo lanza Neutron solo: config.comando_neutron)
   neutron-mcp.exe --instalar   conectar con Claude Code y OpenCode
   neutron-mcp.exe --doctor     el diagnóstico (--llaves para probarlas)
+  neutron-mcp.exe herramientas la CLI: las mismas herramientas del MCP desde la terminal (puente/cli.py)
+  neutron-mcp.exe <herramienta> clave=valor ... [--como codex]
 
 Sin empaquetar también sirve: .venv\\Scripts\\python.exe scripts\\mcp_neutron.py --doctor
 """
@@ -20,6 +22,9 @@ if str(RAIZ) not in sys.path:
 
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
+    if argv and not argv[0].startswith("--") or argv[:1] in (["-h"], ["--help"]):
+        from puente import cli
+        raise SystemExit(cli.correr(argv))
     if "--broker" in argv:
         import uvicorn
 

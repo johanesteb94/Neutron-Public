@@ -647,7 +647,12 @@ def elegir_respaldo(actual: str, motivo: str) -> str | None:
 
 
 def _con_respaldo(t: dict) -> bool:
-    return siguiente(t["modelo"]) is not None
+    if siguiente(t["modelo"]) is None:
+        return False
+    # Una propuesta de una comparación (puente/propuestas.py) no baja de escalón: si ChatGPT falló, eso es lo que
+    # hay que ver, no lo que haga el modelo siguiente.
+    from . import propuestas
+    return not (t.get("id") and propuestas.de_tarea(t["id"]))
 
 
 # Estados en que la tarea sigue siendo del ejecutor. En cualquier otro, Claude o el dueño ya la tomaron.

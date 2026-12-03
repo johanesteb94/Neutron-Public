@@ -1120,13 +1120,14 @@ function render(){
   // La banda que no deja olvidar lo que quedó en la zona de pruebas (pedido del dueño, 2026-10-26)
   fijar("proyBanda",Object.entries(E.en_pruebas||{}).map(([p,ts])=>`<div class="banda"><div><b>${ts.length===1?"1 cosa está lista":ts.length+" cosas están listas"} en la zona de pruebas de ${esc(p)} y todavía no en tu proyecto</b><br><span class="sub">${ts.map(x=>esc(x.slice(0,70))).join(" · ")}</span></div><div class="head-actions"><button class="btn" data-abrir-dev="${esc(p)}">Abrir zona de pruebas</button><button class="btn ok" data-probar="${esc(p)}">▶ Probar</button><button class="btn primary" data-traer="${esc(p)}">Traer a mi proyecto</button></div></div>`).join(""),true);
   enlazarDonde($("proyBanda"));
-  $("proyectosFilas").innerHTML=Object.entries(E.proyectos).map(([n,p])=>`<tr><td><strong>${esc(n)}</strong></td><td><code>${esc(p.ruta)}</code>${p.existe?"":` <span class="tag bad">no existe en este equipo</span>`}</td><td><span class="tag ${p.privacidad==="solo_local"?"bad":"ok"}">${esc(p.privacidad)}</span></td><td>${mes[n]?.tareas||0}</td><td>${(mes[n]?.costo||0).toFixed(2)} USD</td><td><button class="btn" data-prod="${esc(n)}" title="Perfil, dev y migrar a productivo">Perfil y producción</button> ${p.propio?"":`<button class="btn danger" data-quitar="${esc(n)}">Quitar</button>`} <button class="btn" type="button" data-mapa="${esc(n)}" ${p.existe?"":"disabled"} title="El árbol de cómo funciona el proyecto: entradas, qué usa cada archivo, núcleo y sueltos (Graphify, sin modelo)">Mapa</button></td></tr>`).join("");
+  $("proyectosFilas").innerHTML=Object.entries(E.proyectos).map(([n,p])=>`<tr><td><strong>${esc(n)}</strong></td><td><code>${esc(p.ruta)}</code>${p.existe?"":` <span class="tag bad">no existe en este equipo</span>`}</td><td><span class="tag ${p.privacidad==="solo_local"?"bad":"ok"}">${esc(p.privacidad)}</span></td><td>${mes[n]?.tareas||0}</td><td>${(mes[n]?.costo||0).toFixed(2)} USD</td><td><button class="btn" data-prod="${esc(n)}" title="Perfil, dev y migrar a productivo">Perfil y producción</button> ${p.propio?"":`<button class="btn danger" data-quitar="${esc(n)}">Quitar</button>`} <button class="btn" type="button" data-mapa="${esc(n)}" ${p.existe?"":"disabled"} title="El árbol de cómo funciona el proyecto: entradas, qué usa cada archivo, núcleo y sueltos (Graphify, sin modelo)">Mapa</button> <button class="btn" type="button" data-linea="${esc(n)}" ${p.existe?"":"disabled"} title="Cada versión: quién la pidió, qué partes tocó y qué se deshizo (git, Neutron y el grafo; sin modelo)">Línea de tiempo</button></td></tr>`).join("");
   document.querySelectorAll("[data-prod]").forEach(b=>b.onclick=()=>abrirProd(b.dataset.prod));
   pintarPedir();
   const sp=$("subProyecto").value||$("memGrupo").value;$("subProyecto").innerHTML=Object.keys(E.proyectos).map(n=>`<option ${n===sp?"selected":""}>${esc(n)}</option>`).join("");
   // «general» primero: lo que otra IA recuerda del dueño vale para todos los proyectos (memoria.GENERAL).
   $("iaProyecto").innerHTML=["general",...Object.keys(E.proyectos)].map(n=>`<option ${n===($("iaProyecto").value||"general")?"selected":""}>${esc(n)}</option>`).join("");
   document.querySelectorAll("[data-mapa]").forEach(b=>b.onclick=()=>verMapa(b.dataset.mapa,b));
+  document.querySelectorAll("[data-linea]").forEach(b=>b.onclick=()=>verLinea(b.dataset.linea,b));
   document.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=async()=>{const n=b.dataset.quitar,p=E.proyectos[n];if(!confirm(`¿Quitar «${n}» del registro?\n\nLa carpeta no se toca.`+(p.privacidad==="solo_local"?"\n\nOjo: es solo_local. Sin registro, su carpeta queda con la privacidad por defecto y su contenido podría ir a la nube.":"")))return;try{await post(`/api/proyectos/${encodeURIComponent(n)}/quitar`);toast(`«${n}» quitado del registro.`);cargar()}catch(e){toast("No se pudo: "+e.message)}});
   // Asesores
   $("consultas").innerHTML=E.consultas.length?E.consultas.map(c=>`<tr data-archivo="${esc(c.archivo)}"><td>${c.fecha.slice(0,10)}</td><td>${esc(c.proyecto)}</td><td>${esc(c.tema)}</td><td>${esc(c.asesor)}</td><td>${esc(c.decision)}</td></tr>`).join(""):`<tr><td colspan="5">Sin consultas registradas todavía.</td></tr>`;
@@ -1833,6 +1834,17 @@ async function verMapa(nombre,boton){
     }
     $("visorTitulo").textContent=`🌳 Mapa de ${nombre}`;$("visorMarco").src=e.url+"?t="+Date.now();$("visor").hidden=false;$("visorCerrar").focus();
   }catch(err){toast("No se pudo: "+err.message)}finally{if(boton){boton.disabled=false;boton.textContent="🌳 Mapa"}}
+}
+// La línea de tiempo (2026-12-03): se rehace siempre (git + registro + grafo, segundos) y se abre en el visor.
+async function verLinea(nombre,boton){
+  const texto=boton?boton.textContent:"";
+  try{
+    if(boton){boton.disabled=true;boton.textContent="⏳ Armando…"}
+    toast(`Armando la línea de tiempo de «${nombre}»…`);
+    const r=await fetch(`/api/proyectos/${encodeURIComponent(nombre)}/linea`,{method:"POST",headers:{"X-Orq":"1"}});const j=await r.json();
+    if(!r.ok||!j.ok)throw new Error(j.error||j.detail||r.status);
+    $("visorTitulo").textContent=`🕒 Línea de tiempo de ${nombre}`;$("visorMarco").src=j.url+"?t="+Date.now();$("visor").hidden=false;$("visorCerrar").focus();
+  }catch(err){toast("No se pudo: "+err.message)}finally{if(boton){boton.disabled=false;boton.textContent=texto}}
 }
 $("visorCerrar").onclick=()=>{$("visor").hidden=true;$("visorMarco").src="about:blank"};
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("visor").hidden)$("visorCerrar").click()});
