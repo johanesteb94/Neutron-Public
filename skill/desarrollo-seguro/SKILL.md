@@ -60,6 +60,11 @@ Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
 12. **Siempre hay vuelta atrás.** Respaldo antes de cambiar, un commit por cambio y
     una forma clara de deshacerlo. *Neutron: publicar con respaldo, salud y vuelta
     atrás sola.*
+    **Guardar una configuración (propia o de otro programa) nunca la deja a medias:** validar el contenido nuevo,
+    escribirlo en un temporal de la misma carpeta, forzarlo al disco (`fsync`), releerlo y solo entonces
+    reemplazar de golpe (`os.replace`). Antes, la versión sana actual pasa al respaldo; si el archivo ya está
+    dañado (ceros, no parsea), no se toca: se avisa y se dice dónde está el respaldo. *Neutron:
+    `puente/escritura_segura.py` (un `config.toml` de Codex amaneció lleno de ceros tras un apagado).*
 13. **Explicar en palabras simples.** Al entregar: qué se hizo, qué riesgo queda,
     qué debe decidir la persona y cómo deshacerlo. Sin jerga.
 

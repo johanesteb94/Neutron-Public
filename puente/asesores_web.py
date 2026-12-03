@@ -23,7 +23,6 @@ falso). Debe ofrecer:
 """
 
 import json
-import os
 import random
 import re
 import threading
@@ -35,6 +34,7 @@ from pathlib import Path
 import yaml
 
 from .config import BANDEJA, CONFIG, DATOS, RAIZ
+from . import escritura_segura
 from .privacidad import EQUIPO_YAML, exigir_nube
 from .registro import conectar, registrar_consulta
 
@@ -577,9 +577,7 @@ def encender(archivo: Path | None = None) -> None:
     esperado["asesores_web"] = {**(antes.get("asesores_web") or {}), "activo": True}
     if despues != esperado:
         raise RuntimeError("equipo.yaml quedaría mal formado; no se cambió nada.")
-    tmp = archivo.with_name(archivo.name + ".tmp")
-    tmp.write_text(nuevo, encoding="utf-8", newline="\r\n" if b"\r\n" in crudo else "\n")
-    os.replace(tmp, archivo)
+    escritura_segura.escribir(archivo, nuevo, validar=yaml.safe_load)
     CONFIG.setdefault("asesores_web", {})["activo"] = True
 
 

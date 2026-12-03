@@ -14,11 +14,11 @@ Los proveedores de siempre (deepseek, go, gemini…) no se pueden pisar.
 """
 
 import json
-import os
 import re
 from pathlib import Path
 
 from .config import DATOS, RAIZ
+from . import escritura_segura
 
 ARCHIVO = DATOS / "apis.json"
 CONFIG_OPENCODE = DATOS / "opencode.json"
@@ -63,9 +63,7 @@ def _leer(archivo: Path | None = None) -> list[dict]:
 def _escribir(apis: list[dict], archivo: Path | None = None) -> None:
     archivo = archivo or ARCHIVO
     archivo.parent.mkdir(parents=True, exist_ok=True)
-    tmp = archivo.with_name(archivo.name + ".tmp")
-    tmp.write_text(json.dumps(apis, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, archivo)
+    escritura_segura.escribir(archivo, json.dumps(apis, ensure_ascii=False, indent=1), validar=json.loads)
 
 
 def variable(id_: str) -> str:

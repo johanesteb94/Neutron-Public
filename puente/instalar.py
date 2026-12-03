@@ -21,13 +21,12 @@ propósito: scripts\\instalar_claude.py --dev (la app instalada lo recupera al a
 """
 
 import json
-import os
 import shutil
 import sys
-import tempfile
 import time
 from pathlib import Path
 
+from . import escritura_segura
 from .config import RAIZ
 
 CLAUDE = Path.home() / ".claude"
@@ -69,11 +68,22 @@ def instalar_skills() -> list[str]:
     return [instalar_skill(d.name) for d in sorted((RAIZ / "skill").iterdir()) if (d / "SKILL.md").is_file()]
 
 
-def _escribir_json(ruta: Path, datos: dict, prefijo: str) -> None:
-    fd, tmp = tempfile.mkstemp(dir=ruta.parent, prefix=prefijo)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(datos, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, ruta)
+def _escribir_json(ruta: Path, datos: dict, respaldo: Path) -> None:
+    """Con escritura_segura: valida, respaldo vivo, fsync y reemplazo atómico; un archivo dañado no se toca."""
+    escritura_segura.escribir(ruta, json.dumps(datos, indent=2, ensure_ascii=False), validar=json.loads,
+                              respaldo=respaldo)
+
+
+def _leer_sano(ruta: Path, validar, respaldo: Path) -> str:
+    """El texto de una configuración ajena, o ArchivoDanado si está dañada (ceros, no UTF-8, no parsea)."""
+    if not ruta.exists():
+        return ""
+    crudo = ruta.read_bytes()
+    motivo = escritura_segura.danado(crudo, validar)
+    if motivo:
+        donde = f" El último bueno está en {respaldo}." if respaldo.is_file() else ""
+        raise escritura_segura.ArchivoDanado(f"{ruta} {motivo}; no lo toqué.{donde}")
+    return crudo.decode("utf-8-sig").replace("\r\n", "\n")  # como read_text: el bloque se compara sin \r
 
 
 def _es_instalada(comando) -> bool:
@@ -93,19 +103,20 @@ def registrar_mcp(forzar_dev: bool = False) -> str:
     deseado = {"type": "stdio", "command": comando, "args": args, "env": {}}
     # Claude Code reescribe este archivo a menudo: leer, cambiar solo nuestra clave
     # y escribir de golpe; luego comprobar que el cambio sigue ahí.
+    respaldo = CONFIG_CLAUDE.with_name(".claude.json.orq-respaldo")
     for _ in range(3):
-        datos = json.loads(CONFIG_CLAUDE.read_text(encoding="utf-8")) if CONFIG_CLAUDE.exists() else {}
+        try:
+            datos = json.loads(_leer_sano(CONFIG_CLAUDE, json.loads, respaldo) or "{}")
+        except escritura_segura.ArchivoDanado as e:
+            return f"MCP orq-puente: {e}"
         servidores = datos.setdefault("mcpServers", {})
         if servidores.get("orq-puente") == deseado:
             return "MCP orq-puente: al día"
         if _dev_respeta((servidores.get("orq-puente") or {}).get("command"), forzar_dev):
             return (f"MCP orq-puente: lo atiende la app instalada ({servidores['orq-puente']['command']}); "
                     "Dev no lo cambia (scripts\\instalar_claude.py --dev para usar el de Dev)")
-        respaldo = CONFIG_CLAUDE.with_name(".claude.json.orq-respaldo")
-        if CONFIG_CLAUDE.exists() and not respaldo.exists():
-            shutil.copy2(CONFIG_CLAUDE, respaldo)
         servidores["orq-puente"] = deseado
-        _escribir_json(CONFIG_CLAUDE, datos, ".claude.json.")
+        _escribir_json(CONFIG_CLAUDE, datos, respaldo)
         time.sleep(1.5)
         if json.loads(CONFIG_CLAUDE.read_text(encoding="utf-8")).get("mcpServers", {}).get("orq-puente") == deseado:
             return "MCP orq-puente: registrado (se activa en las sesiones nuevas de Claude Code)"
@@ -115,9 +126,15 @@ def registrar_mcp(forzar_dev: bool = False) -> str:
 def registrar_en_opencode(forzar_dev: bool = False) -> str:
     deseado = {"type": "local", "enabled": True, "timeout": 30000, "command": comando_mcp(),
                "environment": {"NEUTRON_CLIENTE": "opencode"}}
+    respaldo = CONFIG_OPENCODE.with_name("opencode.json.neutron-respaldo")
     if CONFIG_OPENCODE.exists():
+        crudo = CONFIG_OPENCODE.read_bytes()
+        motivo = escritura_segura.danado(crudo)  # ceros o no UTF-8: dañado, no «con comentarios»
+        if motivo:
+            donde = f" El último bueno está en {respaldo}." if respaldo.is_file() else ""
+            return f"OpenCode: {CONFIG_OPENCODE} {motivo}; no lo toqué.{donde}"
         try:
-            datos = json.loads(CONFIG_OPENCODE.read_text(encoding="utf-8"))
+            datos = json.loads(crudo.decode("utf-8-sig"))
         except ValueError:  # JSONC con comentarios: no tocar lo que el dueño escribió a mano
             return f"OpenCode: {CONFIG_OPENCODE} tiene comentarios; agrega a mano el MCP 'neutron' (ver skill neutron)"
     else:
@@ -127,12 +144,8 @@ def registrar_en_opencode(forzar_dev: bool = False) -> str:
         return "OpenCode: Neutron al día"
     if _dev_respeta((servidores.get("neutron") or {}).get("command"), forzar_dev):
         return "OpenCode: lo atiende la app instalada; Dev no lo cambia"
-    respaldo = CONFIG_OPENCODE.with_name("opencode.json.neutron-respaldo")
-    if CONFIG_OPENCODE.exists() and not respaldo.exists():
-        shutil.copy2(CONFIG_OPENCODE, respaldo)
     servidores["neutron"] = deseado
-    CONFIG_OPENCODE.parent.mkdir(parents=True, exist_ok=True)
-    _escribir_json(CONFIG_OPENCODE, datos, "opencode.json.")
+    _escribir_json(CONFIG_OPENCODE, datos, respaldo)
     return "OpenCode: Neutron registrado (ábrelo de nuevo para que lo tome)"
 
 
@@ -170,30 +183,27 @@ def registrar_en_codex(forzar_dev: bool = False) -> str:
     """Neutron en Codex (CLI y app), solo si Codex está instalado. Toca únicamente su bloque [mcp_servers.neutron]."""
     if not CONFIG_CODEX.parent.is_dir():
         return "Codex: no está instalado (si lo instalas, abre Neutron de nuevo y se conecta solo)"
-    texto = CONFIG_CODEX.read_text(encoding="utf-8") if CONFIG_CODEX.exists() else ""
+    import tomllib
+    respaldo = CONFIG_CODEX.with_name("config.toml.neutron-respaldo")
+    try:
+        texto = _leer_sano(CONFIG_CODEX, tomllib.loads, respaldo)
+    except escritura_segura.ArchivoDanado as e:
+        return f"Codex: {e}"
     antes, actual, despues = _partir_codex(texto)
     deseado = _bloque_codex()
     if actual.strip() == deseado.strip():
         return "Codex: Neutron al día"
     if actual:
-        import tomllib
         try:
             previo = tomllib.loads(actual).get("mcp_servers", {}).get("neutron", {}).get("command")
         except ValueError:
             previo = None
         if _dev_respeta(previo, forzar_dev):
             return "Codex: lo atiende la app instalada; Dev no lo cambia"
-    respaldo = CONFIG_CODEX.with_name("config.toml.neutron-respaldo")
-    if CONFIG_CODEX.exists() and not respaldo.exists():
-        shutil.copy2(CONFIG_CODEX, respaldo)
     if antes and not antes.endswith("\n\n"):
         antes = antes.rstrip("\n") + "\n\n"
     nuevo = antes + deseado + ("\n" + despues.lstrip("\n") if despues.strip() else "")
-    import tomllib
-    tomllib.loads(nuevo)  # si quedara mal formado, no se escribe
-    tmp = CONFIG_CODEX.with_name("config.toml.neutron-tmp")
-    tmp.write_text(nuevo, encoding="utf-8")
-    os.replace(tmp, CONFIG_CODEX)
+    escritura_segura.escribir(CONFIG_CODEX, nuevo, validar=tomllib.loads, respaldo=respaldo)
     return "Codex: Neutron registrado (ábrelo de nuevo para que lo tome)"
 
 

@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from . import privacidad as priv
+from . import escritura_segura
 from .config import DATOS, RAIZ
 
 PRIVACIDADES = ("solo_local", "permite_nube")
@@ -37,15 +38,8 @@ def _escalar(valor: str) -> str:
 def _guardar(texto: str, comprobar) -> None:
     """Escribe por un temporal y lo valida antes de reemplazar: un proyectos.yaml roto
     dejaría al puente sin privacidad."""
-    tmp = priv.ARCHIVO.with_name(priv.ARCHIVO.name + ".tmp")
-    fin_de_linea = "\r\n" if b"\r\n" in priv.ARCHIVO.read_bytes() else "\n"  # el que ya tenía
-    tmp.write_text(texto, encoding="utf-8", newline=fin_de_linea)
-    try:
-        comprobar(yaml.safe_load(texto) or {})
-    except Exception:
-        tmp.unlink(missing_ok=True)
-        raise
-    os.replace(tmp, priv.ARCHIVO)
+    comprobar(yaml.safe_load(texto) or {})
+    escritura_segura.escribir(priv.ARCHIVO, texto, validar=yaml.safe_load)
 
 
 def agregar(nombre: str, ruta: str, privacidad: str, verificacion: str = "") -> dict:
@@ -240,10 +234,7 @@ def _fijar_ruta_equipo(nombre: str, ruta: str) -> None:
     if ({k: v for k, v in despues.items() if k != "rutas_proyectos"} !=
             {k: v for k, v in antes.items() if k != "rutas_proyectos"} or despues.get("rutas_proyectos") != todas):
         raise RuntimeError("equipo.yaml quedaría mal formado; no se cambió nada.")
-    fin_de_linea = "\r\n" if b"\r\n" in crudo else "\n"  # el que ya tenía
-    tmp = archivo.with_name(archivo.name + ".tmp")
-    tmp.write_text(nuevo, encoding="utf-8", newline=fin_de_linea)
-    os.replace(tmp, archivo)
+    escritura_segura.escribir(archivo, nuevo, validar=yaml.safe_load)  # conserva el fin de línea que ya tenía
 
 
 def reconectar() -> list[str]:

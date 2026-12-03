@@ -10,6 +10,7 @@ import os
 import re
 
 from .config import CONFIG, RAIZ
+from . import escritura_segura
 
 ENV = RAIZ / ".env"
 # (variable, proveedor, para qué, dónde conseguirla, url para probarla, ¿obligatoria?)
@@ -80,9 +81,7 @@ def guardar(valores: dict[str, str], quitar: list[str] = ()) -> list[str]:
             lineas[i] = f"{clave}={cambios[clave]}"
             puestas.add(clave)
     lineas += [f"{v}={valor}" for v, valor in cambios.items() if v not in puestas]
-    tmp = ENV.with_name(".env.tmp")
-    tmp.write_text("\n".join(lineas) + "\n", encoding="utf-8")
-    os.replace(tmp, ENV)
+    escritura_segura.escribir(ENV, "\n".join(lineas) + "\n", fin_de_linea="\n")
     for var, valor in cambios.items():
         if valor:
             os.environ[var] = valor
