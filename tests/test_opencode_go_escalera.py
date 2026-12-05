@@ -124,7 +124,7 @@ def test_no_se_reintenta_una_tarea_que_ya_tomaron(monkeypatch):
     monkeypatch.setattr(registro, "conectar", lambda: None)
     monkeypatch.setattr(registro, "tarea", lambda con, tid: {"modelo": "opencode/a-free", "estado": estado["valor"]})
     monkeypatch.setattr(registro, "evento", lambda con, tid, texto: eventos.append(texto))
-    monkeypatch.setattr(laboratorio, "elegir_respaldo", lambda actual, motivo: "go/x")
+    monkeypatch.setattr(laboratorio, "elegir_respaldo", lambda actual, motivo, **k: "go/x")
     monkeypatch.setattr(gasto, "exigir", lambda m: None)
     monkeypatch.setattr(laboratorio, "preparar_reintento", lambda *a: 2)
     monkeypatch.setattr(laboratorio, "delegar_correr", lambda *a: corridas.append(a) or {})
@@ -156,3 +156,21 @@ def test_si_se_acaba_el_cupo_de_go_baja_a_un_gratis_antes_que_al_de_pago(tmp_pat
     # Si los gratis también están mudos, entonces sí el de pago.
     laboratorio.marcar_mudo("opencode/a-free")
     assert laboratorio.elegir_respaldo("go/y", error) == "deepseek/pago"
+
+
+def test_antes_del_de_pago_prueba_go_si_el_pedido_no_lo_probo(tmp_path, monkeypatch):
+    """2026-12-04, tarea 305: empezó en web/chatgpt (después de Go en la escalera) y «el siguiente» fue la API de
+    DeepSeek sin saldo; Go nunca se intentó. Antes de un escalón de pago va un go/* que el pedido no haya probado."""
+    from puente import config, gasto
+    monkeypatch.setattr(laboratorio, "MUDOS", tmp_path / "mudos.json")
+    monkeypatch.setattr(laboratorio, "escalera",
+                        lambda: ["opencode/a-free", "go/x", "go/y", "web/chatgpt", "deepseek/pago"])
+    monkeypatch.setattr(gasto, "es_pago", lambda m: m.startswith("deepseek/"))
+    monkeypatch.setattr(laboratorio.cupos, "disponible", lambda m: (True, ""))
+    assert laboratorio.elegir_respaldo("web/chatgpt", "no terminó", probados={"web/chatgpt"}) == "go/x"
+    assert laboratorio.elegir_respaldo("web/chatgpt", "no terminó", probados={"web/chatgpt", "go/x"}) == "go/y"
+    # Si el pedido ya pasó por todo Go, entonces sí el de pago.
+    assert laboratorio.elegir_respaldo("web/chatgpt", "x", probados={"go/x", "go/y", "web/chatgpt"}) == "deepseek/pago"
+    # Un escalón gratis sigue siendo el de siempre.
+    assert laboratorio.elegir_respaldo("opencode/a-free", "x", probados={"opencode/a-free"}) == "go/x"
+    assert config  # la escalera de verdad no se toca

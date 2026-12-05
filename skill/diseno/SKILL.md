@@ -11,12 +11,13 @@ Tres skills trabajan juntas; esta es la que manda dentro de Neutron:
 |---|---|---|
 | `frontend-design` | La **dirección**: de qué trata, para quién, una idea fuerte, evitar el aspecto «hecho por IA» | Se lee y se sigue su plan en dos pasadas |
 | `ui-ux-pro-max` | Los **datos**: estilos, paletas, tipografías, guías de UX y accesibilidad por tipo de producto | `python "$HOME/.claude/skills/ui-ux-pro-max/scripts/search.py" "<qué es>" --design-system` (y `--domain ux`, `--domain color`…). Sin red |
-| `diseno` (esta) | Las **reglas de Neutron**: quién lo usa, qué no puede cargar, cómo se comprueba | Siempre, encima de las otras dos |
+| `densidad-y-profundidad` | Que **quepa en un portátil y no se vea plano**: letra fluida, escalera de superficies, bordes del acento | Al rediseñar un panel o cuando digan «se ve muy grande» o «se ve plano» |
+| `diseno` (esta) | Las **reglas de Neutron**: quién lo usa, qué no puede cargar, cómo se comprueba | Siempre, encima de las otras |
 
-**Esta es la única de las tres en el listado de skills** (2026-12-02, idea de OmniSkill): `frontend-design` y
-`ui-ux-pro-max` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas tú en
-`<carpeta de esta skill>/../frontend-design/SKILL.md` y `<carpeta de esta skill>/../ui-ux-pro-max/SKILL.md`
-cuando llegues a su paso (o se llaman a mano con `/nombre`).
+**Esta es la única de la familia en el listado de skills** (2026-12-02, idea de OmniSkill): `frontend-design`,
+`ui-ux-pro-max` y `densidad-y-profundidad` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas
+tú en `<carpeta de esta skill>/../<nombre>/SKILL.md` cuando llegues a su paso (o se llaman a mano con `/nombre`).
+`densidad-y-profundidad` (2026-12-04) recoge lo que hizo pulido a otro proyecto del dueño y al boceto de densidad de Neutron.
 
 Lo que diga `ui-ux-pro-max` es una **propuesta**, no una orden: su buscador sugiere patrones de *landing page* aunque
 se trate de una app, y fuentes de Google que aquí no se cargan. Se toma lo que sirve y se dice qué se descartó.

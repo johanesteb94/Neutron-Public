@@ -36,7 +36,7 @@ PAQUETES = {
     "video": (("video", "contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo",
                "control-visual", "diseno"),
               r"\bvideos?\b|animaci[oó]n|animad[oa]|\bgif\b|\bloop\b|neutronseek|\bhve\b"),
-    "interfaz": (("diseno", "frontend-design", "ui-ux-pro-max", "desarrollo-seguro"),
+    "interfaz": (("diseno", "frontend-design", "ui-ux-pro-max", "densidad-y-profundidad", "desarrollo-seguro"),
                  r"\binterfaz|\bp[aá]gina|\bpantalla|\bboceto|\bpanel\b|\bhtml\b|\bcss\b|\bbot[oó]n|"
                  r"\bformulario|\bdise[nñ]o\b|\bmockup"),
     "documentos": (("documentar-para-usuarios",),

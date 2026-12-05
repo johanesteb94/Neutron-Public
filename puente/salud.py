@@ -13,6 +13,11 @@ from datetime import datetime, timedelta
 from . import registro
 
 MOTIVOS = (  # en este orden: el primero que coincide
+    # 2026-12-04 (evidencia.py con los datos reales): el 65 % de los fallos del mes salía «otro»; eran estos.
+    ("el mensaje no se envió", re.compile(r"quedó escrito sin enviar", re.I)),
+    ("la IA web no terminó a tiempo", re.compile(r"no terminó en \d+ s", re.I)),
+    ("la IA web no devolvió archivos", re.compile(r"no devolvió ningún archivo", re.I)),
+    ("error de Windows con rutas", re.compile(r"WinError", re.I)),
     ("cupo agotado", re.compile(r"limit|quota|balance|ración|cupo", re.I)),
     ("el modelo no respondió", re.compile(r"señal|no respondió", re.I)),
     ("cortada por leer sin avanzar", re.compile(r"turnos seguidos|presupuesto agotado|tope de", re.I)),
@@ -22,10 +27,17 @@ MOTIVOS = (  # en este orden: el primero que coincide
 )
 
 
+_SE_PARO = re.compile(r"terminó en \d(?:\.\d+)? s · 0 archivo")
+
+
 def _motivo(eventos: list[str]) -> str:
     for texto in reversed(eventos):
         if "paso automático" in texto or "abortada" in texto or "presupuesto agotado" in texto or "falló" in texto:
             return next((nombre for nombre, patron in MOTIVOS if patron.search(texto)), "otro")
+    # Sin un evento de fallo: el ejecutor arrancó y se detuvo en segundos sin cambiar nada (medido 2026-12-04: la API
+    # de DeepSeek, 0 de 9 en el mes, «terminó en 4 s · 0 archivo(s)»).
+    if any(_SE_PARO.search(t) for t in eventos):
+        return "se detuvo en segundos sin cambiar nada"
     return "otro"
 
 

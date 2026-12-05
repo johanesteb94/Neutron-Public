@@ -273,6 +273,58 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
 #primeros .campos b{display:block;font-size:14px;font-weight:600}
 #primeros .campos span{font-size:14px;color:var(--texto-suave)}
+/* Estilo «Compacto» (2026-12-04, boceto borradores/boceto_densidad_gemini.html aprobado por el dueño; skill
+   densidad-y-profundidad): cabe en un portátil de 1366 px y no se ve plano. Los mismos 12 colores: la escalera de
+   superficies sale de ellos con color-mix. De día, la mitad del teñido (en el boceto el papel salía rosado). */
+:root[data-estilo="denso"]{
+  --d-hondo:color-mix(in srgb,var(--fondo) 95%,var(--acento));--d-fondo:color-mix(in srgb,var(--fondo) 97%,var(--acento));
+  --d-s1:color-mix(in srgb,var(--superficie) 96%,var(--acento));--d-s2:color-mix(in srgb,var(--superficie) 91%,var(--acento));
+  --d-elevada:color-mix(in srgb,var(--superficie) 86%,var(--acento));
+  --d-borde:color-mix(in srgb,var(--acento) 14%,transparent);--d-borde-fuerte:color-mix(in srgb,var(--acento) 28%,transparent);
+  --d-sombra:0 12px 28px -12px rgba(0,0,0,.55);
+  --d-luz:radial-gradient(900px 420px at 82% -8%,color-mix(in srgb,var(--acento) 9%,transparent),transparent 70%)}
+:root[data-estilo="denso"][data-tema="dia"]{
+  --d-hondo:color-mix(in srgb,var(--fondo) 96%,var(--acento));--d-fondo:color-mix(in srgb,var(--fondo) 98%,var(--acento));
+  --d-s1:color-mix(in srgb,var(--superficie) 99%,var(--acento));--d-s2:color-mix(in srgb,var(--superficie) 96%,var(--acento));
+  --d-elevada:var(--superficie);
+  --d-sombra:0 10px 26px -10px color-mix(in srgb,var(--acento) 16%,rgba(28,22,16,.14));
+  --d-luz:radial-gradient(960px 440px at 84% -6%,color-mix(in srgb,var(--acento) 6%,transparent),transparent 72%)}
+@media (prefers-color-scheme: light){:root[data-estilo="denso"][data-tema="auto"]{
+  --d-hondo:color-mix(in srgb,var(--fondo) 96%,var(--acento));--d-fondo:color-mix(in srgb,var(--fondo) 98%,var(--acento));
+  --d-s1:color-mix(in srgb,var(--superficie) 99%,var(--acento));--d-s2:color-mix(in srgb,var(--superficie) 96%,var(--acento));
+  --d-elevada:var(--superficie);
+  --d-sombra:0 10px 26px -10px color-mix(in srgb,var(--acento) 16%,rgba(28,22,16,.14));
+  --d-luz:radial-gradient(960px 440px at 84% -6%,color-mix(in srgb,var(--acento) 6%,transparent),transparent 72%)}}
+/* Densidad: letra y espacios fluidos (~13,5 px en 1366, ~15 px en 1920); los botones siguen en 40 px de alto. */
+[data-estilo="denso"] body{font-size:clamp(13px,10.1px + .255vw,15px);background:var(--d-luz),var(--d-fondo);background-attachment:fixed}
+[data-estilo="denso"] .sub,[data-estilo="denso"] .state,[data-estilo="denso"] .footnote,[data-estilo="denso"] .stat .label,
+[data-estilo="denso"] .stat .foot,[data-estilo="denso"] .page-head p,[data-estilo="denso"] .pill{font-size:clamp(12px,11px + .1vw,13px)}
+[data-estilo="denso"] .card{padding:clamp(14px,1.25vw,22px)}
+[data-estilo="denso"] .section .card{margin-bottom:clamp(10px,.9vw,15px)}
+[data-estilo="denso"] .stats{gap:clamp(10px,.9vw,15px);margin-bottom:clamp(14px,1.25vw,22px)}
+[data-estilo="denso"] .stats .stat{padding:clamp(12px,1vw,18px) clamp(14px,1.25vw,22px)}
+[data-estilo="denso"] .page-head h2{font-size:clamp(22px,1.32rem + .45vw,27px)}
+[data-estilo="denso"] .card-head h3{font-size:clamp(14px,13px + .25vw,17px)}
+[data-estilo="denso"] .nav button{padding:6px 10px;font-size:clamp(13px,12px + .12vw,14px)}
+[data-estilo="denso"] .grid2{gap:clamp(10px,.9vw,15px)}
+/* Profundidad: escalera de superficies, bordes del acento y una sola sombra en lo que está arriba. */
+[data-estilo="denso"] .sidebar,[data-estilo="denso"] .card{background:var(--d-s1);border-color:var(--d-borde);box-shadow:none}
+[data-estilo="denso"] .card .card,[data-estilo="denso"] .service,[data-estilo="denso"] .agent,[data-estilo="denso"] .side-bottom,
+[data-estilo="denso"] .estacion,[data-estilo="denso"] .approve{background:var(--d-s2);border-color:var(--d-borde)}
+[data-estilo="denso"] .logbox,[data-estilo="denso"] textarea,[data-estilo="denso"] input:not([type=checkbox]):not([type=radio]),
+[data-estilo="denso"] select,[data-estilo="denso"] .buscar{background:var(--d-hondo);border-color:var(--d-borde)}
+[data-estilo="denso"] .nav button.active{background:var(--d-elevada);border:1px solid var(--d-borde-fuerte);box-shadow:none}
+[data-estilo="denso"] .stats .stat{background:var(--d-s1);box-shadow:none}
+[data-estilo="denso"] .stats .stat::before{height:2px;opacity:.85}
+[data-estilo="denso"] .stats .stat .value{font-size:clamp(28px,1.65rem + .7vw,36px);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+[data-estilo="denso"] .stats .stat .label{font-weight:600}
+[data-estilo="denso"] #actividad{background:var(--d-s2)}
+/* Lo memorable: el riel. La parada actual sube un nivel, con la sombra y un pulso sereno. */
+[data-estilo="denso"] .estacion.aqui{background:var(--d-elevada);border-color:var(--acento);box-shadow:var(--d-sombra)}
+[data-estilo="denso"] .estacion.aqui b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acento);
+  margin-right:6px;vertical-align:middle;animation:denso-pulso 2.4s ease-in-out infinite}
+@keyframes denso-pulso{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acento) 45%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+@media (prefers-reduced-motion: reduce){[data-estilo="denso"] .estacion.aqui b::before{animation:none}}
 """
 
 boceto = (RAIZ / "puente" / "panel" / "estilos.html").read_text(encoding="utf-8")

@@ -34,7 +34,7 @@ from pathlib import Path
 import yaml
 
 from .config import BANDEJA, CONFIG, DATOS, RAIZ
-from . import escritura_segura
+from . import escritura_segura, latido
 from .privacidad import EQUIPO_YAML, exigir_nube
 from .registro import conectar, registrar_consulta
 
@@ -75,6 +75,11 @@ JS_REINTENTAR = r"""/* asesores-web: reintentar */
 
 
 ENVIO_S = 2.0
+# Escribir y enviar, UNO a la vez entre TODAS las plataformas (2026-12-04): el teclado de CDP (Input.insertText y el
+# Enter) va al elemento con foco, y una consulta a Gemini que empezó mientras una tarea escribía 4,4 mil caracteres en
+# ChatGPT dejó ese mensaje escrito sin enviar (el dueño lo envió a mano; Neutron esperó 240 s y culpó a ChatGPT).
+# Solo cubre escribir y confirmar el envío (segundos): la espera de la respuesta sigue en paralelo.
+_ESCRITURA = threading.Lock()
 JS_ENVIAR = r"""/* asesores-web: enviar */
 (function(){
   var b = Array.prototype.find.call(document.querySelectorAll("button"), function(x){
@@ -859,20 +864,21 @@ class NavegadorAsesores:
     def _escribir_y_esperar(self, plataforma: str, mensaje: str, tiempo_max_s: float, antes: str) -> str:
         conf = PLATAFORMAS[plataforma]
         self._marcar(plataforma, "escribir")
-        try:
-            r = self._escribir(plataforma, mensaje)
-            if r == "no-box" and self._esperar_cuadro(plataforma):
-                # La pestaña se acababa de abrir y aún no tenía el editor: se reintenta.
+        with _ESCRITURA:
+            try:
                 r = self._escribir(plataforma, mensaje)
-        except RuntimeError as e:
-            self._marcar(plataforma, "escribir", str(e))
-            raise
-        if r == "no-box":
-            msg = (f"No encontré el cuadro de texto en {conf['nombre']} (¿cambió la página?). "
-                   f"Ajusta los selectores en puente/asesores_web.py.")
-            self._marcar(plataforma, "cuadro", msg)
-            raise RuntimeError(msg)
-        self._asegurar_envio(plataforma, mensaje)
+                if r == "no-box" and self._esperar_cuadro(plataforma):
+                    # La pestaña se acababa de abrir y aún no tenía el editor: se reintenta.
+                    r = self._escribir(plataforma, mensaje)
+            except RuntimeError as e:
+                self._marcar(plataforma, "escribir", str(e))
+                raise
+            if r == "no-box":
+                msg = (f"No encontré el cuadro de texto en {conf['nombre']} (¿cambió la página?). "
+                       f"Ajusta los selectores en puente/asesores_web.py.")
+                self._marcar(plataforma, "cuadro", msg)
+                raise RuntimeError(msg)
+            self._asegurar_envio(plataforma, mensaje)
         # Marca la pregunta en la página para que la plantilla genérica pueda leer la respuesta
         # (inofensivo para las plataformas que no lo usan).
         # El FINAL del mensaje (no el saludo del principio): lo que la página muestra después de él es la respuesta.
@@ -884,14 +890,30 @@ class NavegadorAsesores:
         """Medido 2026-11-12 en ChatGPT y Gemini: la primera consulta tras abrir la app quedaba ESCRITA en el cuadro
         pero sin enviar (el Enter llegaba antes de que el editor recién cargado procesara el texto) y se esperaban los
         90 s. Si a los ENVIO_S el cuadro aún tiene el mensaje, se pulsa el botón de enviar (hasta 3 veces). Si el cuadro
-        ya se vació, no se hace nada: no hay forma de enviarlo dos veces."""
+        ya se vació, no se hace nada: no hay forma de enviarlo dos veces.
+        Si tras los 3 clics sigue en el cuadro, falla YA con ese motivo (2026-12-04): antes se esperaba el máximo
+        (240 s) y el fallo quedaba como «no terminó», culpando a la IA de algo que nunca recibió."""
         muestra = " ".join(mensaje.split())[:60]
-        for _ in range(3):
+        for intento in range(3):
             _dormir(ENVIO_S)
             if not self._ejecutar(plataforma, _js_quedo(plataforma, muestra)).strip():
                 return
             self._marcar(plataforma, "escribir", "el mensaje quedó escrito sin enviar: pulso enviar otra vez")
+            # Se alternan el botón y un Enter de teclado con el foco recuperado (2026-12-04: el botón no siempre
+            # se encuentra y el Enter se perdía cuando la pestaña no tenía el foco).
+            if intento == 1 and hasattr(self.ventanas, "pulsar_enter"):
+                try:
+                    self.ventanas.pulsar_enter(plataforma, PLATAFORMAS[plataforma]["cuadro"])
+                    continue
+                except Exception:  # noqa: BLE001 — si el teclado falla, el botón
+                    pass
             self._ejecutar(plataforma, JS_ENVIAR)
+        _dormir(ENVIO_S)
+        if self._ejecutar(plataforma, _js_quedo(plataforma, muestra)).strip():
+            msg = (f"{PLATAFORMAS[plataforma]['nombre']}: el mensaje quedó escrito sin enviar (pulsé «Enviar» 3 "
+                   "veces). Envíalo tú en la ventana Asesores o vuelve a pedirlo.")
+            self._marcar(plataforma, "escribir", msg)
+            raise RuntimeError(msg)
 
     def _esperar_y_revisar(self, plataforma: str, tiempo_max_s: float, antes: str) -> str:
         """La respuesta, o _PideReenvio si lo que hay es un aviso de error de la página."""
@@ -912,6 +934,14 @@ class NavegadorAsesores:
         return r not in ("", "0", "false", "null", "undefined", "none")
 
     def _esperar_respuesta(self, plataforma: str, tiempo_max_s: float, antes: str = "") -> str:
+        """La espera, con su latido (2026-12-04): el panel ve «esperando a ChatGPT · 40 s · último cambio hace 12 s»
+        en vez de solo «lleva 40 s». El latido no corta nada: los tiempos límite siguen siendo los de abajo."""
+        tope_s = float(_config_asesores().get("tope_s", 900))
+        with latido.vigilar(PLATAFORMAS[plataforma]["nombre"], limite_s=max(1.0, tope_s),
+                            silencio_s=max(1.0, float(tiempo_max_s)), cada_s=5) as vivo:
+            return self._esperar_texto(plataforma, tiempo_max_s, antes, vivo)
+
+    def _esperar_texto(self, plataforma: str, tiempo_max_s: float, antes: str, vivo) -> str:
         """La respuesta nueva: terminada y distinta de la que ya estaba. Si es idéntica a la anterior
         (puede pasar), se acepta tras ``igual_s`` sin cambios. Y si el texto deja de crecer
         ``PARADO_S`` segundos, se acepta aunque el botón «Detener» siga. Una respuesta corta no «crece»: si
@@ -935,6 +965,7 @@ class NavegadorAsesores:
             if texto != ultimo:
                 ultimo, estable_desde = texto, _reloj()
                 ultimo_cambio = estable_desde
+                vivo.pulso(f"escribiendo: {len(texto)} caracteres" if texto else "")
             if texto:
                 if self._terminado(plataforma):
                     if texto != antes:

@@ -24,6 +24,7 @@ from .config import CONFIG, RAIZ
 from .privacidad import ErrorPrivacidad
 from . import clientes as _clientes
 from . import llamados as _llamados
+from . import latido
 
 _llamados.fijar_origen("panel")  # lo que se pida desde el panel lo pidió quien lo usa (tablero #113)
 
@@ -186,10 +187,17 @@ def _llamados_en_curso() -> list[dict]:
     """Lo que está usando una IA y no es una tarea de código (esas ya salen en «actividad»): la guía, las lecciones, el
     revisor, un vigilante, Ollama… (2026-11-18: la guía corrió 20 min con la GPU a 83 °C y el panel decía «en reposo»)."""
     try:
-        return [{k: l.get(k) for k in ("id", "quien", "a_quien", "modelo", "para", "segundos", "inicio")}
-                for l in _llamados.recientes(40) if l.get("estado") == "en_curso" and l.get("a_quien") != "OpenCode"]
+        lista = [{k: l.get(k) for k in ("id", "quien", "a_quien", "modelo", "para", "segundos", "inicio")}
+                 for l in _llamados.recientes(40) if l.get("estado") == "en_curso" and l.get("a_quien") != "OpenCode"]
     except Exception:  # noqa: BLE001 — sin bitácora, el panel sigue
         return []
+    # Señal de vida (puente/latido.py, 2026-12-04): cuánto hace que la IA cambió algo, no solo cuánto lleva.
+    vivos = {v["para"]: v for v in latido.activos()}
+    for l in lista:
+        v = vivos.get(l.get("modelo") or "")
+        if v:
+            l["desde_ultimo"], l["ultimo_texto"] = v["desde_ultimo"], v["ultimo_texto"]
+    return lista
 
 
 def _estado() -> dict:

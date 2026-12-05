@@ -285,8 +285,31 @@ class PestanasAsesores:
         finally:
             self._usar(plataforma, -1)
 
+    def _foco(self, plataforma: str) -> None:
+        """Que la pestaña se porte como si tuviera el foco aunque esté escondida o detrás de otra ventana.
+        2026-12-04: el teclado de CDP va al elemento con foco; una pestaña en segundo plano lo perdía y el mensaje
+        quedaba escrito sin enviar (pasó varias veces en ChatGPT). Si el WebView no lo soporta, se sigue igual."""
+        try:
+            self.cdp(plataforma, "Emulation.setFocusEmulationEnabled", {"enabled": True})
+        except Exception:  # noqa: BLE001 — es una ayuda, no un requisito
+            pass
+
+    def pulsar_enter(self, plataforma: str, selector: str) -> str:
+        """Vuelve a poner el foco en el cuadro y pulsa Enter como un teclado (el reintento cuando el botón no sirve)."""
+        self._foco(plataforma)
+        r = self.ejecutar(plataforma, "(function(){var b=document.querySelector(%s);if(!b)return 'no-box';"
+                          "b.focus();return '';})()" % json.dumps(selector))
+        if r == "no-box":
+            return r
+        for tipo in ("keyDown", "keyUp"):
+            self.cdp(plataforma, "Input.dispatchKeyEvent",
+                     {"type": tipo, "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13,
+                      "nativeVirtualKeyCode": 13, **({"text": "\r", "unmodifiedText": "\r"} if tipo == "keyDown" else {})})
+        return ""
+
     def escribir(self, plataforma: str, selector: str, texto: str) -> str:
         """Pone el foco en el cuadro, escribe como un teclado y envía con Enter. "no-box" si no está."""
+        self._foco(plataforma)
         # Se vacía antes de escribir: un intento cortado (2026-11, una pregunta de 23 KB en ChatGPT) dejaba su
         # texto en el cuadro y se habría mezclado con la pregunta siguiente.
         r = self.ejecutar(plataforma, "(function(){var b=document.querySelector(%s);if(!b)return 'no-box';"

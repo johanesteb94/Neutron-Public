@@ -7,7 +7,7 @@ from puente import skills_tarea
 SKILL = Path(__file__).resolve().parent.parent / "skill"
 ROUTERS = {
     "video": ("contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo", "control-visual"),
-    "diseno": ("frontend-design", "ui-ux-pro-max"),
+    "diseno": ("frontend-design", "ui-ux-pro-max", "densidad-y-profundidad"),
 }
 
 

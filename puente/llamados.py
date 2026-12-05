@@ -246,6 +246,19 @@ def usos(dias: int = 7, con=None) -> list[dict]:
     return [dict(f) for f in filas]
 
 
+def ultimas_herramientas(quien: str, minutos: int = 30, limite: int = 20, con=None) -> list[str]:
+    """Las últimas herramientas que llamó `quien` en los últimos `minutos`, de la más vieja a la más nueva (rumbo)."""
+    try:
+        con = _conectar(con)
+        desde = (datetime.now() - timedelta(minutes=max(1, int(minutos)))).isoformat(timespec="seconds")
+        filas = con.execute("SELECT herramienta FROM usos_mcp WHERE quien = ? AND inicio >= ? ORDER BY id DESC LIMIT ?",
+                            (_normal(quien), desde, max(1, int(limite)))).fetchall()
+        return [f["herramienta"] for f in reversed(filas)]
+    except Exception as e:  # noqa: BLE001 — el rumbo nunca tumba la herramienta
+        log.warning("rumbo: no se pudo leer usos_mcp (%s)", e)
+        return []
+
+
 def clientes_vistos(dias: int = 30, con=None) -> list[dict]:
     """Los clientes que usaron Neutron: quién, el nombre crudo que mandó, cuántas veces y la última."""
     con = _conectar(con)

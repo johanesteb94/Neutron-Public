@@ -633,17 +633,43 @@ def es_limite_del_plan(motivo: str) -> bool:
     return "go-limit" in texto or "usage limit" in texto
 
 
-def elegir_respaldo(actual: str, motivo: str) -> str | None:
+def elegir_respaldo(actual: str, motivo: str, probados: frozenset[str] | set[str] = frozenset()) -> str | None:
     """A qué modelo pasar. Si el plan Go se agotó, primero un gratis de OpenCode que no esté mudo y
     solo después el de pago: en la escalera los gratis van antes que Go, así que «el siguiente» de
     un go/* era directo el de pago (obra directorio, 2026-11-04: pasó a DeepSeek de pago con los
-    gratis disponibles)."""
-    if actual.startswith("go/") and es_limite_del_plan(motivo):
-        mudos = _mudos()
+    gratis disponibles).
+
+    Y antes de bajar a un escalón DE PAGO, un go/* libre que este pedido no haya probado (`probados`: los modelos
+    de sus intentos). 2026-12-04, tarea 305: empezó en web/chatgpt (elegido a mano, después de Go en la escalera),
+    «el siguiente» fue la API de DeepSeek sin saldo y Go nunca se intentó; con Go salió en 78 s."""
+    mudos = _mudos()
+    plan_agotado = actual.startswith("go/") and es_limite_del_plan(motivo)
+    if plan_agotado:
         gratis = next((m for m in escalera() if m.startswith("opencode/") and _libre(m, mudos)), None)
         if gratis:
             return gratis
-    return siguiente(actual)
+    candidato = siguiente(actual)
+    if candidato and not plan_agotado and gasto.es_pago(candidato):
+        go = next((m for m in escalera() if m.startswith("go/") and m != actual and m not in probados
+                   and _libre(m, mudos)), None)
+        if go:
+            return go
+    return candidato
+
+
+def _modelos_probados(tid: int) -> set[str]:
+    """Los modelos de toda la cadena de reintentos de esta tarea (ella y las que la precedieron)."""
+    con = registro.conectar()
+    probados, actual, vistos = set(), tid, set()
+    while actual and actual not in vistos:
+        vistos.add(actual)
+        t = registro.tarea(con, actual)
+        if t and t.get("modelo"):
+            probados.add(t["modelo"])
+        fila = con.execute("SELECT tarea_id FROM eventos WHERE texto LIKE ? LIMIT 1",
+                           (f"reintentada en la tarea {actual} con%",)).fetchone()
+        actual = fila["tarea_id"] if fila else None
+    return probados
 
 
 def _con_respaldo(t: dict) -> bool:
@@ -678,7 +704,11 @@ def _pasar_a_respaldo(tid: int, motivo: str, tiempo_max_s: int) -> dict | None:
     pausa = cupos.anotar_limite(actual, motivo)  # el proveedor dijo «se acabó»: no insistir hasta que toque
     if pausa:
         registro.evento(registro.conectar(), tid, f"⏳ {pausa}")
-    respaldo = elegir_respaldo(actual, motivo)
+    try:
+        probados = _modelos_probados(tid)
+    except Exception:  # noqa: BLE001 — sin registro, la escalera de siempre
+        probados = {actual}
+    respaldo = elegir_respaldo(actual, motivo, probados=probados)
     if not respaldo:
         pausados = "; ".join(f"{fam}: {p['motivo']}" for fam, p in cupos.pausas().items()) or "todos los escalones probados"
         registro.evento(registro.conectar(), tid, f"⛔ no hay a quién pasarla ahora ({pausados}). Queda para revisar o "

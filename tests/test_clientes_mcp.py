@@ -48,3 +48,21 @@ def test_el_contexto_mcp_no_entra_en_los_esquemas_y_cada_llamada_se_anota():
         return await servidor_mcp.servidor.call_tool("llamados_recientes", {"uso_dias": 1})
     asyncio.run(correr())
     assert any(u["herramienta"] == "llamados_recientes" for u in llamados.usos(1))
+
+
+def test_muchas_busquedas_seguidas_traen_el_aviso_de_rumbo():
+    """2026-12-04: Codex buscó 6 veces y nunca encoló. A la 4.ª búsqueda seguida la respuesta trae el empujón."""
+    import servidor_mcp
+    from puente import rumbo
+    rumbo.reiniciar()
+
+    async def correr():
+        salidas = []
+        for _ in range(4):
+            r = await servidor_mcp.servidor.call_tool("skill_leer", {})
+            salidas.append(json.dumps(r, ensure_ascii=False, default=str))
+        return salidas
+    salidas = asyncio.run(correr())
+    assert not any("Rumbo" in s for s in salidas[:3])
+    assert "4 búsquedas seguidas" in salidas[3]
+    rumbo.reiniciar()

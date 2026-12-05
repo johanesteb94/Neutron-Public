@@ -17,7 +17,7 @@ from mcp.server.mcpserver import Context, MCPServer
 
 from puente import artefactos, auditoria, buscar, catalogo, cola, consejo, directorio, guia, laboratorio, llamados, memoria, modelos, opencode, produccion, registro, revisor_web, tablero, web
 from puente import doctor as doctor_mod
-from puente import clientes, perfil, skills_tarea
+from puente import clientes, perfil, rumbo, skills_tarea
 from puente.config import BANDEJA, CONFIG, DATOS, RAIZ
 from puente.config import dentro_de_tarea
 from puente.privacidad import ErrorPrivacidad, exigir_nube, exigir_para_cliente, proyectos
@@ -60,6 +60,14 @@ def _cliente_de(ctx) -> tuple[str, str]:
         pass
     return clientes.reconocer(crudo, os.environ.get("NEUTRON_CLIENTE", "")), crudo
 
+
+def _sesion_de(ctx) -> int:
+    """Un número por conexión MCP (para el rumbo); 0 sin contexto (pruebas, la CLI)."""
+    try:
+        return id(ctx.session) if ctx is not None else 0
+    except Exception:  # noqa: BLE001 — fuera de una petición el SDK lanza ValueError
+        return 0
+
 # Herramientas que llaman a una IA sin pasar por un módulo que ya lo anote (tareas, asesores, investigador,
 # vigilantes y lecciones se anotan solos): a qué agente del directorio llaman.
 LLAMAN_A = {"ollama_resumir": "Ollama", "ollama_consultar": "Ollama", "nvidia_resumir": "NVIDIA",
@@ -91,6 +99,18 @@ def herramienta(func):
                 salida = await _cuerpo(*args, **kwargs)
             if isinstance(salida, str) and salida.startswith("RECHAZADO"):
                 estado = "rechazado"
+            elif isinstance(salida, str):
+                # Rumbo (2026-12-04): muchas búsquedas seguidas sin armar ni encolar un encargo → un empujón al final
+                # de la respuesta (medido: Codex buscó 6 veces y nunca encoló). Por sesión MCP; nunca bloquea. Sin
+                # sesión (la CLI: un proceso por llamada) la secuencia sale de usos_mcp, que queda en disco.
+                sesion = _sesion_de(ctx_neutron)
+                if sesion:
+                    aviso = rumbo.aviso(f"{quien}:{sesion}", func.__name__)
+                else:
+                    previas = await anyio.to_thread.run_sync(lambda: llamados.ultimas_herramientas(quien))
+                    aviso = rumbo.de_secuencia(previas + [func.__name__])
+                if aviso:
+                    salida = f"{salida}\n\n{aviso}"
             return salida
         except BaseException:
             estado = "error"
@@ -725,9 +745,16 @@ async def salud(dias: int = 30) -> str:
     """Cómo le va a Neutron de verdad, con su propio registro: cuántos intentos de código sirvieron, por
     modelo (aciertos, minutos y tokens por tarea), por qué falla lo que falla (cupo, modelo que no responde,
     cortada por leer sin avanzar, pruebas) y lo que eso sugiere. Úsala antes de elegir modelo o de culpar al
-    código: casi todos los fallos son de cupos y conexiones."""
+    código: casi todos los fallos son de cupos y conexiones. Al final, «Lo que enseñan los datos»
+    (puente/evidencia.py): conclusiones POR PEDIDO, cada una con los ids de las tareas que la sostienen."""
+    from puente import evidencia
     from puente import salud as salud_mod
-    return await anyio.to_thread.run_sync(lambda: salud_mod.texto(salud_mod.medir(max(1, min(dias, 365)))))
+    dias = max(1, min(dias, 365))
+
+    def _texto() -> str:
+        return (salud_mod.texto(salud_mod.medir(dias)) + "\n\nLo que enseñan los datos (por pedido, con sus tareas):\n"
+                + evidencia.texto(dias=dias))
+    return await anyio.to_thread.run_sync(_texto)
 
 
 def _repo_de(proyecto: str) -> str:

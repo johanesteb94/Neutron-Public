@@ -757,6 +757,63 @@ def test_si_el_mensaje_queda_sin_enviar_se_pulsa_enviar_una_sola_vez(navegador_t
     assert v.clics == 1
 
 
+class NuncaSeEnvia(Guionada):
+    """2026-12-04: el mensaje quedó en el cuadro aunque se pulsó «Enviar»; antes se esperaba el máximo (240 s)."""
+
+    def __init__(self):
+        super().__init__(["no debería leerse"])
+        self.clics = 0
+
+    def ejecutar(self, plataforma, js):
+        if "asesores-web: quedo" in js:
+            return "1"
+        if "asesores-web: enviar" in js:
+            self.clics += 1
+            return "1"
+        return super().ejecutar(plataforma, js)
+
+
+def test_si_el_mensaje_nunca_sale_falla_ya_con_ese_motivo(navegador_temporal, reloj_falso):
+    v = NuncaSeEnvia()
+    with pytest.raises(RuntimeError, match="quedó escrito sin enviar"):
+        asesores_web.NavegadorAsesores(v).preguntar("chatgpt", "hola", "orquestador")
+    assert v.clics == 3
+
+
+def test_dos_plataformas_no_escriben_a_la_vez(navegador_temporal, reloj_falso):
+    """El teclado de CDP va al elemento con foco: mientras una escribe y confirma el envío, la otra espera."""
+    import threading
+    dentro, maximo, cerrojo = [0], [0], threading.Lock()
+
+    class Lenta(Guionada):
+        def escribir(self, plataforma, selector, texto):
+            with cerrojo:
+                dentro[0] += 1
+                maximo[0] = max(maximo[0], dentro[0])
+            time.sleep(0.05)
+            with cerrojo:
+                dentro[0] -= 1
+            return super().escribir(plataforma, selector, texto)
+
+    errores = []
+    # La base ya existe en la app real; aquí se crea antes, para no medir la carrera de sus migraciones.
+    asesores_web.NavegadorAsesores(Lenta(["respuesta"])).preguntar("mistral", "hola", "orquestador")
+    maximo[0] = 0
+
+    def una(p):
+        try:
+            asesores_web.NavegadorAsesores(Lenta(["respuesta"])).preguntar(p, "hola", "orquestador")
+        except Exception as e:  # noqa: BLE001
+            errores.append(e)
+
+    hilos = [threading.Thread(target=una, args=(p,)) for p in ("chatgpt", "gemini")]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join(10)
+    assert not errores and maximo[0] == 1
+
+
 def test_el_lector_de_chatgpt_no_toma_la_encuesta_ni_el_pensando_como_respuesta(tmp_path):
     """Medido 2026-11-12: con una pregunta larga leyó «ChatGPT¿Te gusta esta personalidad?» como la respuesta."""
     node = shutil.which("node")
@@ -792,3 +849,26 @@ def test_plataformas_extra_de_open_webui_desde_la_config():
     assert uni["nombre"] == "Mi Uni" and uni["url"] == "https://ia.ejemplo.edu/?model=x"
     assert "#chat-input" in uni["cuadro"] and "chat-assistant" in uni["leer"] and "egenera" in uni["terminado"]
     assert asesores_web._extras({}) == {} and asesores_web._extras(None) == {}
+
+
+def test_el_segundo_reintento_de_envio_es_un_enter_con_el_foco(navegador_temporal, reloj_falso):
+    """2026-12-04: el botón no siempre se encuentra; el segundo reintento pulsa Enter como un teclado."""
+    class EnterTarde(PestanasFalsas):
+        def __init__(self):
+            super().__init__(leer="respuesta")
+            self.enters, self.clics = 0, 0
+
+        def pulsar_enter(self, plataforma, selector):
+            self.enters += 1
+            return ""
+
+        def ejecutar(self, plataforma, js):
+            if "asesores-web: quedo" in js:
+                return "" if self.enters else "1"
+            if "asesores-web: enviar" in js:
+                self.clics += 1
+                return ""
+            return super().ejecutar(plataforma, js)
+    v = EnterTarde()
+    assert asesores_web.NavegadorAsesores(v).preguntar("chatgpt", "hola", "orquestador") == "respuesta"
+    assert (v.clics, v.enters) == (1, 1)

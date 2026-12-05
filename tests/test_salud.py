@@ -47,3 +47,19 @@ def test_sin_tareas_lo_dice_y_la_ruta_responde(base):
     assert "Sin tareas de código" in salud.texto(salud.medir())
     r = TestClient(panel.app).get("/api/salud", headers={"X-Orq": "1"})
     assert r.status_code == 200 and r.json()["intentos"] == 0 and r.json()["consejos"] == []
+
+
+def test_los_motivos_que_se_escondian_en_otro():
+    """2026-12-04: con los datos reales, el 65 % de los fallos del mes salía «otro». Textos copiados del registro."""
+    from puente.salud import _motivo
+    casos = {
+        "el mensaje no se envió": ["↪ paso automático a go/x: ChatGPT: el mensaje quedó escrito sin enviar (pulsé «Enviar» 3 veces)."],
+        "la IA web no terminó a tiempo": ["↪ paso automático a deepseek/deepseek-v4-pro · de pago: el modelo gratis falló: ChatGPT no terminó en 240 s (¿cambió la página o se quedó pensando?)"],
+        "la IA web no devolvió archivos": ['↪ paso automático a deepseek/deepseek-v4-pro · de pago: no terminó: "la IA web no devolvió ningún archivo en e'],
+        "error de Windows con rutas": ["↪ paso automático a web/chatgpt: el modelo gratis falló: [WinError 448] La ruta no se puede recorrer"],
+        "se detuvo en segundos sin cambiar nada": ["paquete de contexto: 139 caracteres", "terminó en 4 s · 0 archivo(s) cambiado(s)",
+                                                   "🗑 descartada: se borraron su worktree y su rama; el proyecto no cambió"],
+        "otro": ["terminó en 85 s · 0 archivo(s) cambiado(s)"],
+    }
+    for esperado, eventos in casos.items():
+        assert _motivo(eventos) == esperado, eventos
