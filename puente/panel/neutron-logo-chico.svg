@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Neutron">
-  <!-- La versión para 16-32 px (barra de tareas, título de la ventana): el mismo átomo con trazo grueso y sin
-       electrones, que a ese tamaño serían ruido. -->
-  <rect x="0" y="0" width="256" height="256" rx="52" fill="#f08a4b"/>
-  <g fill="none" stroke="#13151a" stroke-width="22" stroke-linecap="round">
-    <ellipse cx="128" cy="128" rx="98" ry="38"/>
-    <ellipse cx="128" cy="128" rx="98" ry="38" transform="rotate(60 128 128)"/>
-    <ellipse cx="128" cy="128" rx="98" ry="38" transform="rotate(120 128 128)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="Neutron">
+  <!-- 16 px (variante C de Gemini): dos órbitas cruzadas nítidas; tres se empastaban a este tamaño. -->
+  <rect x=".5" y=".5" width="15" height="15" rx="4" fill="#1c2028" stroke="#f2efe9" stroke-opacity=".1" stroke-width="1"/>
+  <g transform="translate(8,8)" fill="none" stroke="#f2efe9" stroke-opacity=".62" stroke-width="1">
+    <ellipse rx="5.2" ry="2.2" transform="rotate(-32)"/>
+    <ellipse rx="5.2" ry="2.2" transform="rotate(32)"/>
   </g>
-  <circle cx="128" cy="128" r="28" fill="#13151a"/>
+  <circle cx="8" cy="8" r="1.5" fill="#f08a4b"/>
 </svg>

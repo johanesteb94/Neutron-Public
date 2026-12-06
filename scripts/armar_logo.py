@@ -3,8 +3,10 @@
   .venv\\Scripts\\python.exe scripts\\armar_logo.py
 
 Edge (Playwright, como html_a_video) dibuja el SVG en cada tamaño con fondo transparente; el .ico es un índice con
-PNG adentro (Windows Vista en adelante lo lee así en todos los tamaños). De 16 a 32 px se usa la versión de trazo
-grueso (neutron-logo-chico.svg): el átomo fino se volvía una mancha en la barra de tareas.
+PNG adentro (Windows Vista en adelante lo lee así en todos los tamaños). El logo es el átomo de línea fina en un cuadro
+oscuro (variante C de Gemini, 2026-12-06); cada tamaño chico tiene su propio dibujo, ajustado al píxel: 32 px,
+24 px (también para 20) y 16 px con dos órbitas (tres se empastaban); de 40 a 64 px el maestro y desde 128 el
+grande, de línea fina.
 """
 
 import struct
@@ -14,7 +16,19 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PANEL = RAIZ / "puente" / "panel"
 TAMANOS = (16, 20, 24, 32, 40, 48, 64, 128, 256)
-CHICO_HASTA = 32
+
+
+def dibujo(lado: int) -> Path:
+    """El SVG para cada tamaño del ícono."""
+    if lado <= 16:
+        return PANEL / "neutron-logo-chico.svg"
+    if lado <= 24:
+        return PANEL / "neutron-logo-24.svg"
+    if lado <= 32:
+        return PANEL / "neutron-logo-32.svg"
+    if lado <= 64:
+        return PANEL / "neutron-logo.svg"
+    return PANEL / "neutron-logo-grande.svg"   # línea fina de verdad: el de 64 escalado se veía grueso
 
 
 def png(navegador, svg: Path, lado: int) -> bytes:
@@ -43,8 +57,7 @@ def main() -> int:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         navegador = p.chromium.launch(channel="msedge", headless=True)
-        imagenes = [(lado, png(navegador, PANEL / ("neutron-logo-chico.svg" if lado <= CHICO_HASTA else "neutron-logo.svg"),
-                               lado)) for lado in TAMANOS]
+        imagenes = [(lado, png(navegador, dibujo(lado), lado)) for lado in TAMANOS]
         (PANEL / "neutron-256.png").write_bytes(imagenes[-1][1])
         navegador.close()
     (PANEL / "neutron.ico").write_bytes(ico(imagenes))

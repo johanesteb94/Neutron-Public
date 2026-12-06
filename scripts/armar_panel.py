@@ -273,14 +273,25 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
 #primeros .campos b{display:block;font-size:14px;font-weight:600}
 #primeros .campos span{font-size:14px;color:var(--texto-suave)}
-/* El logo (2026-12-06): el mismo átomo del .ico (puente/panel/neutron-logo.svg). De vez en cuando las órbitas dan
-   una vuelta (cada 16 s, 1,6 s); el núcleo queda quieto. Sin movimiento si el sistema lo pide. */
-.logo .atomo{width:30px;height:30px;overflow:visible}
-.logo .electron{fill:currentColor;stroke:var(--acento);stroke-width:.7}
-.logo .nucleo circle{fill:currentColor;stroke:var(--acento);stroke-width:.45}
-.logo .atomo-giro{transform-origin:12px 12px;animation:atomo-giro 16s ease-in-out infinite}
-@keyframes atomo-giro{0%,90%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){.logo .atomo-giro{animation:none}}
+/* El logo (2026-12-06, variante A de Gemini elegida por el dueño): el átomo de línea fina del video de presentación.
+   Las órbitas se dibujan al abrir, los electrones las recorren despacio (7,5-9,2 s), un destello naranja pasa de vez
+   en cuando por la órbita horizontal y el núcleo late suave. Quieto si el sistema pide menos movimiento. El ícono de
+   la app es la variante C (puente/panel/neutron-logo*.svg). Trazo de 15 unidades = ~1,4 px a 44 px. */
+.logo{background:transparent;color:var(--texto);box-shadow:none;border:0;width:44px;height:44px}
+.logo .atomo{width:44px;height:44px;overflow:visible}
+.logo .orbita-trazo{fill:none;stroke:currentColor;stroke-opacity:.55;stroke-width:15;stroke-dasharray:920;stroke-dashoffset:920;
+  animation:orbita-dibujo 1.15s cubic-bezier(.22,1,.36,1) forwards}
+.logo .orbita-trazo.d2{animation-delay:.14s}.logo .orbita-trazo.d3{animation-delay:.28s}
+@keyframes orbita-dibujo{to{stroke-dashoffset:0}}
+.logo .orbita-brillo{fill:none;stroke:var(--acento);stroke-width:17;stroke-linecap:round;stroke-dasharray:46 874;stroke-dashoffset:920;
+  opacity:0;animation:orbita-brillo 9s ease-in-out infinite}
+@keyframes orbita-brillo{0%,62%{stroke-dashoffset:920;opacity:0}70%{opacity:1}92%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:0;opacity:0}}
+.logo .electron{fill:currentColor}.logo .electron.acento{fill:var(--acento)}
+.logo .anillo{fill:none;stroke:currentColor;stroke-opacity:.7;stroke-width:13}
+.logo .nucleo{fill:var(--acento);transform-box:fill-box;transform-origin:center;animation:nucleo-late 4.6s ease-in-out infinite}
+@keyframes nucleo-late{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@media (prefers-reduced-motion: reduce){.logo .orbita-trazo{stroke-dashoffset:0;animation:none}
+  .logo .nucleo{animation:none}.logo .orbita-brillo{display:none}}
 /* Estilo «Compacto» (2026-12-04, boceto borradores/boceto_densidad_gemini.html aprobado por el dueño; skill
    densidad-y-profundidad): cabe en un portátil de 1366 px y no se ve plano. Los mismos 12 colores: la escalera de
    superficies sale de ellos con color-mix. De día, la mitad del teñido (en el boceto el papel salía rosado). */
