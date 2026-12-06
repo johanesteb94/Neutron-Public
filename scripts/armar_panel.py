@@ -273,6 +273,14 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
 #primeros .campos b{display:block;font-size:14px;font-weight:600}
 #primeros .campos span{font-size:14px;color:var(--texto-suave)}
+/* El logo (2026-12-06): el mismo átomo del .ico (puente/panel/neutron-logo.svg). De vez en cuando las órbitas dan
+   una vuelta (cada 16 s, 1,6 s); el núcleo queda quieto. Sin movimiento si el sistema lo pide. */
+.logo .atomo{width:30px;height:30px;overflow:visible}
+.logo .electron{fill:currentColor;stroke:var(--acento);stroke-width:.7}
+.logo .nucleo circle{fill:currentColor;stroke:var(--acento);stroke-width:.45}
+.logo .atomo-giro{transform-origin:12px 12px;animation:atomo-giro 16s ease-in-out infinite}
+@keyframes atomo-giro{0%,90%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.logo .atomo-giro{animation:none}}
 /* Estilo «Compacto» (2026-12-04, boceto borradores/boceto_densidad_gemini.html aprobado por el dueño; skill
    densidad-y-profundidad): cabe en un portátil de 1366 px y no se ve plano. Los mismos 12 colores: la escalera de
    superficies sale de ellos con color-mix. De día, la mitad del teñido (en el boceto el papel salía rosado). */

@@ -65,9 +65,12 @@ comun = dict(pathex=[str(RAIZ)], binaries=binaries, datas=datas, hiddenimports=h
 app = Analysis([str(RAIZ / "scripts" / "app_neutron.py")], **comun)
 mcp = Analysis([str(RAIZ / "scripts" / "mcp_neutron.py")], **comun)
 
+# El logo (2026-12-06): sin esto la ventana y la barra de tareas mostraban el ícono de PyInstaller. Windows toma el
+# ícono de la ventana del .exe. Se arma con scripts/armar_logo.py desde puente/panel/neutron-logo.svg.
+ICONO = str(RAIZ / "puente" / "panel" / "neutron.ico")
 exe_app = EXE(PYZ(app.pure), app.scripts, [], exclude_binaries=True, name="Neutron", console=False,
-              upx=False, contents_directory="_neutron")
+              upx=False, contents_directory="_neutron", icon=ICONO)
 exe_mcp = EXE(PYZ(mcp.pure), mcp.scripts, [], exclude_binaries=True, name="neutron-mcp", console=True,
-              upx=False, contents_directory="_neutron")
+              upx=False, contents_directory="_neutron", icon=ICONO)
 coll = COLLECT(exe_app, exe_mcp, app.binaries, app.datas, mcp.binaries, mcp.datas,
                strip=False, upx=False, name="Neutron")

@@ -33,7 +33,8 @@ OutputBaseFilename=NeutronSetup-{#Version}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=compiler:SetupClassicIcon.ico
+SetupIconFile=..\puente\panel\neutron.ico
+UninstallDisplayIcon={app}\Neutron.exe
 UninstallDisplayName=Neutron
 CloseApplications=yes
 

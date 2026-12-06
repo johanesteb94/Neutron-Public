@@ -334,6 +334,14 @@ body:not([data-pestana="resumen"]):not([data-pestana="ahora"]) #actividad[data-r
 #primeros .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:12px 0 0;padding:0;list-style:none}
 #primeros .campos b{display:block;font-size:14px;font-weight:600}
 #primeros .campos span{font-size:14px;color:var(--texto-suave)}
+/* El logo (2026-12-06): el mismo átomo del .ico (puente/panel/neutron-logo.svg). De vez en cuando las órbitas dan
+   una vuelta (cada 16 s, 1,6 s); el núcleo queda quieto. Sin movimiento si el sistema lo pide. */
+.logo .atomo{width:30px;height:30px;overflow:visible}
+.logo .electron{fill:currentColor;stroke:var(--acento);stroke-width:.7}
+.logo .nucleo circle{fill:currentColor;stroke:var(--acento);stroke-width:.45}
+.logo .atomo-giro{transform-origin:12px 12px;animation:atomo-giro 16s ease-in-out infinite}
+@keyframes atomo-giro{0%,90%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.logo .atomo-giro{animation:none}}
 /* Estilo «Compacto» (2026-12-04, boceto borradores/boceto_densidad_gemini.html aprobado por el dueño; skill
    densidad-y-profundidad): cabe en un portátil de 1366 px y no se ve plano. Los mismos 12 colores: la escalera de
    superficies sale de ellos con color-mix. De día, la mitad del teñido (en el boceto el papel salía rosado). */
@@ -397,7 +405,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="logo" title="En honor a Jimmy Neutron"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></div><div><h1>Neutron</h1><p>Tus ayudantes de IA · <span id="equipo">…</span></p></div></div>
+  <div class="brand"><div class="logo" title="En honor a Jimmy Neutron"><svg class="atomo" viewBox="0 0 24 24" aria-hidden="true"><g class="atomo-giro" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8.6" ry="3.2"/><ellipse cx="12" cy="12" rx="8.6" ry="3.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="8.6" ry="3.2" transform="rotate(120 12 12)"/><circle class="electron" cx="18.6" cy="14.05" r="1.15"/><circle class="electron" cx="17" cy="5.52" r="1.15"/></g><g class="nucleo"><circle cx="11.15" cy="12.56" r="1.35"/><circle cx="12.85" cy="12.56" r="1.35"/><circle cx="12" cy="11.06" r="1.35"/></g></svg></div><div><h1>Neutron</h1><p>Tus ayudantes de IA · <span id="equipo">…</span></p></div></div>
   <div class="topmeta"><span id="pills"></span><span class="segmentado" role="group" aria-label="Apariencia"><button type="button" class="btn activo" data-elegir-tema="auto" aria-pressed="true">Automático</button><button type="button" class="btn" data-elegir-tema="dia" aria-pressed="false">Día</button><button type="button" class="btn" data-elegir-tema="noche" aria-pressed="false">Noche</button></span><select id="elegirEstilo" aria-label="Estilo del panel" title="Estilo del panel"><option value="clasico">Estilo clásico</option><option value="8bit">Estilo 8 bits</option><option value="denso">Estilo compacto</option></select><button class="btn" id="pararTodo" title="Pausa todo lo que corre o espera en la fila. Nada se borra: queda pausado y puedes retomarlo.">Parar todo</button><a class="btn" href="/simple" id="irSimple" title="Tres pantallas: Crear, Construyendo y Probar. Para volver, el mismo botón: «Modo completo»">Modo simple</a><button type="button" class="btn primary" id="pedirAlgo" data-tab="pedir"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Pedir algo</button></div>
 </header>
 <div class="notice" id="aviso" hidden></div>

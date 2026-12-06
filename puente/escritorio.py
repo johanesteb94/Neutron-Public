@@ -26,7 +26,7 @@ from . import arranque, asesores_web
 from .asesores_web import NavegadorAsesores, PLATAFORMAS
 from .config import CONFIG
 
-TITULO = "NEUTRON"
+TITULO = "Neutron"   # 2026-12-06: como en el panel y el logo (antes «NEUTRON» en la barra de título)
 
 
 def es_panel(html: str) -> bool:
