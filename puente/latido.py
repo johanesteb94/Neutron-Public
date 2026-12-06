@@ -153,3 +153,29 @@ def vigilar(
         hilo.join(timeout=1.0)
         with _activos_lock:
             _activos.pop(clave, None)
+
+
+def texto_activos(lista: list[dict] | None = None) -> str:
+    """Formatea en una línea por IA el estado de los latidos activos o dados."""
+    datos = activos() if lista is None else lista
+    if not datos:
+        return "Nadie esperando a una IA ahora."
+    lineas: list[str] = []
+    for item in datos:
+        para = item["para"]
+        segundos = float(item["segundos"])
+        if item.get("vivo"):
+            desde_ultimo = float(item["desde_ultimo"])
+            linea = (
+                f"⏳ {para} · {segundos:.0f} s · "
+                f"último cambio hace {desde_ultimo:.0f} s"
+            )
+            ultimo_texto = item.get("ultimo_texto") or ""
+            if ultimo_texto:
+                linea += f" ({ultimo_texto})"
+        else:
+            motivo = item.get("motivo") or ""
+            linea = f"✗ {para}: {motivo} ({segundos:.0f} s)"
+        lineas.append(linea)
+    return "\n".join(lineas)
+

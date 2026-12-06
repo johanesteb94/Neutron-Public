@@ -14,7 +14,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import aislamiento, apis_extra, artefactos, auditoria, broker, cupos, directorio, ejecutor_web, gasto, jaula, lecciones, llamados, opencode, preguntas, registro
+from . import aislamiento, apis_extra, artefactos, auditoria, broker, cupos, directorio, ejecutor_agy, ejecutor_web, gasto, jaula, lecciones, llamados, opencode, preguntas, registro
 from .config import CONFIG, DATOS
 from .privacidad import exigir_nube, privacidad, proyecto_de_ruta, proyectos
 from .paquete import para_tarea
@@ -365,7 +365,8 @@ def _delegar_correr(tid: int, tiempo_max_s: int = 0) -> dict:
     info = t.get("modo") == "informacion"
     aprendido = "" if info else _lecciones(con, tid, t)
     try:
-        with llamados.llamado("Asesores web" if t["modelo"].startswith(ejecutor_web.PREFIJO) else "OpenCode",
+        with llamados.llamado("Asesores web" if t["modelo"].startswith(ejecutor_web.PREFIJO)
+                              else "Antigravity" if t["modelo"].startswith(ejecutor_agy.PREFIJO) else "OpenCode",
                               f"tarea {tid}: {t.get('titulo') or ''}", t["modelo"], tid, t.get("proyecto") or "",
                               quien=llamados.quien_de_tarea(t)) as nota:
             r = _ejecutor(con, tid, t, info, aprendido, tiempo_max_s)
@@ -393,7 +394,13 @@ def _resultado_llamado(r: dict) -> dict:
 
 
 def _ejecutor(con, tid: int, t: dict, info: bool, aprendido: str, tiempo_max_s: int) -> dict:
-    """La llamada al ejecutor: OpenCode o, con web/<plataforma>, una IA web de un solo disparo."""
+    """La llamada al ejecutor: OpenCode; con web/<plataforma>, una IA web de un solo disparo; con agy/<modelo>,
+    Antigravity CLI (un agente que edita en la copia; las pruebas las corre Neutron después)."""
+    if t["modelo"].startswith(ejecutor_agy.PREFIJO):
+        return ejecutor_agy.ejecutar(
+            t["directorio"], t["especificacion"] + _skills_de_tarea(con, tid, t) + _resumen_del_proyecto(t) + aprendido,
+            t["modelo"], tiempo_max_s or CONFIG["opencode"]["tiempo_max_s"],
+            al_evento=lambda texto: registro.evento(con, tid, texto), solo_responder=info)
     # Una IA web no tiene herramientas: recibe el encargo con sus archivos y Neutron aplica lo que devuelve.
     return (ejecutor_web.ejecutar(
             t["directorio"], t["especificacion"] + aprendido, t["modelo"], proyecto=t["proyecto"],
@@ -529,6 +536,9 @@ def escalera() -> list[str]:
     filtrada = [m for m in filtrada if _tiene_llave(m)]
     if not ejecutor_web.disponible():  # las IAs web viven en la app: fuera de ella (el MCP) ese peldaño no existe
         filtrada = [m for m in filtrada if not m.startswith(ejecutor_web.PREFIJO)]
+    if any(m.startswith(ejecutor_agy.PREFIJO) for m in filtrada) and not ejecutor_agy.disponible():
+        # Sin agy instalado, sin sesión o con el cupo semanal bajo la reserva: ese peldaño no existe ahora.
+        filtrada = [m for m in filtrada if not m.startswith(ejecutor_agy.PREFIJO)]
     return filtrada or lista
 
 

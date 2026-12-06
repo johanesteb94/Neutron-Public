@@ -112,7 +112,7 @@ El mismo servidor se llama distinto según el cliente: en **Claude Code** son
 - **No pidas `modelo=go/…` a mano**: la escalera empieza por lo gratis y respeta la **ración** de cada plan
   (`cupos:` en la config; Go: 1,5 M de tokens al día, 7 M a la semana, 30 M al mes, sumando los dos equipos). Si un
   proveedor avisa que se acabó su cupo, su familia queda en pausa y se salta sola. `recursos()` dice cómo va.
-- **Escalera**: DeepSeek Flash gratis → Gemini → Go (DeepSeek, Kimi) → `web/chatgpt` → DeepSeek de pago. `web/…` es una
+- **Escalera**: DeepSeek Flash gratis → Gemini → Go (DeepSeek, Kimi) → Antigravity (`agy/gemini-4-hydrogen-high`, si queda cupo semanal) → `web/chatgpt` → DeepSeek de pago. `agy/…` es un agente que edita en la copia (no corre comandos): bueno para front end final y código denso, pero gasta ~18 % de la semana por encargo grande; pídelo a mano solo cuando valga la pena. `web/…` es una
   IA web con la sesión del dueño, de un solo disparo: recibe el encargo con los archivos **que el encargo nombra**
   (hasta 24 mil caracteres, nada con forma de llave) y Neutron escribe solo esos. Solo existe dentro de la app.
 - **Al bajar de modelo hay relevo**: el siguiente recibe qué cambió, qué dijo y qué abrió el anterior.

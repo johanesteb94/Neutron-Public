@@ -16,7 +16,7 @@ from .config import CONFIG, DATOS
 
 TOPES = DATOS / "topes.json"
 # gemini: con una llave de una cuenta SIN facturación (no puede cobrar). colibri: local.
-GRATIS = ("ollama", "nvidia", "gemini", "mistral", "go", "colibri", "web")  # web: la IA web con la sesión del dueño
+GRATIS = ("ollama", "nvidia", "gemini", "mistral", "go", "colibri", "web", "agy")  # web: la IA web con la sesión del dueño; agy: Antigravity con su cuenta (cupo semanal, sin cobro por uso)
 
 
 class TopeDeGasto(RuntimeError):

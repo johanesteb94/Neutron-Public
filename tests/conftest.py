@@ -67,6 +67,14 @@ def sin_osv_ni_criterios_reales(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def sin_agy_real(monkeypatch):
+    """Antigravity CLI (puente/ejecutor_agy.py) consulta su cupo con el agy.exe del equipo: en las pruebas, «sin cupo
+    conocido» (no entra en la escalera) salvo que la prueba lo encienda. Así ninguna prueba gasta la semana del dueño."""
+    from puente import ejecutor_agy
+    monkeypatch.setattr(ejecutor_agy, "cupo_restante", lambda forzar=False: None)
+
+
+@pytest.fixture(autouse=True)
 def bitacora_de_llamados_aparte(monkeypatch, tmp_path):
     """Tablero #113: cada llamado a una IA se anota en la base de tareas. En pruebas, en una base temporal: si no,
     las pruebas de vigilantes, lecciones o el investigador llenarían la bitácora real que mira la oficina."""

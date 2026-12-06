@@ -32,6 +32,9 @@ opencode:
     - gemini/gemini-3.5-flash
     - go/deepseek-v4-pro                  # plan OpenCode Go, si tienes su llave
     - go/kimi-k3.1-pro                    # plan OpenCode Go, si tienes su llave
+    # 2026-12-05 (el dueño: «no solo para bocetos, también front end final o código: es rápido y bueno»):
+    # Antigravity CLI con la cuenta del dueño (puente/ejecutor_agy.py). Cupo SEMANAL: se salta si queda poco.
+    - agy/gemini-4-hydrogen-high
     # 2026-10-30 (decisión del dueño): NVIDIA sale de la escalera de código (acertó 2 de 21 tareas en 7 días);
     # sus modelos quedan para resúmenes y consultas, y se pueden elegir a mano.
     # 2026-11-10 (el dueño: «si se acaba cupo ellos siguen»): una IA web con la sesión del dueño, de un solo disparo
@@ -52,6 +55,9 @@ opencode:
     - go/deepseek-v4.1-flash
     - go/glm-5.3
     - go/kimi-k3.1-pro
+    - agy/gemini-4-hydrogen-high
+    - agy/gemini-4-hydrogen-xhigh
+    - agy/gemini-4-hydrogen-medium
     - go/kimi-k2.7-code
     - go/qwen3.8-max
     - go/minimax-m3
@@ -105,6 +111,13 @@ v2:                      # modo simple de Neutron (puente/estudio.py): modelos f
 
 broker:                 # OpenCode usa las APIs de pago a través de aquí, sin tener las llaves
   puerto: 8762          # si lo cambias, cámbialo también en opencode/opencode.json
+
+# Antigravity CLI (puente/ejecutor_agy.py, 2026-12-05): ruta vacía = %LOCALAPPDATA%/agy/bin/agy.exe. Con menos de
+# reserva_pct % del cupo semanal (agy usage) la escalera lo salta, para que quede para lo que el dueño pida a mano.
+agy:
+  activo: true
+  ruta: ""
+  reserva_pct: 15
 
 # Ración de los planes con cupo, para que el mes alcance (puente/cupos.py). Medido el 2026-11-06: la semana del
 # plan Go se agotó con ~16 M de tokens y eso fue la mitad del mes (~32 M): sin ración, dos semanas se comen el mes.
