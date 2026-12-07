@@ -16,7 +16,7 @@ Neutron, en un computador, sin servicios de video en la nube.
 
 ---
 
-## Empieza en 5 pasos
+## Empieza en 6 pasos
 
 [![Primeros pasos (40 segundos)](medios/primeros-pasos-portada.jpg)](medios/neutron-primeros-pasos.mp4)
 
@@ -26,14 +26,25 @@ Neutron, en un computador, sin servicios de video en la nube.
    Para actualizar, instala el nuevo encima: conserva tus proyectos, llaves y datos.
 2. **Ábrelo y mira el Doctor.** En el menú, **Doctor** dice qué le falta a tu equipo (por ejemplo OpenCode, que es
    gratis) y cómo conseguirlo. Sigue lo que esté en rojo.
-3. **Abre tu IA después de Neutron.** Neutron se conecta solo, cada vez que se abre, con **Claude Code**,
-   **OpenCode** y **Codex** si los tienes instalados. Si tu IA ya estaba abierta, ciérrala y ábrela otra vez (en
-   Claude Code basta con una conversación nueva).
-4. **Salúdala.** Escríbele: **«Neutron, ¿qué puedes hacer?»**. Si te responde con sus herramientas y lo pendiente,
-   ya están conectados.
-5. **Pide algo pequeño.** «Neutron, cambia el color del botón de comprar a verde». Mira cómo avanza en el
-   **Laboratorio** (o en la **oficinita**), pruébalo y pulsa **Sirve** cuando te guste: solo entonces llega a tu
-   proyecto.
+3. **Antes de empezar, enlaza tus IAs.** Entre más IAs tenga Neutron, mejor reparte el trabajo:
+   - **IAs web con tu sesión** (ChatGPT, Gemini, DeepSeek…): en **Asesores**, pulsa **Encender asesores** y
+     **Abrir el navegador**, e inicia sesión una vez en cada una.
+   - **Llaves de API** (por ejemplo una gratis de Google): en **Doctor → Tus llaves**. La IA nunca las ve.
+   - **Modelos en tu propio equipo, con [Ollama](https://ollama.com):** los grandes piden una tarjeta de video
+     potente. Si tu equipo es modesto, igual sirven los modelos pequeños: mueven a los ayudantes que hacen tareas
+     puntuales, como resumir, clasificar documentos, revisar seguridad o aprender de cada error.
+4. **Abre tu IA después de Neutron y preséntaselo.** Neutron se conecta solo con **Claude Code**, **OpenCode** y
+   **Codex** si los tienes. Si tu IA ya estaba abierta, ciérrala y ábrela otra vez. Luego escríbele algo como:
+   **«Ahora cuentas con Neutron: conéctate e instala las skills necesarias para usarlo»**. Si te responde con sus
+   herramientas y lo pendiente, ya están conectados.
+5. **Elige cómo usarlo.** Hay dos modos:
+   - **Crear y programar:** «Neutron, crea un proyecto de una página para mi tienda y empecemos». Lo ves avanzar en
+     el **Laboratorio**, lo pruebas y pulsas **Sirve** cuando te guste: solo entonces llega a tu proyecto.
+   - **Videos y presentaciones:** «Neutron, haz un video corto que presente mi proyecto». Se hace en tu equipo, con
+     voz y música, y queda en el **Estudio**.
+6. **Pruébalo con una idea.** Pídele a tu IA «Neutron, pide a los asesores que critiquen esta idea: …», o hazlo tú en
+   **Asesores → Pregunta a varias IAs** con el botón **Preguntar a las seleccionadas**. Verás cómo varias IAs la
+   analizan a la vez y la idea sale mejor construida antes de programar nada.
 
 Dentro de Neutron, **Primeros pasos** (en el menú) explica lo mismo con botones, y cómo agregar llaves y otras IAs.
 
@@ -144,8 +155,19 @@ Sirve para cualquier IA o programa que corra comandos.
 - **[OpenCode](https://opencode.ai)** (gratis): es quien escribe la mayor parte del código.
 - El Doctor te avisa de lo demás (Git, Python) y lo puede instalar.
 
-**Opcional:** [Ollama](https://ollama.com) para tareas pequeñas sin internet; voz natural y música para tus videos
+**Opcional:** [Ollama](https://ollama.com) para tareas pequeñas sin internet; voz y música para tus videos
 (**Estudio → Instalar voz / Instalar música**); Antigravity CLI de Google; las IAs web con tu sesión.
+
+### ¿Y la tarjeta de video?
+
+Neutron funciona sin ella. Una **tarjeta NVIDIA** solo hace falta para lo más pesado que corre en tu equipo:
+
+| Qué | Sin tarjeta NVIDIA | Con tarjeta NVIDIA |
+|---|---|---|
+| **Voz para narrar** | Dora (Kokoro) y las voces de Piper: rápidas, algo robóticas | **Lola** (Qwen3-TTS), la más natural. Pide unos 3 GB libres en la tarjeta (probada con una de 4 GB, ~30 s por frase) y ~6 GB de disco: **Estudio → Instalar Lola**. Si la tarjeta está ocupada en ese momento, habla Dora y te lo dice |
+| **Música** | No | Se compone en tu equipo (ACE-Step) |
+| **Modelos locales con Ollama** | Los pequeños, en el procesador: más lentos | Los medianos caben según la memoria de la tarjeta (4 a 8 GB) |
+| **Escribir código** | Lo hacen las IAs de internet: no depende de tu tarjeta | Igual |
 
 ## Más
 

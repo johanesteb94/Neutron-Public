@@ -171,7 +171,7 @@ def test_instalar_sin_espacio_no_corre_nada(local, monkeypatch, tmp_path):
 
 def test_estado_sin_instalar(local, tmp_path):
     assert voz_local.estado() == {"instalado": False, "carpeta": None, "piper": None, "voces": [],
-                                  "kokoro": {"instalado": False}, "por_omision": "claude"}
+                                  "kokoro": {"instalado": False}, "qwen": {"instalado": False}, "por_omision": "claude"}
 
 
 # --- argv_hablar / hablar ---------------------------------------------------------------------
@@ -363,3 +363,114 @@ def test_kokoro_usa_un_python_propio_y_comprueba_onnxruntime(tmp_path, monkeypat
     assert "--python-preference" in venv and "only-managed" in venv
     assert chequeo[-2:] == ["-c", "import onnxruntime"]
     assert vistos[0][1]["UV_PYTHON_INSTALL_DIR"].startswith(str(tmp_path))
+
+
+# --- Lola (Qwen3-TTS, 2026-12-07: ganó la prueba a ciegas) ---------------------------------------------------------
+
+def _qwen_falso(base):
+    q = base / "qwen3"
+    for sub in ("venv/Scripts", "venv/bin", "modelo", "voces"):
+        (q / sub).mkdir(parents=True, exist_ok=True)
+    (q / "venv" / "Scripts" / "python.exe").write_bytes(b"")
+    (q / "venv" / "bin" / "python").write_bytes(b"")
+    (q / "hablar_qwen.py").write_text("", encoding="utf-8")
+    (q / "modelo" / "config.json").write_text("{}", encoding="utf-8")
+    (q / "voces" / "lola.wav").write_bytes(b"")
+    (q / "voces" / "lola.txt").write_text("texto", encoding="utf-8")
+    return q
+
+
+def _correr_ok(vistos):
+    def correr(argv, **opciones):
+        vistos.update(opciones, argv=argv)
+        Path(argv[argv.index("--salida") + 1]).write_bytes(b"")
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    return correr
+
+
+def test_lola_instalada_es_la_voz_por_omision(voz_instalada):
+    _kokoro_falso(voz_instalada)
+    _qwen_falso(voz_instalada)
+    e = voz_local.estado()
+    assert "lola" in e["voces"] and e["qwen"]["instalado"] and e["por_omision"] == "lola"
+
+
+def test_lola_arma_su_comando_con_el_modelo_local_y_la_referencia(voz_instalada, tmp_path):
+    q = _qwen_falso(voz_instalada)
+    argv = voz_local.argv_hablar(tmp_path / "s.wav", "lola")
+    assert argv[1] == str(q / "hablar_qwen.py") and argv[argv.index("--modelo") + 1] == str(q / "modelo")
+    assert argv[argv.index("--referencia") + 1] == str(q / "voces" / "lola.wav") and "--velocidad" not in argv
+
+
+def test_lola_habla_si_la_tarjeta_tiene_memoria(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    q = _qwen_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+    vistos = {}
+    r = voz_local.hablar("Hola.", tmp_path / "v.wav", correr=_correr_ok(vistos))
+    assert r["ok"] and r["voz"] == "lola" and vistos["cwd"] == str(q) and vistos["timeout"] == 900
+    assert not r.get("aviso")
+
+
+def test_si_la_tarjeta_esta_ocupada_habla_dora_y_se_dice(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    _qwen_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 0.4)
+    vistos = {}
+    r = voz_local.hablar("Hola.", tmp_path / "v.wav", voz="lola", correr=_correr_ok(vistos))
+    assert r["ok"] and r["voz"] == "dora" and "ef_dora" in vistos["argv"]
+    assert "Dora" in r["aviso"] and "0.4 GB" in r["aviso"]
+
+
+def test_sin_tarjeta_tambien_habla_dora(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    _qwen_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: None)
+    r = voz_local.hablar("Hola.", tmp_path / "v.wav", voz="lola", correr=_correr_ok({}))
+    assert r["voz"] == "dora" and "sin tarjeta" in r["aviso"]
+
+
+def test_instalar_lola_sin_tarjeta_no_corre_nada(voz_instalada, monkeypatch):
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: None)
+    corridas = []
+    r = voz_local.instalar_qwen(correr=lambda *a, **k: corridas.append(a))
+    assert not r["ok"] and "NVIDIA" in r["error"] and corridas == []
+
+
+def test_instalar_lola_pasos_y_certificados_de_windows(voz_instalada, monkeypatch):
+    """Tablero #164: uv con los certificados de Windows y la descarga del modelo con truststore."""
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+    monkeypatch.setattr(voz_local, "_uv", lambda: "uv")
+    vistos = []
+
+    def correr(argv, **kw):
+        vistos.append((argv, kw.get("env", {})))
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    r = voz_local.instalar_qwen(correr=correr)
+    q = voz_instalada / "qwen3"
+    assert r["ok"] and (q / "hablar_qwen.py").is_file() and (q / "voces" / "lola.wav").is_file()
+    assert all(env.get("UV_NATIVE_TLS") == "1" for _, env in vistos)
+    torch = next(a for a, _ in vistos if "--index-url" in a)
+    assert torch[torch.index("--index-url") + 1] == voz_local.QWEN_INDICE_TORCH
+    descarga = next(a for a, _ in vistos if "snapshot_download" in " ".join(a))
+    assert "truststore.inject_into_ssl()" in descarga[-1] and voz_local.QWEN_REVISION in descarga[-1]
+
+
+def test_narrar_con_lola_carga_el_modelo_una_sola_vez(voz_instalada, tmp_path, monkeypatch):
+    """Cada carga de Qwen3 son ~20 s: los trozos de un video van en un solo lote."""
+    _kokoro_falso(voz_instalada)
+    q = _qwen_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+    llamadas = []
+
+    def correr(argv, **opciones):
+        import json
+        llamadas.append(argv)
+        for pedido in json.loads(opciones["input"]):
+            _escribir_wav(Path(pedido["salida"]), 1.0)
+        return type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+    trozos = [{"id": "a", "texto": "Uno."}, {"id": "b", "texto": "Dos."}, {"id": "c", "texto": "Tres."}]
+    r = voz_local.narrar(trozos, tmp_path / "voz", pausa_s=0.5, correr=correr)
+    assert r["ok"] and len(llamadas) == 1 and "--lote" in llamadas[0]
+    assert [t["inicio"] for t in r["trozos"]] == [0.0, 1.5, 3.0]
+    assert (q / "hablar_qwen.py").read_text(encoding="utf-8") == voz_local.SCRIPT_QWEN   # el script, al día

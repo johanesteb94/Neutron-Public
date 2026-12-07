@@ -125,6 +125,43 @@ async def instalar_voz(request: Request):
     return {"ok": True, "empezo": True}
 
 
+@router.post("/api/estudio/voz/instalar_natural")
+async def instalar_natural(request: Request):
+    """Lola (Qwen3-TTS, la más natural): aparte, porque pide ~6 GB y una tarjeta NVIDIA. Mismo hilo y mismo estado que
+    la instalación de la voz; va en la carpeta de la voz que ya está."""
+    from ..panel import _origen_local
+
+    _origen_local(request)
+    try:
+        datos = await request.json()
+    except ValueError:
+        datos = {}
+    if (datos or {}).get("confirmo") is not True:
+        raise HTTPException(400, "Confirma la instalación")
+    voz_mod = _voz()
+    with _BLOQUEO:
+        if _INSTALACION["corriendo"]:
+            raise HTTPException(409, "Ya se está instalando")
+        _INSTALACION.update(corriendo=True, paso="", inicio=datetime.now().astimezone(), resultado=None)
+
+    def avance(nombre):
+        with _BLOQUEO:
+            _INSTALACION["paso"] = nombre
+
+    def correr():
+        resultado = None
+        try:
+            resultado = voz_mod.instalar_qwen(avisar=avance)
+        except Exception as error:  # un fallo inesperado no debe dejar el estado colgado
+            resultado = {"ok": False, "error": str(error)}
+        finally:
+            with _BLOQUEO:
+                _INSTALACION.update(corriendo=False, resultado=resultado)
+
+    threading.Thread(target=correr, daemon=True).start()
+    return {"ok": True, "empezo": True}
+
+
 @router.post("/api/estudio/voz/probar")
 async def probar(request: Request):
     """Genera una prueba hablada para reproducirla en el Estudio."""
@@ -146,4 +183,5 @@ async def probar(request: Request):
     resultado = _voz().hablar(texto, carpeta_estudio / nombre, voz=voz)
     if not resultado.get("ok"):
         raise HTTPException(400, resultado.get("error") or "No se pudo generar la voz")
-    return {"ok": True, "nombre": nombre}
+    # Si Lola no pudo hablar (tarjeta ocupada), habló Dora: se dice en vez de esconderlo.
+    return {"ok": True, "nombre": nombre, "aviso": resultado.get("aviso") or ""}

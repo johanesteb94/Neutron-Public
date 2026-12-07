@@ -23,7 +23,7 @@ from pathlib import Path
 import httpx
 
 from .audio_local import guardar_paquete, leer_paquetes, revisar_destino
-from .config import CONFIG
+from .config import CONFIG, RAIZ
 
 PIPER_ZIP = (
     "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
@@ -89,13 +89,59 @@ sf.write(a.salida, audio, sr)
 """
 
 
+# Qwen3-TTS 0.6B (2026-12-07, prueba a ciegas: ganó con 4 de 6 votos a Chatterbox, Pocket TTS y Kokoro): la voz más
+# natural, Apache-2.0. Necesita tarjeta de video (2,7 GB medidos; ~30 s por frase en una RTX 3050 de 4 GB) y no trae
+# voces hispanas: imita la voz de referencia «Lola» (plantillas/voz, con su crédito). Corre en SU entorno como Kokoro,
+# carga el modelo desde su carpeta (por el nombre consultaría internet) y, si la tarjeta está ocupada, habla Dora.
+QWEN_PAQUETES = ("qwen-tts==0.1.1", "soundfile==0.14.0", "truststore==0.10.5")
+QWEN_TORCH = ("torch", "torchaudio")   # la build con CUDA, del índice de PyTorch: la de PyPI es solo CPU
+QWEN_INDICE_TORCH = "https://download.pytorch.org/whl/cu130"
+QWEN_MODELO = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+QWEN_REVISION = "5d83992436eae1d760afd27aff78a71d676296fc"
+QWEN_MEMORIA_GB = 3.0   # memoria de video libre que pide; con menos, Dora
+VOCES_QWEN = {
+    "lola": {"nombre": "Lola (la más natural, Qwen3 · tarjeta de video)", "licencia": "Apache-2.0 · voz CC BY 4.0",
+             "motor": "qwen"},
+}
+SCRIPT_QWEN = """# Lo escribe Neutron (puente/voz_local.py): el texto llega por stdin; modelo, voz de referencia y salida por argumentos.
+import argparse
+import json
+import os
+import sys
+
+os.environ.setdefault("HF_HUB_OFFLINE", "1")   # todo es local: el modelo se carga desde su carpeta
+import numpy as np
+import soundfile as sf
+import torch
+from qwen_tts import Qwen3TTSModel
+
+p = argparse.ArgumentParser()
+p.add_argument("--modelo", required=True)
+p.add_argument("--referencia", required=True)
+p.add_argument("--referencia-texto", required=True)
+p.add_argument("--silencio", type=float, default=0.3)
+p.add_argument("--salida")
+p.add_argument("--lote", action="store_true", help="stdin: JSON [{texto, salida}]; el modelo se carga una vez")
+a = p.parse_args()
+entrada = sys.stdin.buffer.read().decode("utf-8")
+pedidos = json.loads(entrada) if a.lote else [{"texto": entrada, "salida": a.salida}]
+ref_texto = open(a.referencia_texto, encoding="utf-8").read().strip()
+m = Qwen3TTSModel.from_pretrained(a.modelo, device_map="cuda:0", dtype=torch.bfloat16)
+for pedido in pedidos:
+    wavs, sr = m.generate_voice_clone(text=pedido["texto"], language="Spanish", ref_audio=a.referencia,
+                                      ref_text=ref_texto)
+    audio = np.concatenate([wavs[0], np.zeros(int(sr * a.silencio), dtype=wavs[0].dtype)])
+    sf.write(pedido["salida"], audio, sr)
+"""
+
+
 def _motor(voz: str) -> str:
-    return "kokoro" if voz in VOCES_KOKORO else "piper"
+    return "qwen" if voz in VOCES_QWEN else "kokoro" if voz in VOCES_KOKORO else "piper"
 
 
 def todas_las_voces() -> dict:
-    """Piper y Kokoro juntas, para listarlas y validar el nombre."""
-    return {**VOCES, **VOCES_KOKORO}
+    """Piper, Kokoro y Qwen3 juntas, para listarlas y validar el nombre."""
+    return {**VOCES, **VOCES_KOKORO, **VOCES_QWEN}
 
 
 # Solo se descarga de los servidores oficiales de Piper y de los archivos de kokoro-onnx.
@@ -196,12 +242,34 @@ def _kokoro(base: Path | None) -> dict:
     return {"instalado": listo, "carpeta": str(k), "python": str(python) if listo else None}
 
 
+def _qwen(base: Path | None) -> dict:
+    """Qué hay de Qwen3 dentro de <carpeta>/qwen3: su Python, el script, el modelo y la voz de referencia."""
+    if not base:
+        return {"instalado": False}
+    q = base / "qwen3"
+    python = q / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    listo = (python.is_file() and (q / "hablar_qwen.py").is_file() and (q / "modelo" / "config.json").is_file()
+             and (q / "voces" / "lola.wav").is_file() and (q / "voces" / "lola.txt").is_file())
+    return {"instalado": listo, "carpeta": str(q), "python": str(python) if listo else None}
+
+
+def memoria_video_libre_gb(correr=subprocess.run) -> float | None:
+    """La memoria libre de la tarjeta NVIDIA, en GB; None si no hay tarjeta o nvidia-smi no responde."""
+    try:
+        r = correr(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"], capture_output=True,
+                   text=True, timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return round(max(float(x) for x in r.stdout.split()) / 1024, 2) if r.returncode == 0 and r.stdout.strip() else None
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
 def estado() -> dict:
-    """Qué hay de la voz local en este equipo (Piper y Kokoro). No ejecuta nada: solo mira archivos."""
+    """Qué hay de la voz local en este equipo (Piper, Kokoro y Qwen3). No ejecuta nada: solo mira archivos."""
     base = carpeta()
     piper = None
     voces = []
     kokoro = _kokoro(base)
+    qwen = _qwen(base)
     if base:
         exe = base / "piper" / "piper.exe"
         piper = str(exe) if exe.is_file() else None
@@ -211,21 +279,25 @@ def estado() -> dict:
                 voces.append(voz)
         if kokoro["instalado"]:
             voces += list(VOCES_KOKORO)
+        if qwen["instalado"]:
+            voces += list(VOCES_QWEN)
     return {
         "instalado": bool(voces),
         "carpeta": str(base) if base else None,
         "piper": piper,
         "kokoro": kokoro,
+        "qwen": qwen,
         "voces": voces,
         "por_omision": voz_por_omision(voces),
     }
 
 
 def voz_por_omision(voces: list | None = None) -> str:
-    """La de la config (voz_local.voz) si está; si no, Dora (Kokoro) si está instalada; si no, Claude (Piper)."""
+    """La de la config (voz_local.voz) si está; si no, Lola (Qwen3, la más natural) si está instalada; si no, Dora
+    (Kokoro); si no, Claude (Piper). Si Lola no puede hablar porque la tarjeta está ocupada, hablar() usa Dora."""
     voces = estado()["voces"] if voces is None else voces
     pedida = str((CONFIG.get("voz_local") or {}).get("voz") or "")
-    for voz in (pedida, "dora", "claude"):
+    for voz in (pedida, "lola", "dora", "claude"):
         if voz and voz in voces:
             return voz
     return voces[0] if voces else "claude"
@@ -327,7 +399,8 @@ def instalar_kokoro(base, avisar=lambda nombre: None, cliente=None, correr=subpr
     # Python propio de uv (no el del equipo) y guardado junto a la voz: con el de Anaconda, onnxruntime se caía al
     # importarse (0xC0000005, 2026-11-29) por sus librerías de C++. Así sirve igual en cualquier equipo.
     env = {**__import__("os").environ, "UV_CACHE_DIR": str(Path(base) / "uv-cache"),
-           "UV_PYTHON_INSTALL_DIR": str(Path(base) / "uv-python")}
+           "UV_PYTHON_INSTALL_DIR": str(Path(base) / "uv-python"),
+           "UV_NATIVE_TLS": "1"}   # certificados de Windows (antivirus que inspecciona HTTPS, tablero #164)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     python = k / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     avisar("voz natural: entorno")
@@ -357,6 +430,59 @@ def instalar_kokoro(base, avisar=lambda nombre: None, cliente=None, correr=subpr
     return {"ok": True, "carpeta": str(k)}
 
 
+def instalar_qwen(base=None, avisar=lambda nombre: None, correr=subprocess.run) -> dict:
+    """Lola (Qwen3-TTS) en <base>/qwen3, aparte de Piper y Kokoro porque pide ~6 GB y una tarjeta NVIDIA: un entorno
+    propio con uv (Python de uv, caché en el mismo disco), torch con CUDA del índice de PyTorch, el modelo en una
+    revisión fija y la voz de referencia de plantillas/voz. Nada va a C:. Si algo falla, las otras voces siguen igual."""
+    import os
+    base = Path(base) if base else carpeta()
+    if not base:
+        return {"ok": False, "error": "primero instala la voz (Piper y Kokoro): Lola va en la misma carpeta"}
+    if memoria_video_libre_gb() is None:
+        return {"ok": False, "error": "Lola necesita una tarjeta de video NVIDIA y este equipo no tiene una disponible"}
+    uv = _uv()
+    if not uv:
+        return {"ok": False, "error": "falta uv para instalar Lola"}
+    q = base / "qwen3"
+    (q / "voces").mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "UV_CACHE_DIR": str(base / "uv-cache"), "UV_PYTHON_INSTALL_DIR": str(base / "uv-python"),
+           "UV_HTTP_TIMEOUT": "300", "HF_HOME": str(q / "hf-cache"), "HF_HUB_DISABLE_XET": "1",
+           "PYTHONIOENCODING": "utf-8",
+           # Certificados de Windows también aquí (tablero #164): con un antivirus que inspecciona HTTPS (Kaspersky)
+           # uv y huggingface_hub fallaban al azar con «self-signed certificate». Neutron ya lo hace en config.py;
+           # este entorno es aparte. La descarga por xet se trababa con lo mismo: HTTPS normal.
+           "UV_NATIVE_TLS": "1"}
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
+    python = q / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    descarga = ("import truststore; truststore.inject_into_ssl(); from huggingface_hub import snapshot_download; "
+                f"snapshot_download({QWEN_MODELO!r}, revision={QWEN_REVISION!r}, local_dir={str(q / 'modelo')!r})")
+    pasos = (
+        ("entorno", [uv, "venv", "-q", "-p", "3.12", "--python-preference", "only-managed", str(q / "venv")]
+         if not python.is_file() else None),
+        ("paquetes", [uv, "pip", "install", "-q", "-p", str(python), *QWEN_PAQUETES]),
+        ("tarjeta de video", [uv, "pip", "install", "-q", "-p", str(python), "--no-deps",
+                              *[a for p in QWEN_TORCH for a in ("--reinstall-package", p)], *QWEN_TORCH,
+                              "--index-url", QWEN_INDICE_TORCH]),
+        ("comprobar", [str(python), "-c", "import torch, qwen_tts; assert torch.cuda.is_available(), 'sin CUDA'"]),
+        ("modelo (~2,4 GB)", [str(python), "-c", descarga]),
+    )
+    for nombre, argv in pasos:
+        if not argv:
+            continue
+        avisar(f"Lola: {nombre}")
+        try:
+            r = correr(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600,
+                       env=env, creationflags=flags)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            return {"ok": False, "error": f"no se pudo instalar Lola ({nombre}): {error}"}
+        if getattr(r, "returncode", 1) != 0:
+            return {"ok": False, "error": f"Lola ({nombre}): " + ((r.stderr or r.stdout or "").strip() or "falló")[-400:]}
+    for archivo in ("lola.wav", "lola.txt", "CREDITOS.md"):
+        shutil.copy2(RAIZ / "plantillas" / "voz" / archivo, q / "voces" / archivo)
+    (q / "hablar_qwen.py").write_text(SCRIPT_QWEN, encoding="utf-8")
+    return {"ok": True, "carpeta": str(q)}
+
+
 def argv_hablar(salida, voz=None, velocidad=1.0, silencio_s=0.3) -> list[str]:
     """El comando fijo de Piper o de Kokoro, ya validado. El texto NO va aquí: llega por stdin en hablar()."""
     voz = voz or voz_por_omision()
@@ -370,6 +496,13 @@ def argv_hablar(salida, voz=None, velocidad=1.0, silencio_s=0.3) -> list[str]:
     salida = str(salida)
     if not salida.lower().endswith(".wav"):
         raise ValueError(f"la voz tiene que terminar en .wav: {salida}")
+    if _motor(voz) == "qwen":
+        # Qwen3 no tiene control de velocidad: la velocidad pedida no cambia su ritmo (se dice en hablar()).
+        q = Path(info["qwen"]["carpeta"])
+        _script_qwen_al_dia(q)
+        return [info["qwen"]["python"], str(q / "hablar_qwen.py"), "--modelo", str(q / "modelo"),
+                "--referencia", str(q / "voces" / "lola.wav"), "--referencia-texto", str(q / "voces" / "lola.txt"),
+                "--silencio", f"{silencio:g}", "--salida", salida]
     if _motor(voz) == "kokoro":
         k = info["kokoro"]
         return [k["python"], str(Path(k["carpeta"]) / "hablar_kokoro.py"), "--voz", VOCES_KOKORO[voz]["id"],
@@ -404,8 +537,21 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
         resultado["error"] = "el texto tiene que tener entre 1 y 5000 caracteres"
         return resultado
     try:
-        argv = argv_hablar(salida, voz, velocidad, silencio_s)
         info = estado()
+        voz = voz or voz_por_omision(info["voces"])
+        if _motor(voz) == "qwen":
+            libre = memoria_video_libre_gb()
+            respaldo = next((v for v in ("dora", "claude") if v in info["voces"]), None)
+            if (libre is None or libre < QWEN_MEMORIA_GB) and respaldo:
+                # La tarjeta está ocupada (o no hay): la narración sale igual, con la voz rápida, y se dice.
+                resultado["aviso"] = (f"La tarjeta de video no tiene {QWEN_MEMORIA_GB:g} GB libres "
+                                      f"({'sin tarjeta' if libre is None else f'{libre:g} GB'}): habló "
+                                      f"{todas_las_voces()[respaldo]['nombre']} en vez de Lola.")
+                voz = respaldo
+            elif velocidad != 1.0:
+                resultado["aviso"] = "Lola (Qwen3) no cambia de velocidad: habló a su ritmo natural."
+        resultado["voz"] = voz
+        argv = argv_hablar(salida, voz, velocidad, silencio_s)
     except (ValueError, RuntimeError) as error:
         resultado["error"] = str(error)
         return resultado
@@ -418,9 +564,11 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
         "text": True,
         "encoding": "utf-8",
         "errors": "replace",
-        "timeout": 300,
+        "timeout": 900 if _motor(voz) == "qwen" else 300,   # Qwen3 carga su modelo en cada llamada (~20 s) y va lento
     }
-    if _motor(voz or voz_por_omision(info["voces"])) == "kokoro":
+    if _motor(voz) == "qwen":
+        opciones["cwd"] = info["qwen"]["carpeta"]
+    elif _motor(voz) == "kokoro":
         opciones["cwd"] = info["kokoro"]["carpeta"]
     elif info.get("piper"):
         opciones["cwd"] = str(Path(info["piper"]).parent)  # la carpeta de piper.exe
@@ -432,7 +580,7 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
         proceso = correr(argv, **opciones)
     except subprocess.TimeoutExpired:
         resultado["segundos"] = round(time.monotonic() - inicio, 1)
-        resultado["error"] = "se pasó del tiempo (300 s)"
+        resultado["error"] = f"se pasó del tiempo ({opciones['timeout']} s)"
         return resultado
     except OSError as error:
         resultado["segundos"] = round(time.monotonic() - inicio, 1)
@@ -450,17 +598,60 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
     return resultado
 
 
+def _script_qwen_al_dia(q: Path) -> None:
+    """El script de Lola de esta versión de Neutron: una instalación anterior lo tenía sin lote. Solo se reescribe si
+    cambió (es texto de Neutron, no de terceros)."""
+    script = q / "hablar_qwen.py"
+    try:
+        if script.read_text(encoding="utf-8") != SCRIPT_QWEN:
+            script.write_text(SCRIPT_QWEN, encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _lote_qwen(pedidos: list[dict], info: dict, silencio_s: float, correr=subprocess.run) -> bool:
+    """Lola en lote: un solo proceso y el modelo cargado UNA vez para todos los trozos (cada carga son ~20 s). True si
+    todos los archivos quedaron; si no, narrar() sigue trozo por trozo como siempre."""
+    q = Path(info["qwen"]["carpeta"])
+    _script_qwen_al_dia(q)
+    argv = [info["qwen"]["python"], str(q / "hablar_qwen.py"), "--modelo", str(q / "modelo"),
+            "--referencia", str(q / "voces" / "lola.wav"), "--referencia-texto", str(q / "voces" / "lola.txt"),
+            "--silencio", f"{_numero(silencio_s, 'el silencio', 0.0, 2.0):g}", "--lote"]
+    import json as _json
+    try:
+        r = correr(argv, input=_json.dumps(pedidos, ensure_ascii=False), capture_output=True, text=True,
+                   encoding="utf-8", errors="replace", timeout=300 + 120 * len(pedidos), cwd=str(q),
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return getattr(r, "returncode", 1) == 0 and all(Path(p["salida"]).is_file() for p in pedidos)
+
+
 def narrar(trozos, carpeta_salida, voz=None, velocidad=1.0, pausa_s=0.35, correr=subprocess.run) -> dict:
-    """Narra cada trozo en su propio .wav y arma la línea de tiempo acumulando duración + pausa."""
+    """Narra cada trozo en su propio .wav y arma la línea de tiempo acumulando duración + pausa. Con Lola y la tarjeta
+    libre, todos los trozos van en un solo lote (el modelo se carga una vez)."""
     carpeta_salida = Path(carpeta_salida)
     carpeta_salida.mkdir(parents=True, exist_ok=True)
     resultado = []
     t = 0.0
+    hechos: set[str] = set()
+    info = estado()
+    elegida = voz or voz_por_omision(info["voces"])
+    if _motor(elegida) == "qwen" and len(trozos) > 1 and info.get("qwen", {}).get("instalado"):
+        libre = memoria_video_libre_gb()
+        if libre is not None and libre >= QWEN_MEMORIA_GB:
+            pedidos = [{"texto": str(tr.get("texto") or ""), "salida": str((carpeta_salida / f"voz_{tr['id']}.wav").resolve())}
+                       for tr in trozos if 1 <= len(str(tr.get("texto") or "")) <= 5000]
+            if len(pedidos) == len(trozos) and _lote_qwen(pedidos, info, 0.3, correr):
+                hechos = {p["salida"] for p in pedidos}
     for trozo in trozos:
         tid = str(trozo["id"])
         texto = str(trozo.get("texto") or "")
         salida = carpeta_salida / f"voz_{tid}.wav"
-        res = hablar(texto, salida, voz, velocidad, correr=correr)
+        if str(salida.resolve()) in hechos:
+            res = {"ok": True, "duracion_s": _duracion_wav(salida), "error": ""}
+        else:
+            res = hablar(texto, salida, voz, velocidad, correr=correr)
         if not res["ok"]:
             return {
                 "ok": False,

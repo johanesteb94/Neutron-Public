@@ -553,7 +553,7 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
   }
 
   var cuerpoVoz = document.getElementById("voz-cuerpo");
-  var voz = {destino: "", revisado: null, intervalo: null, seleccion: "claude"};
+  var voz = {destino: "", revisado: null, intervalo: null, seleccion: ""};   // vacía: la voz por omisión
 
   function cargarVoz(){
     fetch("/api/estudio/voz", {headers: {"X-Orq": "1"}})
@@ -591,11 +591,13 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
       fila.className = "fila";
       var selector = document.createElement("select");
       selector.setAttribute("aria-label", "Voz");
-      voces.forEach(function(v){
+      var instaladas = estado.voces || [];
+      var elegida = voz.seleccion || estado.por_omision || "";
+      voces.filter(function(v){ return instaladas.indexOf(v.id) >= 0; }).forEach(function(v){
         var op = document.createElement("option");
         op.value = v.id;
         op.textContent = v.nombre;
-        if (v.id === voz.seleccion) op.selected = true;
+        if (v.id === elegida) op.selected = true;
         selector.appendChild(op);
       });
       fila.appendChild(selector);
@@ -645,8 +647,8 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
             return cuerpo;
           });
         }).then(function(cuerpo){
-          estadoP.className = "estado ok";
-          estadoP.textContent = "Listo.";
+          estadoP.className = cuerpo.aviso ? "estado" : "estado ok";
+          estadoP.textContent = cuerpo.aviso ? "Listo. " + cuerpo.aviso : "Listo.";
           audio.src = urlMedio(cuerpo.nombre);
           audio.style.display = "";
           audio.play();
@@ -657,6 +659,48 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
           boton.disabled = false;
         });
       });
+
+      // Lola (Qwen3, la más natural): instalación aparte, con tarjeta de video. Mientras instala, el paso en curso.
+      var lola = document.createElement("p");
+      lola.className = "estado";
+      if (instalacion.corriendo){
+        lola.textContent = "Instalando… " + (instalacion.paso || "");
+        voz.intervalo = setInterval(cargarVoz, 5000);
+      } else if ((estado.voces || []).indexOf("lola") < 0){
+        var res = instalacion.resultado;
+        lola.textContent = res && res.ok === false
+          ? "Lola no se instaló: " + (res.error || "error") + "."
+          : "¿Quieres una voz más natural? Lola necesita una tarjeta de video NVIDIA y ocupa unos 6 GB. Si la tarjeta está ocupada, habla Dora.";
+        if (res && res.ok === false) lola.className = "estado fallo";
+        var botonLola = document.createElement("button");
+        botonLola.type = "button";
+        botonLola.textContent = "Instalar Lola, la voz más natural";
+        botonLola.addEventListener("click", function(){
+          if (!window.confirm("Instalar Lola ocupa unos 6 GB en " + (estado.carpeta || "la carpeta de la voz") + " y baja el modelo de internet. ¿Seguimos?")) return;
+          botonLola.disabled = true;
+          fetch("/api/estudio/voz/instalar_natural", {
+            method: "POST",
+            headers: {"X-Orq": "1", "Content-Type": "application/json"},
+            body: JSON.stringify({confirmo: true})
+          }).then(function(r){
+            return r.json().catch(function(){ return {}; }).then(function(c){
+              if (!r.ok) throw new Error(c.detail || "No se pudo empezar");
+              cargarVoz();
+            });
+          }).catch(function(e){
+            lola.className = "estado fallo";
+            lola.textContent = e.message || "No se pudo empezar.";
+            botonLola.disabled = false;
+          });
+        });
+        cuerpoVoz.appendChild(lola);
+        cuerpoVoz.appendChild(botonLola);
+        return;
+      } else {
+        lola.className = "estado ok";
+        lola.textContent = "Lola está lista: es la voz por omisión. Si la tarjeta está ocupada, habla Dora.";
+      }
+      cuerpoVoz.appendChild(lola);
       return;
     }
 

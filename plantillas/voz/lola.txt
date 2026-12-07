@@ -1,0 +1,1 @@
+Si algo sale mal, no te preocupes: tu proyecto sigue intacto. Puedes volver a la versión anterior con un solo clic, y Neutron recordará qué falló para no repetirlo.

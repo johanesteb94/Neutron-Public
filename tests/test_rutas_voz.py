@@ -133,7 +133,7 @@ def test_probar_llama_a_hablar_y_devuelve_el_nombre(cliente, monkeypatch):
                      json={"voz": "claude", "texto": "Hola, soy Neutron."},
                      headers={"X-Orq": "1"})
     assert r.status_code == 200
-    assert r.json() == {"ok": True, "nombre": "prueba-voz-claude.wav"}
+    assert r.json() == {"ok": True, "nombre": "prueba-voz-claude.wav", "aviso": ""}
     assert len(llamadas) == 1
     texto, salida, voz_usada = llamadas[0]
     assert voz_usada == "claude"
@@ -146,3 +146,31 @@ def test_probar_voz_desconocida_da_400(cliente):
                      json={"voz": "zzz", "texto": "hola"},
                      headers={"X-Orq": "1"})
     assert r.status_code == 400
+
+
+def test_instalar_lola_exige_confirmar_y_corre_en_un_hilo(cliente, monkeypatch):
+    """Lola (Qwen3, ~6 GB y tarjeta de video) se instala aparte y solo si se confirma."""
+    hecho = threading.Event()
+
+    class Falso:
+        def instalar_qwen(self, avisar=None):
+            avisar("Lola: modelo (~2,4 GB)")
+            hecho.set()
+            return {"ok": True, "carpeta": "E:\voz\qwen3"}
+
+    monkeypatch.setattr(voz, "_voz", lambda: Falso())
+    with voz._BLOQUEO:
+        voz._INSTALACION.update(corriendo=False, paso="", inicio=None, resultado=None)
+    sin = cliente.post("/api/estudio/voz/instalar_natural", json={}, headers={"X-Orq": "1"})
+    assert sin.status_code == 400
+    assert cliente.post("/api/estudio/voz/instalar_natural", json={"confirmo": True}).status_code == 403
+    r = cliente.post("/api/estudio/voz/instalar_natural", json={"confirmo": True}, headers={"X-Orq": "1"})
+    assert r.json() == {"ok": True, "empezo": True} and hecho.wait(5)
+    tope = time.time() + 5
+    while time.time() < tope:
+        with voz._BLOQUEO:
+            if not voz._INSTALACION["corriendo"]:
+                break
+        time.sleep(0.05)
+    with voz._BLOQUEO:
+        assert voz._INSTALACION["resultado"]["ok"] and voz._INSTALACION["paso"] == "Lola: modelo (~2,4 GB)"

@@ -114,4 +114,4 @@ Si un efecto concreto no está en la librería, se propone allí como ampliació
 
 ## Voz para narrar
 
-Neutron narra en local con `voz_local`: **Dora, Alex y Santa (Kokoro)** suenan naturales (Dora es la de por omisión); Claude y Ald (Piper) son más rápidas pero más robóticas. Se instalan desde el Estudio («Instalar voz»). No clonar la voz de una persona sin su autorización.
+Neutron narra en local con `voz_local`: **Lola (Qwen3-TTS)** es la más natural y la de por omisión si está instalada (ganó una prueba a ciegas el 2026-12-07; pide tarjeta NVIDIA, ~30 s por frase en una de 4 GB; si la tarjeta está ocupada habla Dora y el resultado lo dice en `aviso`; no cambia de velocidad). **Dora, Alex y Santa (Kokoro)** son el respaldo rápido sin tarjeta; Claude y Ald (Piper), las más rápidas y más robóticas. Se instalan desde el Estudio («Instalar voz» y, aparte, «Instalar Lola, la voz más natural», ~6 GB). No clonar la voz de una persona sin su autorización.
