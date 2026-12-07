@@ -42,9 +42,11 @@ Neutron, en un computador, sin servicios de video en la nube.
      el **Laboratorio**, lo pruebas y pulsas **Sirve** cuando te guste: solo entonces llega a tu proyecto.
    - **Videos y presentaciones:** «Neutron, haz un video corto que presente mi proyecto». Se hace en tu equipo, con
      voz y música, y queda en el **Estudio**.
-6. **Pruébalo con una idea.** Pídele a tu IA «Neutron, pide a los asesores que critiquen esta idea: …», o hazlo tú en
-   **Asesores → Pregunta a varias IAs** con el botón **Preguntar a las seleccionadas**. Verás cómo varias IAs la
-   analizan a la vez y la idea sale mejor construida antes de programar nada.
+6. **Antes de programar, pide información.** ¿Tienes una idea y te falta información? Pídesela a tu IA de confianza
+   (Claude, OpenCode…): «Neutron, consulta a los asesores sobre esta idea y dame un resumen para armar el plan: …».
+   Neutron pregunta a las IAs web donde iniciaste sesión y a las de API (primero las gratis), y te devuelve la
+   información **consolidada y resumida**. Así tu IA no se desgasta buscando, no gasta su cupo, y tú armas el plan con
+   todo a la mano. Lo consultado queda guardado en **Asesores**.
 
 Dentro de Neutron, **Primeros pasos** (en el menú) explica lo mismo con botones, y cómo agregar llaves y otras IAs.
 
