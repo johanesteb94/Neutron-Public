@@ -18,9 +18,9 @@ Neutron, en un computador, sin servicios de video en la nube.
 
 ## Empieza en 6 pasos
 
-[![Primeros pasos (40 segundos)](medios/primeros-pasos-portada.jpg)](medios/neutron-primeros-pasos.mp4)
+[![Primeros pasos (2 minutos)](medios/primeros-pasos-portada.jpg)](medios/neutron-primeros-pasos.mp4)
 
-▶ **[Ver «Primeros pasos» (40 segundos)](medios/neutron-primeros-pasos.mp4)**
+▶ **[Ver «Primeros pasos» (2 minutos)](medios/neutron-primeros-pasos.mp4)**
 
 1. **Instala Neutron.** Doble clic en `NeutronSetup-….exe` y sigue los pasos. No pide permisos de administrador.
    Para actualizar, instala el nuevo encima: conserva tus proyectos, llaves y datos.
