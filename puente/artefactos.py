@@ -75,6 +75,13 @@ ADAPTADORES: dict[str, dict] = {
         "verificacion": ["existe", "sha256", "se puede abrir"], "salud": "—", "limpieza": "cerrar el visor",
         "probar": "Más adelante: abrir una copia; el original nunca se sobrescribe.",
     },
+    "apk": {
+        "nombre": "App de Android (APK)", "extensiones": (".apk",),
+        "abrir": None, "fase": 2, "red": "—", "riesgo": "medio",
+        "verificacion": ["existe", "sha256"], "salud": "se instala en el teléfono (adb: Success)",
+        "limpieza": "desinstalarla del teléfono si ya no sirve",
+        "probar": "«Instalar en mi teléfono»: android(accion=\"instalar\", tarea=N) con el teléfono conectado por USB y la depuración USB activa; luego android(accion=\"captura\").",
+    },
     "reporte": {
         "nombre": "Informe de Neutron", "extensiones": (".md",),
         "abrir": "texto", "fase": 1, "red": "—", "riesgo": "bajo",

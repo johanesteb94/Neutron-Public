@@ -190,6 +190,10 @@ laboratorio:            # la jaula de lo que corre en el Laboratorio (puente/jau
   describir_capturas: true
   revisar_temas: true          # si la página tiene tema claro/oscuro, también se captura en día
 
+android:                # ecosistema Android (puente/android.py, tablero #166)
+  base: ""              # vacío: <unidad>:\Neutron-paquetes\android
+  memoria_mb: 3584      # tope de la jaula para compilar con Gradle (medido: pico 2,3 GB)
+
 ollama:
   url: http://127.0.0.1:11434
   modelo_resumen: qwen2.5-coder-32k   # se crea en setup.ps1 con num_ctx 32768

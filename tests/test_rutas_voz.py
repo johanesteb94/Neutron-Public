@@ -156,7 +156,7 @@ def test_instalar_lola_exige_confirmar_y_corre_en_un_hilo(cliente, monkeypatch):
         def instalar_qwen(self, avisar=None):
             avisar("Lola: modelo (~2,4 GB)")
             hecho.set()
-            return {"ok": True, "carpeta": "E:\voz\qwen3"}
+            return {"ok": True, "carpeta": r"E:\voz\qwen3"}
 
     monkeypatch.setattr(voz, "_voz", lambda: Falso())
     with voz._BLOQUEO:

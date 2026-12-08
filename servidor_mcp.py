@@ -2046,6 +2046,73 @@ async def sonido_local(accion: str = "estado", descripcion: str = "", salida: st
 
 
 @herramienta
+async def android(accion: str = "estado", tarea: int = 0, apk: str = "", serial: str = "",
+                  paquete: str = "") -> str:
+    """Probar una app Android en el teléfono del dueño (LOCAL, sin nube). El teléfono lo conecta el dueño
+    por USB con la depuración USB activa (si el teléfono pregunta, se acepta el aviso). «estado»: qué falta
+    del entorno de Android y qué teléfonos están conectados. «instalar»: instala el .apk de 'apk' o, con
+    'tarea', el más reciente que dejó su compilación (build/outputs/apk). «captura»: toma una captura y
+    devuelve SOLO la ruta (la imagen puede tener cosas personales; ábrela solo si hace falta). «layout»:
+    árbol de la interfaz SOLO de la app 'paquete' (obligatorio): la pantalla completa trae las
+    notificaciones personales del dueño (mensajes, redes…) y por eso se descarta. Compilar es la
+    verificación del proyecto (ecosistema android); esto solo instala y mira."""
+    from puente import android as and_
+    if accion == "estado":
+        r = and_.rutas()
+        falta = and_.faltantes()
+        texto = "\n".join(falta) if falta else f"Listo: Java, SDK y Android CLI en {r['base']}"
+        equipos = await anyio.to_thread.run_sync(and_.dispositivos)
+        if equipos:
+            lineas = []
+            for e in equipos:
+                linea = f"- {e['serial']}: {e['estado']}"
+                if e.get("modelo"):
+                    linea += f" ({e['modelo']})"
+                lineas.append(linea)
+            texto += "\nTeléfonos conectados:\n" + "\n".join(lineas)
+            if any(e.get("estado") == "unauthorized" for e in equipos):
+                texto += "\nAcepta el aviso de depuración USB en el teléfono."
+        else:
+            texto += "\nNo hay teléfonos conectados: conéctalo por USB con la depuración USB activa."
+        return texto
+    if accion == "instalar":
+        ruta = Path(apk) if apk else None
+        if ruta is None and tarea:
+            t = await anyio.to_thread.run_sync(lambda: registro.tarea(registro.conectar(), tarea))
+            directorio = (t or {}).get("directorio") or ""
+            if directorio:
+                encontrado = await anyio.to_thread.run_sync(lambda: and_.apk_de_tarea(directorio))
+                ruta = Path(encontrado) if encontrado else None
+        if ruta is None:
+            return ("No hay APK: compila primero; la verificación del proyecto deja el APK en "
+                    "build/outputs/apk.")
+        if ruta.suffix.lower() != ".apk" or not ruta.is_file():
+            return (f"No hay un .apk en «{ruta}»: compila primero; la verificación del proyecto deja "
+                    "el APK en build/outputs/apk.")
+        with llamados.llamado("Android", f"instalar {ruta.name}") as nota:
+            r = await anyio.to_thread.run_sync(lambda: and_.instalar(ruta, serial=serial))
+            nota["estado"] = "ok" if r.get("ok") else "fallo"
+            nota["resultado"] = (r.get("detalle") or "")[:120]
+        return (f"Instalada {ruta.name} en el teléfono: {r['detalle']}" if r.get("ok")
+                else f"No se instaló {ruta.name}: {r['detalle']}")
+    if accion == "captura":
+        from datetime import datetime as _dt
+        salida = RAIZ / "datos" / "android" / "capturas" / f"{_dt.now().strftime('%Y%m%d-%H%M%S')}.png"
+        r = await anyio.to_thread.run_sync(lambda: and_.captura(salida, serial=serial))
+        return r["salida"] if r.get("ok") else f"No se pudo tomar la captura: {r['detalle']}"
+    if accion == "layout":
+        if not paquete:
+            return ("Falta «paquete»: dime de qué app quieres el árbol (p. ej. com.ejemplo.app). La "
+                    "pantalla completa trae las notificaciones personales del dueño y no se devuelve.")
+        r = await anyio.to_thread.run_sync(lambda: and_.layout(paquete, serial=serial))
+        if not r.get("ok"):
+            return r["detalle"]
+        import json as _json
+        return _json.dumps(r["ventanas"], ensure_ascii=False)[:20_000]
+    return "accion: «estado», «instalar», «captura» o «layout»."
+
+
+@herramienta
 async def audio_libre(accion: str = "buscar", consulta: str = "", tipo: str = "", largo: str = "",
                       licencias: str = "", maximo: int = 10, id: str = "", carpeta: str = "",
                       proyecto: str = "") -> str:

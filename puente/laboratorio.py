@@ -1197,6 +1197,18 @@ def _matar(proceso: subprocess.Popen) -> None:
     procesos.correr(["taskkill", "/F", "/T", "/PID", str(proceso.pid)], capture_output=True)
 
 
+def _memoria_de(directorio) -> int | None:
+    """Tope de memoria de la jaula para esta carpeta: el de Android si el proyecto lo es (Gradle necesita 2-3 GB),
+    None para que Jaula use su límite de siempre."""
+    try:
+        from . import ecosistemas
+        if any(d.ecosistema == "android" for d in ecosistemas.detectar(directorio)):
+            return int(CONFIG["android"]["memoria_mb"])
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+    return None
+
+
 def correr(tid: int, comando: str = "", tiempo_max_s: int = 1200, red: bool = False) -> dict:
     """Corre un comando en la carpeta de la tarea, dentro de la jaula (puente/jaula.py), y
     guarda la salida mientras sale (el panel la muestra en vivo). Sin comando, la
@@ -1218,8 +1230,12 @@ def correr(tid: int, comando: str = "", tiempo_max_s: int = 1200, red: bool = Fa
     args = dict(cwd=t["directorio"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, encoding="utf-8", errors="replace", env=jaula.entorno(tid, red),
                 creationflags=subprocess.CREATE_NO_WINDOW)
+    memoria = _memoria_de(t["directorio"])
+    if memoria:  # solo un proyecto Android recibe Java, el SDK y la caché de Gradle: Python, Rust y los demás, igual
+        from . import android
+        args["env"] = android.entorno(args["env"])
     try:
-        caja = jaula.Jaula()
+        caja = jaula.Jaula(memoria)
         p = caja.lanzar(comando, **args)
     except OSError as e:  # sin jaula, pero igual sin llaves, sin red y escribiendo en su carpeta
         registro.evento(con, tid, f"ojo: no se pudo crear la jaula ({e}); corre sin límite de memoria ni de procesos")

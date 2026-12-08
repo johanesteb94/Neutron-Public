@@ -8,7 +8,9 @@ scripts); Neutron solo las coordina y supervisa. De ahí salen las demás:
   package.json); un modelo nunca lo inventa. Sin comando declarado, se dice en palabras simples y no se adivina;
 - preparar no ejecuta código de terceros: nada de scripts de instalación (postinstall, build.rs) al preparar;
 - cada dependencia nueva, de cualquier ecosistema, se aprueba antes de integrar;
-- antes de preparar se revisa qué le falta al equipo (Node, Cargo…) y se dice cómo conseguirlo.
+- antes de preparar se revisa qué le falta al equipo (Node, Cargo…) y se dice cómo conseguirlo;
+- Android es la excepción honesta a «preparar no ejecuta código de terceros»: Gradle evalúa los scripts del
+  proyecto, así que se corre solo con el wrapper fijado por sha256 y la verificación después va sin red.
 
 Un proyecto puede tener varios ecosistemas (monorepo: un frontend en Node y un backend en Python): se detectan todos.
 Cualquier otra tecnología (COBOL, C++, Java…) entra por el adaptador genérico: su perfil dice cómo se prepara
@@ -32,10 +34,10 @@ from pathlib import Path
 
 # El orden importa: el primero que reconoce la carpeta raíz decide el «principal». estatico va al final (cualquier
 # proyecto web tiene un index.html) y generico no detecta: solo actúa con el perfil.
-ADAPTADORES = ("python", "node", "rust", "estatico")
+ADAPTADORES = ("python", "node", "rust", "android", "estatico")
 SUBCARPETAS_MAX = 2   # monorepos: también se mira un par de niveles abajo, sin entrar a lo que git ignora
 IGNORAR = {".git", ".venv", "venv", "node_modules", "target", "dist", "build", "__pycache__", ".neutron",
-           "worktrees", "datos", ".pytest-tmp"}
+           "worktrees", "datos", ".pytest-tmp", ".gradle"}
 
 
 @dataclass
