@@ -11,7 +11,7 @@ import pkgutil
 
 # El .exe (PyInstaller) no ve los módulos con pkgutil: se nombran aquí también (una prueba
 # avisa si falta uno; scripts/neutron.spec los mete como hiddenimports).
-CONOCIDOS: tuple[str, ...] = ("agentes", "asesores_web", "colibri", "encargos", "encuentro", "estudio", "experto", "llamados", "mapa", "mirar", "mudanza", "oficina", "recursos", "salud", "simple", "simple_pagina", "sonidos", "tablero", "vigilantes", "voz")
+CONOCIDOS: tuple[str, ...] = ("agentes", "android", "asesores_web", "colibri", "encargos", "encuentro", "estudio", "experto", "llamados", "mapa", "mirar", "mudanza", "oficina", "recursos", "salud", "simple", "simple_pagina", "sonidos", "tablero", "vigilantes", "voz")
 
 
 def incluir(app) -> list[str]:

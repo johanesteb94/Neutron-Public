@@ -275,3 +275,58 @@ def layout(paquete: str, serial: str = "", correr=subprocess.run) -> dict:
                     "desbloquéalo y deja la app abierta."}
         return {"ok": False, "ventanas": [], "detalle": "La app no está en pantalla."}
     return {"ok": True, "ventanas": propias, "detalle": f"{len(propias)} ventana(s) de {paquete}."}
+
+
+def resumen(correr=subprocess.run) -> dict:
+    """Todo el entorno Android en una sola consulta barata, sin excepciones.
+
+    Versión de la CLI y de Java, los paquetes del SDK y los teléfonos conectados. Si una
+    herramienta se cuelga o no arranca, ese campo queda vacío y lo demás sigue."""
+    falta = faltantes()
+    r = rutas()
+
+    cli_version = ""
+    if r["cli"]:
+        try:
+            resultado = correr(
+                [str(Path(r["cli"]) / "android.exe"), "--no-metrics", "-V"],
+                timeout=30, capture_output=True, text=True, creationflags=_sin_ventana())
+            lineas = [linea.strip() for linea in (resultado.stdout or "").splitlines() if linea.strip()]
+            if lineas:
+                cli_version = lineas[-1]
+        except (subprocess.TimeoutExpired, OSError):
+            cli_version = ""
+
+    java = ""
+    if r["java"]:
+        try:
+            resultado = correr(
+                [r["java"], "-version"],
+                timeout=20, capture_output=True, text=True, creationflags=_sin_ventana())
+            lineas = [linea.strip() for linea in (resultado.stderr or "").splitlines() if linea.strip()]
+            if lineas:
+                java = lineas[0]
+        except (subprocess.TimeoutExpired, OSError):
+            java = ""
+
+    paquetes: list[str] = []
+    if r["sdk"]:
+        sdk = Path(r["sdk"])
+        if (sdk / "platform-tools").is_dir():
+            paquetes.append("platform-tools")
+        for nombre, prefijo in (("platforms", "platforms/"), ("build-tools", "build-tools/")):
+            try:
+                hijas = sorted(hija.name for hija in (sdk / nombre).iterdir() if hija.is_dir())
+            except OSError:
+                hijas = []
+            paquetes.extend(prefijo + hija for hija in hijas)
+
+    return {
+        "listo": not falta,
+        "faltantes": falta,
+        "base": r["base"],
+        "cli_version": cli_version,
+        "java": java,
+        "sdk_paquetes": paquetes,
+        "telefonos": dispositivos(correr),
+    }

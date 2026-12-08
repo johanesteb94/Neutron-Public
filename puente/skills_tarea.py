@@ -42,10 +42,14 @@ PAQUETES = {
     "documentos": (("documentar-para-usuarios",),
                    r"\bmanual\b|\btutorial|gu[ií]a (de|para) (usuario|uso|primeros)|preguntas frecuentes|"
                    r"notas de (la )?versi[oó]n|\bleeme\b|\breadme\b"),
+    # Android (2026-12-08): el router y lo de casi siempre; las demás especializadas las nombra el router.
+    "android": (("android", "android-dev", "compose", "mobile-android-design", "edge-to-edge", "testing-setup",
+                 "desarrollo-seguro"),
+                r"\bandroid\b|\bapk\b|\bkotlin\b|jetpack compose"),
     "codigo": (("desarrollo-seguro",), ""),  # el de siempre si no se reconoce otro
 }
 # Orden al reconocer por palabras: el más específico primero (un video también trae «html»).
-ORDEN_PAQUETES = ("video", "documentos", "interfaz")
+ORDEN_PAQUETES = ("video", "android", "documentos", "interfaz")
 # Las que van juntas (2026-11-23, el dueño: «se deben activar a demanda, genérica o con estilo especial o propio»): un video
 # sin dirección de arte ni control visual salió «genérico y fuera de límites». Las acompañantes no cuentan en `maximo`.
 ACOMPANAN = {"video-por-codigo": ("direccion-de-arte", "control-visual"),

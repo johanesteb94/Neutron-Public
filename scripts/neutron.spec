@@ -26,6 +26,7 @@ datas = [
     (str(RAIZ / "puente" / "panel" / "oficina.html"), "puente/panel"),  # la oficinita (/oficina)
     (str(RAIZ / "puente" / "panel" / "estudio.html"), "puente/panel"),  # el Estudio (/estudio)
     (str(RAIZ / "puente" / "panel" / "mirar.html"), "puente/panel"),  # mirar a la IA local (/mirar, #148)
+    (str(RAIZ / "puente" / "panel" / "android.html"), "puente/panel"),  # la pestaña Android (/android, #166)
     # Corre con el Python de ACE-Step (no el de Neutron): va como archivo, no como módulo
     (str(RAIZ / "puente" / "paquetes" / "acestep_runner.py"), "puente/paquetes"),
     # El OCR de Windows (lector de documentos, #116): lo corre PowerShell, va como archivo

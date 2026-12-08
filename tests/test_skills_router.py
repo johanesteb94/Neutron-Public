@@ -8,6 +8,10 @@ SKILL = Path(__file__).resolve().parent.parent / "skill"
 ROUTERS = {
     "video": ("contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo", "control-visual"),
     "diseno": ("frontend-design", "ui-ux-pro-max", "densidad-y-profundidad"),
+    "android": ("android-dev", "compose", "mobile-android-design", "android-ux", "edge-to-edge", "adaptive",
+                "navigation-3", "kotlin-coroutines", "kotlin-flows", "testing-setup", "android-testing",
+                "android-debugging", "anr-audit-and-fix", "jetpack-compose-performance", "agp-9-upgrade",
+                "android-permissions-security", "android-intent-security", "android-cli"),
 }
 
 
@@ -64,3 +68,17 @@ def test_las_otras_ias_reciben_sus_skills_sin_el_campo_de_claude(tmp_path):
     assert any("usar-neutron" in h for h in hechas)
     assert instalar.instalar_skills_otras_ias(carpetas) == []   # la segunda vez no hay nada que cambiar
     assert _desactivada("usar-neutron")                          # en Claude sigue apagada
+
+
+def test_el_paquete_android_no_se_cuela_en_python_ni_rust():
+    casos = {
+        "Haz una app Android para mi proyecto": "android",
+        "Una pantalla en Jetpack Compose": "android",
+        "Arregla el docker compose del backend en Python": "codigo",
+        "Agrega un endpoint FastAPI con pytest": "codigo",
+        "Corrige el Cargo.toml de Rust": "codigo",
+        "Video promo de la app Android": "video",
+    }
+    for texto, esperado in casos.items():
+        assert skills_tarea.paquete_pedido(texto)[0] == esperado, texto
+    assert "android" in skills_tarea.paquetes()["android"]

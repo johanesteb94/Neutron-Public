@@ -14,6 +14,9 @@ Tres skills trabajan juntas; esta es la que manda dentro de Neutron:
 | `densidad-y-profundidad` | Que **quepa en un portátil y no se vea plano**: letra fluida, escalera de superficies, bordes del acento | Al rediseñar un panel o cuando digan «se ve muy grande» o «se ve plano» |
 | `diseno` (esta) | Las **reglas de Neutron**: quién lo usa, qué no puede cargar, cómo se comprueba | Siempre, encima de las otras |
 
+**Apps de Android:** el diseño Material 3 y Compose está en el router `android` (`mobile-android-design`,
+`android-ux`); estas reglas de Neutron (para quién, contraste, textos sencillos) siguen valiendo.
+
 **Esta es la única de la familia en el listado de skills** (2026-12-02, idea de OmniSkill): `frontend-design`,
 `ui-ux-pro-max` y `densidad-y-profundidad` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas
 tú en `<carpeta de esta skill>/../<nombre>/SKILL.md` cuando llegues a su paso (o se llaman a mano con `/nombre`).

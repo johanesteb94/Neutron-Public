@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es" data-tema="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android en Neutron</title>
+<style>
+:root{
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
+}
+:root[data-tema="dia"]{
+  --fondo:#f6f4ef; --superficie:#ffffff; --borde:#dcd6ca; --texto:#1d1b18;
+  --texto-suave:#5b564e; --acento:#b4471b; --sobre-acento:#ffffff;
+}
+:root[data-tema="noche"]{
+  --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+  --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="dia"]){
+    --fondo:#13151a; --superficie:#1c2028; --borde:#363d4d; --texto:#f2efe9;
+    --texto-suave:#a9b0be; --acento:#f08a4b; --sobre-acento:#13151a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);
+  font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.marco{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;
+  margin-bottom:20px}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:0}
+header p{margin:6px 0 0;color:var(--texto-suave);max-width:64ch}
+h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
+button{font:500 14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;cursor:pointer;
+  min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--borde);
+  background:var(--superficie);color:var(--texto)}
+button:hover:not(:disabled){border-color:var(--acento)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--acento);outline-offset:2px}
+.principal{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento);font-weight:600}
+.tarjeta{background:var(--superficie);border:1px solid var(--borde);border-radius:14px;
+  padding:16px 18px;margin-bottom:16px}
+.sub{margin:0 0 12px;color:var(--texto-suave)}
+.datos{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:10px 0 0}
+.datos dt{color:var(--texto-suave)}
+.datos dd{margin:0;overflow-wrap:anywhere}
+.chips{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{border:1px solid var(--borde);border-radius:999px;padding:4px 12px;font-size:14px;
+  background:var(--fondo);overflow-wrap:anywhere}
+.telefonos{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.telefonos li{border:1px solid var(--borde);border-radius:10px;padding:10px 12px}
+.telefonos strong{display:block;font-size:15px}
+.telefonos .serial{color:var(--texto-suave);font:13px "Cascadia Mono",Consolas,monospace;
+  overflow-wrap:anywhere}
+.estado{margin:4px 0 0;font-size:14px;color:var(--texto-suave)}
+.estado.ok{color:#1b7046}
+.estado.fallo{color:#b42318}
+:root[data-tema="noche"] .estado.ok,[data-tema="noche"] .estado.ok{color:#5fd39b}
+:root[data-tema="noche"] .estado.fallo,[data-tema="noche"] .estado.fallo{color:#ff8f86}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="dia"]) .estado.ok{color:#5fd39b}
+  :root:not([data-tema="dia"]) .estado.fallo{color:#ff8f86}
+}
+.aviso{margin:8px 0 0;font-size:13px;color:var(--texto-suave)}
+.pista{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--acento);
+  background:var(--fondo);border-radius:6px;font-size:14px}
+.captura{margin-top:14px}
+.captura img{display:block;max-width:100%;max-height:70vh;border:1px solid var(--borde);
+  border-radius:10px;background:var(--fondo)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.fila input{width:14ch;min-height:44px;padding:8px 12px;border-radius:10px;font:inherit;
+  border:1px solid var(--borde);background:var(--fondo);color:var(--texto)}
+.vacio{margin:10px 0 0;color:var(--texto-suave)}
+@media (max-width:600px){
+  .marco{padding:16px 12px 32px}
+  .fila button{width:100%}
+}
+/* Dentro del panel: sin título repetido ni marco propio (el panel ya los pone). */
+.incrustada .marco{max-width:none;padding:0 0 24px}
+.incrustada header h1,.incrustada header p{display:none}
+.incrustada header{justify-content:flex-end;margin-bottom:12px}
+.incrustada body{background:transparent}
+</style>
+<script>/* Neutron se adapta al ancho de la ventana: dentro del panel (iframe) no: ahí ya escala el panel. */
+(function(){var d=document.documentElement;if(window.self!==window.top){d.classList.add("incrustada");return}function f(){d.style.zoom=Math.min(1.2,Math.max(.85,innerWidth/1440)).toFixed(3)}f();addEventListener("resize",f)})();
+/* El tema lo elige el panel (data-tema en el <html> de afuera): esta página lo copia. */
+(function(){function copiar(){try{var t=window.parent.document.documentElement.dataset.tema;if(t)document.documentElement.dataset.tema=t}catch(e){}}if(window.self!==window.top){copiar();setInterval(copiar,2000);try{new parent.MutationObserver(copiar).observe(parent.document.documentElement,{attributes:true})}catch(e){}}else{try{var g=localStorage.getItem("neutron.tema");if(g)document.documentElement.dataset.tema=g}catch(e){}}})();</script>
+</head>
+<body>
+<div class="marco">
+  <header>
+    <div>
+      <h1>Android</h1>
+      <p>Tu entorno para apps de Android: la Android CLI, el SDK y los teléfonos conectados.</p>
+    </div>
+    <button id="actualizar" type="button">Actualizar</button>
+  </header>
+
+  <section class="tarjeta" aria-labelledby="tEntorno">
+    <h2 id="tEntorno">Tu entorno</h2>
+    <div id="entorno" aria-live="polite"><p class="estado">Revisando…</p></div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="tSdk">
+    <h2 id="tSdk">SDK</h2>
+    <p class="sub">Las piezas de Android que ya están instaladas en este equipo.</p>
+    <ul class="chips" id="sdk" aria-live="polite"></ul>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="tTelefonos">
+    <h2 id="tTelefonos">Teléfonos conectados</h2>
+    <ul class="telefonos" id="telefonos" aria-live="polite"></ul>
+    <p class="pista" id="ayudaUsb" hidden>Para conectar tu teléfono: Ajustes → Acerca del teléfono →
+      toca 7 veces «Número de compilación» → vuelve a Ajustes → Opciones de desarrollador →
+      activa «Depuración USB». Después conecta el cable y acepta el aviso en la pantalla del teléfono.</p>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="tCaptura">
+    <h2 id="tCaptura">Captura de la pantalla</h2>
+    <p class="sub">Toma una foto de lo que se ve ahora en tu teléfono.</p>
+    <button id="capturaBtn" class="principal" type="button" disabled>📸 Tomar captura</button>
+    <p class="aviso">La captura puede mostrar tus notificaciones: no se envía a ninguna IA.</p>
+    <p class="estado" id="capturaEstado" aria-live="polite"></p>
+    <div class="captura" id="capturaCaja" hidden>
+      <img id="capturaImg" alt="Captura de la pantalla del teléfono">
+    </div>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="tInstalar">
+    <h2 id="tInstalar">Instalar el APK de una tarea</h2>
+    <p class="sub">Si una tarea ya compiló una app, instálala en tu teléfono con su número.</p>
+    <div class="fila">
+      <label for="tareaNumero">Número de la tarea</label>
+      <input id="tareaNumero" type="number" min="1" inputmode="numeric" placeholder="Ej.: 166">
+      <button id="instalarBtn" type="button">📱 Instalar en mi teléfono</button>
+    </div>
+    <p class="estado" id="instalarEstado" aria-live="polite"></p>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const ESC={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>ESC[c]);
+
+function pedir(url,opciones){
+  return fetch(url,Object.assign({headers:{"X-Orq":"1"}},opciones||{}));
+}
+
+function pintarEntorno(d){
+  const caja=$("entorno");
+  if(d.listo){
+    caja.innerHTML='<p class="estado ok">Listo: tu entorno Android está completo.</p>'
+      +'<dl class="datos">'
+      +'<dt>Android CLI</dt><dd>'+(esc(d.cli_version)||"No respondió")+'</dd>'
+      +'<dt>Java</dt><dd>'+(esc(d.java)||"No respondió")+'</dd>'
+      +'<dt>Carpeta</dt><dd>'+esc(d.base)+'</dd>'
+      +'</dl>';
+    return;
+  }
+  const faltan=(d.faltantes||[]).map(f=>"<li>"+esc(f)+"</li>").join("");
+  caja.innerHTML='<p class="estado fallo">Todavía falta algo para poder usar Android.</p>'
+    +(faltan?'<ul class="chips">'+faltan+'</ul>':'')
+    +(d.base?'<p class="aviso">Carpeta: '+esc(d.base)+'</p>':'');
+}
+
+function pintarSdk(paquetes){
+  const caja=$("sdk");
+  caja.innerHTML=(paquetes||[]).length
+    ? paquetes.map(p=>"<li>"+esc(p)+"</li>").join("")
+    : '<li>Sin paquetes todavía</li>';
+}
+
+function pintarTelefonos(lista){
+  const caja=$("telefonos");
+  const equipos=lista||[];
+  if(!equipos.length){
+    caja.innerHTML='<li><strong>Ningún teléfono conectado</strong>'
+      +'<p class="estado">Conecta el cable y revisa la pista de abajo.</p></li>';
+    $("ayudaUsb").hidden=false;
+  }else{
+    caja.innerHTML=equipos.map(t=>{
+      let texto,clase="";
+      if(t.estado==="device"){texto="Conectado y listo";clase="ok";}
+      else if(t.estado==="unauthorized"){texto="Acepta el aviso de depuración USB en el teléfono";clase="fallo";}
+      else if(t.estado==="offline"){texto="Aparece desconectado: revisa el cable";clase="fallo";}
+      else{texto="Estado: "+t.estado;clase="fallo";}
+      return '<li><strong>'+esc(t.modelo||"Teléfono sin nombre")+'</strong>'
+        +'<div class="serial">'+esc(t.serial)+'</div>'
+        +'<p class="estado '+clase+'">'+esc(texto)+'</p></li>';
+    }).join("");
+    $("ayudaUsb").hidden=true;
+  }
+  $("capturaBtn").disabled=!equipos.some(t=>t.estado==="device");
+}
+
+async function cargar(){
+  try{
+    const r=await pedir("/api/android");
+    if(!r.ok)throw new Error("El panel no dejó leer el entorno ("+r.status+").");
+    const d=await r.json();
+    pintarEntorno(d);
+    pintarSdk(d.sdk_paquetes);
+    pintarTelefonos(d.telefonos);
+  }catch(e){
+    $("entorno").innerHTML='<p class="estado fallo">No se pudo revisar: '+esc(e.message)+'</p>';
+  }
+}
+
+async function tomarCaptura(){
+  const estado=$("capturaEstado");
+  $("capturaBtn").disabled=true;
+  estado.className="estado";
+  estado.textContent="Tomando la captura…";
+  try{
+    const r=await pedir("/api/android/captura",{method:"POST",
+      headers:{"X-Orq":"1","Content-Type":"application/json"}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.detail||("Error "+r.status));
+    if(!d.ok){estado.className="estado fallo";estado.textContent=d.detalle||"No se pudo tomar la captura.";return;}
+    const img=await pedir("/api/android/captura/"+encodeURIComponent(d.nombre));
+    if(!img.ok)throw new Error("La captura se guardó pero no se pudo mostrar.");
+    const blob=await img.blob();
+    const antes=$("capturaImg").src;
+    $("capturaImg").src=URL.createObjectURL(blob);
+    if(antes.startsWith("blob:"))URL.revokeObjectURL(antes);
+    $("capturaCaja").hidden=false;
+    estado.className="estado ok";
+    estado.textContent="Captura lista.";
+  }catch(e){
+    estado.className="estado fallo";
+    estado.textContent="No se pudo: "+e.message;
+  }finally{
+    await cargar();
+  }
+}
+
+async function instalar(){
+  const estado=$("instalarEstado");
+  const numero=parseInt($("tareaNumero").value,10);
+  if(!Number.isInteger(numero)||numero<1){
+    estado.className="estado fallo";
+    estado.textContent="Escribe el número de la tarea (por ejemplo, 166).";
+    return;
+  }
+  $("instalarBtn").disabled=true;
+  estado.className="estado";
+  estado.textContent="Instalando en tu teléfono…";
+  try{
+    const r=await pedir("/api/android/instalar",{
+      method:"POST",
+      headers:{"X-Orq":"1","Content-Type":"application/json"},
+      body:JSON.stringify({tarea:numero})
+    });
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.detail||("Error "+r.status));
+    estado.className="estado "+(d.ok?"ok":"fallo");
+    estado.textContent=d.detalle||(d.ok?"Instalada.":"No se pudo instalar.");
+  }catch(e){
+    estado.className="estado fallo";
+    estado.textContent="No se pudo: "+e.message;
+  }finally{
+    $("instalarBtn").disabled=false;
+  }
+}
+
+$("actualizar").addEventListener("click",cargar);
+$("capturaBtn").addEventListener("click",tomarCaptura);
+$("instalarBtn").addEventListener("click",instalar);
+$("tareaNumero").addEventListener("keydown",e=>{if(e.key==="Enter")instalar();});
+cargar();
+setInterval(()=>{if(document.visibilityState==="visible")cargar();},15000);
+</script>
+</body>
+</html>
