@@ -14,8 +14,10 @@ def test_pytest_en_la_jaula_no_deja_enlaces(tmp_path, monkeypatch):
     proyecto.mkdir()
     (proyecto / "test_x.py").write_text("def test_a(tmp_path):\n    (tmp_path / 'f').write_text('x')\n",
                                         encoding="utf-8")
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(proyecto)], env=env,
-                       capture_output=True, text=True)
+    # cwd=proyecto, como corre la verificación: con cwd en el repo, pytest recorre %TEMP% entero y un archivo que
+    # no se puede leer ahí (los socket_* que deja Java en Windows) lo rompía en un equipo y no en otro (2026-12-09).
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "."], env=env,
+                       capture_output=True, text=True, cwd=proyecto)
     assert r.returncode == 0, r.stdout + r.stderr
     base = jaula.carpeta("prueba") / "tmp" / "pytest"
     assert base.is_dir() and not any(p.is_symlink() for p in base.iterdir())
