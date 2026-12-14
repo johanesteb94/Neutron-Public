@@ -36,8 +36,14 @@ cualquier organización. Diseño y por qué: `DISENO_ANALITICA.md` (tablero #175
 | 4 | `muestra` | `fuente`, `columna`, `n` | CSV a ciegas para dos personas |
 | 5 | `revision` | `muestra`, `archivo` (el CSV llenado), `libro` | Kappa entre personas, F1 del modelo por categoría, informe en palabras |
 | 6 | `ponderar` | `fuente`, `estratos`, `archivo` (población con columna `total`) | Peso de cada fila (cuántas personas representa) |
-| 7 | `resumen` | `fuente`, `columna` | Media simple y ponderada, no aplica y no responde aparte, distribución |
-| 8 | `exportar` | `fuente` | Modelo estrella (hechos y dimensiones) en Parquet, CSV y **SQLite**, con `diccionario.md` y `calidad.md` |
+| 7 | `validar` | `fuente`; `archivo` (población, opcional), `estratos` | Versión e informe con los hallazgos por revisión; la fuente queda «validada» |
+| 8 | `revisar` | `fuente`, `nota` (la revisión escrita de la IA) | Fuente «revisada», con quién revisó y su nota |
+| 9 | `aprobar` | `fuente`, `excluir` (filas separadas por coma); lo decide la persona en el panel, pestaña «Por aprobar» | Fuente «verificada» con quién aprobó; las filas excluidas quedan marcadas |
+| 10 | `relacionar` | `fuente`, `pregunta` = depende\|juntas\|grupos\|cuanto\|tema, `x`, `y`, `tema` | Prueba, efecto en palabras, avisos y conteo de n; `aun_asi=True` solo si la persona acepta usar datos sin verificar |
+| 11 | `resumen` | `fuente`, `columna` | Media simple y ponderada, no aplica y no responde aparte, distribución |
+| 12 | `exportar` | `fuente` | Modelo estrella (hechos y dimensiones) en Parquet, CSV y **SQLite**, con `diccionario.md` y `calidad.md` |
+
+Validar antes de analizar: la fuente pasa cargada → validada → revisada → verificada. Revisa una IA (por escrito), aprueba la persona en el panel; nunca la misma. `relacionar` responde 5 preguntas (depende, juntas, grupos, cuanto, tema) con la prueba, el efecto en palabras y los avisos; las cifras salen de código, nunca de un modelo.
 
 Para Power BI: abrir la carpeta `.analitica/powerbi/<fuente>/` (Parquet o `analitica.sqlite`). Las páginas las arman
 las herramientas de Power BI de Neutron cuando estén integradas (#174). Antes de mostrar un tablero, **lee

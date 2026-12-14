@@ -69,6 +69,10 @@ def python() -> list[dict]:
     res.append(_r("Equipo", "Dependencias", "error" if faltan else "ok",
                   f"faltan: {', '.join(faltan)}" if faltan else ", ".join(versiones),
                   "Correr la reparación del entorno." if faltan else "", "setup" if faltan else None))
+    # uv arma los entornos de Python (tareas, voz, sonido, grafo). La app instalada lo trae en herramientas\uv.
+    uv = shutil.which("uv")
+    res.append(_r("Equipo", "uv (entornos de Python)", "ok" if uv else "aviso", uv or "no está",
+                  "" if uv else "Reinstala Neutron con el instalador más reciente (trae uv) o «winget install astral-sh.uv»."))
     return res + ventana
 
 

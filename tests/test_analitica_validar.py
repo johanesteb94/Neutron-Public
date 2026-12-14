@@ -294,7 +294,7 @@ def test_el_informe_trae_la_version_y_no_textos_abiertos():
     informe = v.informe_md(con, "encuesta_servicio")
     assert "encuesta_servicio" in informe
     assert "versión 1" in informe
-    assert "Siguiente paso: Claude revisa y propone; el dueño aprueba." in informe
+    assert "Siguiente paso: una IA revisa y propone; la persona aprueba en el panel." in informe
 
     import csv
 

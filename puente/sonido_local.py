@@ -95,7 +95,7 @@ def instalar(destino, avisar=lambda paso: None, correr=subprocess.run) -> dict:
         base = Path(r["destino"])
     uv = _uv()
     if not uv:
-        return {"ok": False, "paso": "uv", "error": "falta uv (lo instala setup.ps1)"}
+        return {"ok": False, "paso": "uv", "error": "falta uv: reinstala Neutron con el instalador más reciente (lo trae) o «winget install astral-sh.uv»"}
     base.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "UV_CACHE_DIR": str(base / "uv-cache")}
     inicio = time.monotonic()

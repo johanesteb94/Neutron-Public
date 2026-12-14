@@ -28,7 +28,7 @@ def detectar(carpeta: Path) -> Deteccion | None:
 def faltantes(carpeta: Path) -> list[str]:
     salida = []
     if not shutil.which("uv"):
-        salida.append("Falta uv (prepara los entornos de Python): el Doctor lo instala, o «winget install astral-sh.uv»")
+        salida.append("Falta uv (prepara los entornos de Python): viene con el instalador de Neutron; si falta, reinstálalo o «winget install astral-sh.uv»")
     return salida
 
 

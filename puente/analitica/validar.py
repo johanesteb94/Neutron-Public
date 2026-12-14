@@ -35,9 +35,9 @@ _TITULOS = {
 }
 
 _QUE_FALTA = {
-    "cargada": "falta validar los datos (correr las revisiones) y después la revisión escrita de Claude",
-    "validada": "falta la revisión escrita de Claude y la aprobación del dueño",
-    "revisada": "falta la aprobación del dueño",
+    "cargada": "falta validar los datos (correr las revisiones) y después la revisión escrita de una IA",
+    "validada": "falta la revisión escrita de una IA y la aprobación de la persona",
+    "revisada": "falta la aprobación de la persona (en el panel)",
     "verificada": "",
 }
 
@@ -471,7 +471,7 @@ def informe_md(con, fuente_id: str, version=None) -> str:
             lineas.append(f"- {prefijo}{detalle} (propuesta: {propuesta})")
         if len(items) > 5:
             lineas.append(f"- … y {len(items) - 5} hallazgo(s) más.")
-    lineas += ["", "---", "Siguiente paso: Claude revisa y propone; el dueño aprueba."]
+    lineas += ["", "---", "Siguiente paso: una IA revisa y propone; la persona aprueba en el panel."]
     return "\n".join(lineas)
 
 
@@ -579,10 +579,9 @@ def exigir_verificada(con, fuente_id: str, aun_asi=False) -> str:
         f"La fuente «{fuente_id}» no está verificada (estado «{actual}»): "
         f"{_QUE_FALTA.get(actual, 'falta completar la verificación')}."
     )
-    aviso = f"se usa sin verificar: {base}"
     if aun_asi:
-        return aviso
-    raise ValueError(aviso)
+        return f"se usa sin verificar: {base}"
+    raise ValueError(f"{base} Para usarla así hace falta el permiso de la persona (aun_asi=True).")
 
 
 def filas_excluidas(con, fuente_id: str) -> set[int]:

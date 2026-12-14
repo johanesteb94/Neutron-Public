@@ -31,6 +31,27 @@ def raiz(ejecutable: str | os.PathLike | None = None) -> Path:
 
 RAIZ = raiz()
 DATOS = RAIZ / "datos"
+UV_PROPIO = RAIZ / "herramientas" / "uv"  # uv.exe y uvx.exe que trae el instalador (2026-12-14, #180)
+
+
+def herramientas_en_path(entorno: dict | None = None) -> list[str]:
+    """Pone al frente del PATH el uv que trae Neutron y el de ~/.local/bin (donde lo deja su instalador oficial).
+    Así `shutil.which("uv")` y cada comando que llama a «uv» o «uvx» por su nombre lo encuentran también en un
+    equipo nuevo, sin setup.ps1 (que no viene en el instalador). Devuelve las carpetas agregadas."""
+    entorno = os.environ if entorno is None else entorno
+    actuales = [p for p in entorno.get("PATH", "").split(os.pathsep) if p]
+    normal = {os.path.normcase(os.path.normpath(p)) for p in actuales}
+    nuevas = []
+    for carpeta in (UV_PROPIO, Path.home() / ".local" / "bin"):
+        if (carpeta / ("uv.exe" if os.name == "nt" else "uv")).is_file() \
+                and os.path.normcase(os.path.normpath(str(carpeta))) not in normal:
+            nuevas.append(str(carpeta))
+    if nuevas:
+        entorno["PATH"] = os.pathsep.join(nuevas + actuales)
+    return nuevas
+
+
+herramientas_en_path()
 
 
 def comando_neutron(pieza: str, *args: str) -> list[str]:

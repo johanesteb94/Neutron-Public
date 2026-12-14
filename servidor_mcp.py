@@ -2125,7 +2125,9 @@ def _analitica_carpeta(proyecto: str) -> Path:
 @herramienta
 async def analitica(accion: str = "estado", proyecto: str = "", archivo: str = "", fuente: str = "",
                     columna: str = "", periodo: str = "", libro: str = "", estratos: str = "", nombres: str = "",
-                    n: int = 200, tope: int = 0, modelo: str = "", muestra: str = "") -> str:
+                    n: int = 200, tope: int = 0, modelo: str = "", muestra: str = "", x: str = "", y: str = "",
+                    tema: str = "", pregunta: str = "", nota: str = "", excluir: str = "",
+                    aun_asi: bool = False) -> str:
     """Centro de analítica LOCAL (tablero #175): de encuestas y documentos dispersos a datos que se pueden defender
     ante un comité. Todo en la máquina: DuckDB en <proyecto>/.analitica, modelo LOCAL (Ollama, sin «pensar») solo
     para codificar texto, cifras siempre con código. Responde con cifras y rutas, nunca con respuestas de personas.
@@ -2134,11 +2136,17 @@ async def analitica(accion: str = "estado", proyecto: str = "", archivo: str = "
     nombre por línea, opcional; la tabla de seudónimos queda en la bóveda de Neutron, fuera del proyecto) →
     «codificar» (fuente, columna, libro = .yaml del libro de códigos; modelo, tope) → «muestra» (fuente, columna, n:
     CSV a ciegas para dos personas) → «revision» (muestra, archivo = el CSV revisado, libro: kappa y F1) →
-    «ponderar» (fuente, estratos separados por coma, archivo = CSV de población con columna total) → «resumen»
-    (fuente, columna: media simple y ponderada, no aplica y no responde aparte) → «exportar» (fuente: modelo estrella
-    en Parquet, CSV y SQLite para Power BI, con diccionario.md y calidad.md). «estado»: fuentes y avance.
+    «ponderar» (fuente, estratos separados por coma, archivo = CSV de población con columna total) → «validar»
+    (fuente; archivo = población opcional, estratos) → «revisar» (fuente, nota: la revisión escrita de la IA) →
+    «aprobar» (fuente, excluir = filas separadas por coma; lo decide la persona en el panel, pestaña «Por
+    aprobar») → «relacionar» (fuente, pregunta = depende|juntas|grupos|cuanto|tema, x, y, tema; aun_asi=True
+    solo si la persona acepta usar datos sin verificar) → «resumen» (fuente, columna: media simple y ponderada, no
+    aplica y no responde aparte) → «exportar» (fuente: modelo estrella en Parquet, CSV y SQLite para Power BI, con
+    diccionario.md y calidad.md). «estado»: fuentes y avance.
     Ejemplo sintético para probar: plantillas/analitica/ejemplo/ y scripts/analitica_demo.py."""
     from puente import analitica as an
+    from puente.analitica import acciones
+    from puente.analitica import validar as val
     try:
         carpeta = _analitica_carpeta(proyecto)
     except ValueError as e:
@@ -2146,6 +2154,7 @@ async def analitica(accion: str = "estado", proyecto: str = "", archivo: str = "
     exigir_para_cliente("", str(carpeta))
     base = an.ruta_base(carpeta)
     fid = an.fuente_id(fuente) if fuente else ""
+    quien = llamados.quien_llama()
 
     def correr():
         con = an.conectar(base)
@@ -2214,13 +2223,29 @@ async def analitica(accion: str = "estado", proyecto: str = "", archivo: str = "
                 r = ponderar.resumen(con, fid, columna)
                 import json as _json
                 return _json.dumps(r, ensure_ascii=False, default=str)
+            if accion == "validar":
+                return acciones.validar_fuente(con, carpeta, fid, poblacion=archivo, estratos=estratos)
+            if accion == "revisar":
+                return acciones.revisar_fuente(con, fid, quien, nota)
+            if accion == "aprobar":
+                persona = str(CONFIG.get("persona") or "").strip() or "la persona (panel)"
+                return acciones.aprobar_fuente(
+                    con, carpeta, fid, persona, excluir,
+                    pedir=lambda titulo, detalle, opciones: registro.pedir_aprobacion(
+                        registro.conectar(), titulo=titulo, detalle=detalle, opciones=opciones,
+                        proyecto=proyecto),
+                    consultar=lambda aid: registro.aprobacion(registro.conectar(), aid))
+            if accion == "relacionar":
+                return acciones.relacionar(con, fid, pregunta, x=x, y=y, tema=tema, aun_asi=aun_asi)
             if accion == "exportar":
                 from puente.analitica import estrella
+                aviso = val.exigir_verificada(con, fid, aun_asi=True)
                 r = estrella.exportar(con, fid, carpeta / an.CARPETA / "powerbi" / fid)
-                return (f"Modelo estrella en {carpeta / an.CARPETA / 'powerbi' / fid}: {r['tablas']}\n"
-                        + "\n".join(f"aviso: {a}" for a in r.get("avisos", [])))
+                texto = (f"Modelo estrella en {carpeta / an.CARPETA / 'powerbi' / fid}: {r['tablas']}\n"
+                         + "\n".join(f"aviso: {a}" for a in r.get("avisos", [])))
+                return f"aviso: {aviso}\n{texto}" if aviso else texto
             return ("accion: «estado», «cargar», «anonimizar», «codificar», «muestra», «revision», «ponderar», "
-                    "«resumen» o «exportar».")
+                    "«validar», «revisar», «aprobar», «relacionar», «resumen» o «exportar».")
         finally:
             con.close()
 

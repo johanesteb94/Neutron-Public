@@ -61,6 +61,29 @@ if ($hve) {
     Write-Host "  HVE (video local) va dentro del instalador (desde $hve)"
 } else { Write-Host "  Sin HVE (-SinVideo): el instalador sale sin video local" }
 
+# uv viaja dentro (2026-12-14, #180): sin él, en un equipo nuevo el Estudio (voz, sonido), los entornos de cada
+# tarea y el grafo pedían setup.ps1, que no viene en el instalador. Se copia el uv de este equipo y se comprueba que
+# corre; Neutron pone herramientas\uv al frente del PATH al arrancar (config.herramientas_en_path).
+$uvExe = (Get-Command uv -ErrorAction SilentlyContinue).Source
+if (-not $uvExe) { $uvExe = Join-Path $env:USERPROFILE ".local\bin\uv.exe" }
+if (-not (Test-Path $uvExe)) { throw "Falta uv en este equipo para meterlo en el instalador: winget install astral-sh.uv" }
+$uvCarpeta = Split-Path $uvExe -Parent
+$destinoUv = Join-Path $raiz "dist\Neutron\herramientas\uv"
+New-Item -ItemType Directory -Force -Path $destinoUv | Out-Null
+foreach ($nombre in "uv.exe", "uvx.exe") {
+    $origen = Join-Path $uvCarpeta $nombre
+    if (-not (Test-Path $origen)) { throw "Falta $origen (viene con uv)." }
+    Copy-Item $origen (Join-Path $destinoUv $nombre) -Force
+}
+$ErrorActionPreference = "Continue"
+$uvVersion = (& (Join-Path $destinoUv "uv.exe") --version 2>$null)
+$ErrorActionPreference = "Stop"
+if (-not $uvVersion) { throw "El uv copiado no corre: revisa $destinoUv" }
+[System.IO.File]::WriteAllText((Join-Path $destinoUv "LEEME.txt"),
+    "$uvVersion`r`nuv es de Astral (https://github.com/astral-sh/uv), licencia MIT o Apache-2.0 a elección.`r`n" +
+    "Neutron lo usa para armar entornos de Python (tareas, voz, sonido, grafo); no se instala en el sistema.`r`n")
+Write-Host "  uv va dentro del instalador ($uvVersion)"
+
 $iscc = @(
     (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
     (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
