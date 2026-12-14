@@ -55,14 +55,23 @@ hiddenimports += [f"puente.rutas.{m.stem}" for m in (RAIZ / "puente" / "rutas").
 hiddenimports += sorted({".".join(m.relative_to(RAIZ).with_suffix("").parts).removesuffix(".__init__")
                          for m in (RAIZ / "puente").rglob("*.py") if "__pycache__" not in m.parts})
 # pypdfium2 (lector de documentos, #116) trae pdfium.dll en pypdfium2_raw: collect_all la incluye.
-for paquete in ("webview", "pythonnet", "clr_loader", "bottle", "proxy_tools", "pypdfium2", "pypdfium2_raw"):
+for paquete in ("webview", "pythonnet", "clr_loader", "bottle", "proxy_tools", "pypdfium2", "pypdfium2_raw", "duckdb"):
     d, b, h = collect_all(paquete)
     datas += d
     binaries += b
     hiddenimports += h
 
+# Con un Python de Anaconda (el .venv de un equipo puede venir de ahí), pyexpat.pyd necesita el libexpat.dll de
+# Anaconda; PyInstaller metía otro libexpat.dll del PATH (156 KB, incompatible) y en el .exe fallaba todo XML:
+# Word, Excel y PowerPoint en leer_documento (medido 2026-12-13). Se fuerza el que va con este Python.
+import sys as _sys
+for _dll in (Path(_sys.base_prefix) / "Library" / "bin" / "libexpat.dll", Path(_sys.base_prefix) / "DLLs" / "libexpat.dll"):
+    if _dll.is_file():
+        binaries.insert(0, (str(_dll), "."))
+        break
+
 comun = dict(pathex=[str(RAIZ)], binaries=binaries, datas=datas, hiddenimports=hiddenimports,
-             excludes=["tkinter", "pytest", "_pytest", "PyInstaller"], noarchive=False)
+             excludes=["tkinter", "pytest", "_pytest", "PyInstaller", "scipy", "numpy"], noarchive=False)
 app = Analysis([str(RAIZ / "scripts" / "app_neutron.py")], **comun)
 mcp = Analysis([str(RAIZ / "scripts" / "mcp_neutron.py")], **comun)
 

@@ -1,0 +1,604 @@
+﻿marca_temporal,correo,unidad,sede,jornada,p1_claridad,p2_tiempo_respuesta,p3_recomendaria_0a10,p4_que_mejorar
+2026-05-26 21:05,usuario3077@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,Muy de acuerdo,10,No hay señal en el segundo piso.
+2026-05-24 16:25,usuario6478@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,En desacuerdo,De acuerdo,8,Soy Laura Gómez. Nada que agregar.
+2026-05-17 12:02,usuario5140@correo-ejemplo.co,Biblioteca,Norte,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,Demoran mucho en responder los correos.
+2026-05-02 14:44,usuario4291@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,La conexión a internet es muy lenta en la sede.
+2026-05-15 07:12,usuario5665@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,La conexión a internet es muy lenta en la sede.
+2026-05-22 19:54,usuario8265@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,Faltan sillas y enchufes.
+2026-05-21 08:56,usuario6911@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Faltan sillas y enchufes.
+2026-05-03 14:21,usuario2641@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,,6,La fila para ser atendido es muy larga.
+2026-05-17 20:37,usuario7692@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,De acuerdo,10,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-05 07:26,usuario3972@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-26 20:55,usuario7549@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,3,El personal es grosero a veces.
+2026-05-24 18:19,usuario3528@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,,En desacuerdo,2,Deberían abrir más tarde para los de la noche.
+2026-05-16 14:46,usuario1579@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,No hay señal en el segundo piso.
+2026-05-28 19:25,usuario6799@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,De acuerdo,7,Faltan sillas y enchufes.
+2026-05-10 18:57,usuario8896@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,Que sigan así.
+2026-05-13 19:35,usuario3281@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,"Buena atención, resolvieron mi duda. Llámenme al 3095936467."
+2026-05-18 13:27,usuario1105@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,Amplíen el horario en época de exámenes.
+2026-05-13 17:09,usuario7588@correo-ejemplo.co,Soporte técnico,Centro,Diurna,,Ni de acuerdo ni en desacuerdo,4,La conexión a internet es muy lenta en la sede.
+2026-05-11 21:41,usuario3883@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,En desacuerdo,4,Hace mucho calor en la sala de espera.
+2026-05-02 20:15,usuario1307@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,No hay señal en el segundo piso.
+2026-05-17 13:16,usuario6156@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,No aplica,8,Hace mucho calor en la sala de espera.
+2026-05-27 18:24,usuario3623@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,En desacuerdo,6,Hace mucho calor en la sala de espera.
+2026-05-10 20:56,usuario9907@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,
+2026-05-12 10:21,usuario9213@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,De acuerdo,5,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-16 09:56,usuario6062@correo-ejemplo.co,Atención al usuario,Norte,Diurna,No aplica,De acuerdo,5,"Buena atención, resolvieron mi duda."
+2026-05-24 14:08,usuario6337@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,El horario no sirve para quien trabaja.
+2026-05-22 08:42,usuario6512@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,8,Las instalaciones son cómodas y limpias.
+2026-05-26 11:09,usuario7815@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,9,Tuve que esperar más de una hora.
+2026-05-20 11:27,usuario9258@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,Soy Julián Martínez. Demoran mucho en responder los correos.
+2026-05-11 08:06,usuario6739@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,Amplíen el horario en época de exámenes.
+2026-05-19 14:54,usuario3605@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,Muy de acuerdo,5,Los trámites tardan semanas.
+2026-05-11 09:07,usuario5552@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,Hace mucho calor en la sala de espera.
+2026-05-04 09:55,usuario3402@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,No aplica,5,Tuve que esperar más de una hora.
+2026-05-19 14:16,usuario1909@correo-ejemplo.co,Biblioteca,Sur,Diurna,,Ni de acuerdo ni en desacuerdo,7,Hace mucho calor en la sala de espera.
+2026-05-21 14:35,usuario2317@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,10,Los baños están en mal estado.
+2026-05-17 07:29,usuario9225@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,Hace mucho calor en la sala de espera. Mi cédula es 33.882.608.
+2026-05-18 07:36,usuario1785@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,En desacuerdo,9,Los trámites tardan semanas.
+2026-05-10 07:59,usuario6133@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,En desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-04 08:34,usuario5880@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,Muy en desacuerdo,7,Tuve que esperar más de una hora.
+2026-05-24 14:28,usuario3926@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,7,La persona que me atendió fue muy amable.
+2026-05-08 08:04,usuario2769@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,"Buena atención, resolvieron mi duda."
+2026-05-02 08:36,usuario2411@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,9,La fila para ser atendido es muy larga.
+2026-05-18 16:40,usuario3335@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,8,El wifi se cae todo el tiempo y no puedo trabajar. Llámenme al 3294019445.
+2026-05-16 08:39,usuario4680@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Muy en desacuerdo,De acuerdo,6,Demoran mucho en responder los correos.
+2026-05-23 10:12,usuario2645@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,"Buena atención, resolvieron mi duda."
+2026-05-16 17:32,usuario5791@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,2,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-11 20:24,usuario6352@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Muy de acuerdo,10,"Me trataron con mucha paciencia, gracias. Llámenme al 3030027714."
+2026-05-17 18:06,usuario3288@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Muy de acuerdo,10,La conexión a internet es muy lenta en la sede.
+2026-05-25 17:51,usuario5294@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Muy de acuerdo,6,Nada que agregar. Mi cédula es 83.548.532.
+2026-05-27 19:04,usuario7359@correo-ejemplo.co,Atención al usuario,Centro,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,7,Las instalaciones son cómodas y limpias.
+2026-05-26 11:41,usuario9670@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Muy de acuerdo,5,Amplíen el horario en época de exámenes. Llámenme al 3276294468.
+2026-05-14 12:35,usuario5700@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,No aplica,9,Los trámites tardan semanas.
+2026-05-15 17:08,usuario9780@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,,4,Nada que agregar.
+2026-05-15 15:00,usuario6175@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,El horario no sirve para quien trabaja.
+2026-05-23 18:54,usuario3070@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,No aplica,10,Todo bien.
+2026-05-04 15:25,usuario1559@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Muy de acuerdo,No aplica,3,"Me trataron con mucha paciencia, gracias."
+2026-05-08 15:16,usuario1060@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,En desacuerdo,1,Nada que agregar.
+2026-05-27 10:05,usuario4211@correo-ejemplo.co,Biblioteca,Norte,Diurna,,Ni de acuerdo ni en desacuerdo,4,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-16 21:49,usuario2253@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,5,Deberían abrir más tarde para los de la noche. Llámenme al 3125827064.
+2026-05-28 18:26,usuario3282@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-05 13:05,usuario3755@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Muy de acuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-17 20:21,usuario8161@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,En desacuerdo,5,Faltan sillas y enchufes.
+2026-05-23 13:43,usuario4098@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,9,La conexión a internet es muy lenta en la sede.
+2026-05-13 09:42,usuario7656@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy en desacuerdo,Muy de acuerdo,7,Las instalaciones son cómodas y limpias.
+2026-05-12 15:37,usuario3546@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Muy en desacuerdo,6,Deberían abrir más tarde para los de la noche.
+2026-05-18 10:02,usuario1815@correo-ejemplo.co,Atención al usuario,Centro,Diurna,,Ni de acuerdo ni en desacuerdo,6,Faltan sillas y enchufes.
+2026-05-21 09:59,usuario7962@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,8,Faltan sillas y enchufes.
+2026-05-24 16:14,usuario4799@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,De acuerdo,9,"Me trataron con mucha paciencia, gracias."
+2026-05-23 14:25,usuario2868@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,En desacuerdo,4,"Buena atención, resolvieron mi duda."
+2026-05-28 18:19,usuario2968@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Muy de acuerdo,4,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-09 13:40,usuario1183@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-20 07:48,usuario4123@correo-ejemplo.co,Biblioteca,Norte,Nocturna,,Ni de acuerdo ni en desacuerdo,10,Hace mucho calor en la sala de espera.
+2026-05-14 19:41,usuario4192@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Las instalaciones son cómodas y limpias.
+2026-05-07 16:54,usuario8412@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,De acuerdo,7,Tuve que esperar más de una hora.
+2026-05-28 14:24,usuario8032@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,La persona que me atendió fue muy amable.
+2026-05-20 10:56,usuario4807@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,Las instalaciones son cómodas y limpias.
+2026-05-21 15:00,usuario9989@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Tuve que esperar más de una hora.
+2026-05-18 11:55,usuario3574@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,Demoran mucho en responder los correos.
+2026-05-17 15:11,usuario1856@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,,Ni de acuerdo ni en desacuerdo,6,No hay señal en el segundo piso.
+2026-05-14 19:09,usuario9520@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,Deberían abrir más tarde para los de la noche. Llámenme al 3153991209.
+2026-05-17 08:21,usuario6758@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-18 12:04,usuario1152@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,9,Que sigan así.
+2026-05-17 09:50,usuario3307@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,4,El horario no sirve para quien trabaja.
+2026-05-06 11:29,usuario7432@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,
+2026-05-26 16:55,usuario8360@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-22 11:19,usuario5122@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,Que sigan así.
+2026-05-05 15:20,usuario9330@correo-ejemplo.co,Biblioteca,Sur,Diurna,No aplica,De acuerdo,6,"Mejoren la red, se desconecta en las tardes. Llámenme al 3048183319."
+2026-05-14 20:15,usuario5706@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy en desacuerdo,Muy en desacuerdo,7,Soy Andrés Pérez. Amplíen el horario en época de exámenes.
+2026-05-17 09:36,usuario1982@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,5,Los trámites tardan semanas.
+2026-05-09 10:34,usuario4877@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,9,La conexión a internet es muy lenta en la sede.
+2026-05-10 21:28,usuario8423@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Muy de acuerdo,De acuerdo,6,Amplíen el horario en época de exámenes.
+2026-05-08 09:04,usuario3084@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,6,
+2026-05-02 16:33,usuario6096@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,5,La conexión a internet es muy lenta en la sede.
+2026-05-05 13:51,usuario3456@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,De acuerdo,4,Demoran mucho en responder los correos.
+2026-05-03 11:13,usuario9117@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,5,Que sigan así.
+2026-05-13 18:20,usuario8688@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,,En desacuerdo,4,
+2026-05-26 19:59,usuario7283@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,De acuerdo,7,Faltan sillas y enchufes.
+2026-05-17 17:31,usuario2910@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-10 11:42,usuario6733@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,El horario no sirve para quien trabaja.
+2026-05-18 15:30,usuario8354@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,8,El wifi se cae todo el tiempo y no puedo trabajar. Mi cédula es 33.129.351.
+2026-05-25 19:40,usuario4192@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,De acuerdo,9,Amplíen el horario en época de exámenes.
+2026-05-22 18:23,usuario7638@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Muy de acuerdo,De acuerdo,10,Amplíen el horario en época de exámenes.
+2026-05-28 07:31,usuario2133@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,Los trámites tardan semanas.
+2026-05-04 11:10,usuario1595@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Muy de acuerdo,6,No hay señal en el segundo piso.
+2026-05-08 07:35,usuario6776@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Las instalaciones son cómodas y limpias. Llámenme al 3252244605.
+2026-05-18 13:47,usuario2396@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Muy en desacuerdo,En desacuerdo,10,La fila para ser atendido es muy larga.
+2026-05-05 08:02,usuario3059@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,Los trámites tardan semanas.
+2026-05-26 11:19,usuario8242@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,En desacuerdo,4,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-22 09:48,usuario2131@correo-ejemplo.co,Atención al usuario,Sur,Diurna,No aplica,Muy de acuerdo,7,El horario no sirve para quien trabaja.
+2026-05-10 17:07,usuario7395@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,9,La conexión a internet es muy lenta en la sede.
+2026-05-02 08:12,usuario5443@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,8,El personal es grosero a veces.
+2026-05-18 11:02,usuario4201@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,Cierran muy temprano los sábados.
+2026-05-03 14:26,usuario7276@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,En desacuerdo,4,Tuve que esperar más de una hora.
+2026-05-26 07:16,usuario7803@correo-ejemplo.co,Biblioteca,Sur,Nocturna,En desacuerdo,De acuerdo,6,
+2026-05-26 18:49,usuario7201@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,4,Faltan sillas y enchufes.
+2026-05-07 14:33,usuario3350@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,De acuerdo,6,Las instalaciones son cómodas y limpias.
+2026-05-27 16:16,usuario3026@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,Las instalaciones son cómodas y limpias.
+2026-05-16 12:23,usuario3465@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,En desacuerdo,8,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-05 17:18,usuario6471@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,De acuerdo,5,
+2026-05-19 17:10,usuario7947@correo-ejemplo.co,Soporte técnico,Sur,Diurna,No aplica,Muy de acuerdo,5,Soy Laura Gómez. Los baños están en mal estado.
+2026-05-06 13:33,usuario7399@correo-ejemplo.co,Biblioteca,Centro,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,9,El personal es grosero a veces.
+2026-05-19 20:53,usuario5849@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,La conexión a internet es muy lenta en la sede. Llámenme al 3032628406.
+2026-05-05 08:09,usuario7376@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Muy de acuerdo,De acuerdo,6,Los trámites tardan semanas.
+2026-05-14 10:16,usuario8262@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,,4,Deberían abrir más tarde para los de la noche.
+2026-05-11 21:43,usuario7404@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,El personal es grosero a veces.
+2026-05-26 16:48,usuario7513@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-05 10:24,usuario3104@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,Los trámites tardan semanas.
+2026-05-25 13:01,usuario7014@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,No hay señal en el segundo piso.
+2026-05-24 07:26,usuario3101@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,7,Nada que agregar.
+2026-05-21 20:03,usuario1325@correo-ejemplo.co,Soporte técnico,Centro,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,8,Demoran mucho en responder los correos.
+2026-05-22 11:57,usuario9166@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,Los baños están en mal estado.
+2026-05-21 11:03,usuario3900@correo-ejemplo.co,Soporte técnico,Norte,Diurna,De acuerdo,Muy de acuerdo,4,No hay señal en el segundo piso.
+2026-05-27 18:18,usuario1508@correo-ejemplo.co,Atención al usuario,Centro,Diurna,En desacuerdo,Muy de acuerdo,6,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-18 21:12,usuario5844@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,4,Tuve que esperar más de una hora. Llámenme al 3069420307.
+2026-05-14 21:51,usuario3167@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,No hay señal en el segundo piso.
+2026-05-22 19:17,usuario5704@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-12 08:31,usuario1849@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Los baños están en mal estado.
+2026-05-08 20:52,usuario2475@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,En desacuerdo,De acuerdo,10,La conexión a internet es muy lenta en la sede.
+2026-05-07 20:44,usuario9044@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy en desacuerdo,5,El wifi se cae todo el tiempo y no puedo trabajar. Llámenme al 3015930625.
+2026-05-17 21:01,usuario7596@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,10,No hay señal en el segundo piso.
+2026-05-21 12:40,usuario4381@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,De acuerdo,8,Los trámites tardan semanas.
+2026-05-16 16:37,usuario4353@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Muy de acuerdo,8,No hay señal en el segundo piso.
+2026-05-22 10:58,usuario7924@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,,7,Soy Sofía Herrera. Los trámites tardan semanas.
+2026-05-23 17:06,usuario1409@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,Soy Sofía Herrera. La persona que me atendió fue muy amable.
+2026-05-15 08:15,usuario6466@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,7,La fila para ser atendido es muy larga.
+2026-05-05 14:38,usuario6685@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-16 16:00,usuario3273@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,3,"Mejoren la red, se desconecta en las tardes."
+2026-05-07 20:29,usuario5514@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,5,Los baños están en mal estado.
+2026-05-03 07:15,usuario5825@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,No aplica,7,El personal es grosero a veces. Mi cédula es 26.406.693.
+2026-05-15 12:55,usuario4519@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,3,Que sigan así.
+2026-05-07 07:34,usuario5191@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,Muy de acuerdo,4,El personal es grosero a veces.
+2026-05-28 09:47,usuario6860@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,En desacuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-19 09:29,usuario7642@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,"Mejoren la red, se desconecta en las tardes."
+2026-05-12 10:22,usuario2815@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,De acuerdo,5,La fila para ser atendido es muy larga.
+2026-05-20 16:37,usuario7596@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,"Mejoren la red, se desconecta en las tardes."
+2026-05-15 16:44,usuario3653@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,De acuerdo,En desacuerdo,3,La conexión a internet es muy lenta en la sede.
+2026-05-13 13:45,usuario8550@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-09 18:41,usuario7820@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,En desacuerdo,6,Los trámites tardan semanas.
+2026-05-10 12:41,usuario7311@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,En desacuerdo,7,Tuve que esperar más de una hora.
+2026-05-08 16:34,usuario9023@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,3,La fila para ser atendido es muy larga.
+2026-05-25 18:25,usuario2883@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,De acuerdo,6,Hace mucho calor en la sala de espera.
+2026-05-16 11:06,usuario6395@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,De acuerdo,9,El horario no sirve para quien trabaja.
+2026-05-19 20:18,usuario9205@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-16 21:32,usuario1164@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,4,Deberían abrir más tarde para los de la noche.
+2026-05-24 11:41,usuario2786@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,9,Demoran mucho en responder los correos.
+2026-05-26 18:37,usuario8237@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,El personal es grosero a veces.
+2026-05-18 09:08,usuario3744@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,7,
+2026-05-25 20:01,usuario6417@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,Faltan sillas y enchufes.
+2026-05-09 17:48,usuario7217@correo-ejemplo.co,Soporte técnico,Norte,Diurna,De acuerdo,Muy en desacuerdo,5,La fila para ser atendido es muy larga. Mi cédula es 45.459.332.
+2026-05-17 07:40,usuario7257@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Los trámites tardan semanas.
+2026-05-23 21:01,usuario3115@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,"Mejoren la red, se desconecta en las tardes."
+2026-05-26 21:02,usuario2689@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,En desacuerdo,5,Cierran muy temprano los sábados.
+2026-05-26 07:37,usuario2773@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Muy en desacuerdo,7,No hay señal en el segundo piso. Llámenme al 3051846762.
+2026-05-17 09:54,usuario4618@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,9,El personal es grosero a veces.
+2026-05-24 18:19,usuario3713@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,5,Amplíen el horario en época de exámenes.
+2026-05-19 11:43,usuario7691@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,De acuerdo,7,
+2026-05-16 14:22,usuario4187@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,En desacuerdo,7,Que sigan así.
+2026-05-16 17:49,usuario8898@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Soy Andrés Pérez. Tuve que esperar más de una hora.
+2026-05-18 10:08,usuario8306@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,Soy Sofía Herrera. El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-04 18:28,usuario1895@correo-ejemplo.co,Biblioteca,Norte,Diurna,En desacuerdo,De acuerdo,5,No hay señal en el segundo piso.
+2026-05-09 17:57,usuario7333@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Demoran mucho en responder los correos. Mi cédula es 58.425.140.
+2026-05-09 08:39,usuario7207@correo-ejemplo.co,Biblioteca,Centro,Diurna,,En desacuerdo,7,No hay señal en el segundo piso.
+2026-05-15 18:27,usuario8526@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,Soy Laura Gómez. Los baños están en mal estado.
+2026-05-03 08:18,usuario4136@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,4,Los trámites tardan semanas. Mi cédula es 69.862.314.
+2026-05-23 12:11,usuario7033@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Demoran mucho en responder los correos.
+2026-05-28 20:45,usuario4357@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,En desacuerdo,8,Los baños están en mal estado.
+2026-05-26 11:46,usuario2027@correo-ejemplo.co,Biblioteca,Norte,Diurna,,De acuerdo,7,"Buena atención, resolvieron mi duda."
+2026-05-10 16:53,usuario2047@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,De acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-02 08:41,usuario4549@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,De acuerdo,4,La fila para ser atendido es muy larga.
+2026-05-26 19:15,usuario9628@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,De acuerdo,7,Que sigan así.
+2026-05-19 19:03,usuario2903@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar. Mi cédula es 32.150.825.
+2026-05-22 20:47,usuario9914@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,5,Que sigan así.
+2026-05-16 15:45,usuario8781@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,"Me trataron con mucha paciencia, gracias. Mi cédula es 19.709.505."
+2026-05-05 19:57,usuario9843@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Muy en desacuerdo,2,"Buena atención, resolvieron mi duda. Llámenme al 3263929254."
+2026-05-10 18:57,usuario3544@correo-ejemplo.co,Biblioteca,Norte,Diurna,,En desacuerdo,9,Tuve que esperar más de una hora.
+2026-05-18 17:59,usuario1567@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,9,La fila para ser atendido es muy larga.
+2026-05-04 16:41,usuario4652@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,No aplica,6,Faltan sillas y enchufes.
+2026-05-15 16:43,usuario5422@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,Muy en desacuerdo,10,El wifi se cae todo el tiempo y no puedo trabajar. Mi cédula es 18.531.747.
+2026-05-05 17:51,usuario1544@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,4,No hay señal en el segundo piso.
+2026-05-16 08:45,usuario5353@correo-ejemplo.co,Biblioteca,Centro,Nocturna,En desacuerdo,Muy de acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-06 08:50,usuario5320@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,10,Deberían abrir más tarde para los de la noche.
+2026-05-25 11:11,usuario2297@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Muy en desacuerdo,2,Hace mucho calor en la sala de espera.
+2026-05-16 13:38,usuario1790@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,La fila para ser atendido es muy larga.
+2026-05-09 20:17,usuario7965@correo-ejemplo.co,Biblioteca,Sur,Diurna,,En desacuerdo,6,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-27 19:46,usuario3041@correo-ejemplo.co,Soporte técnico,Centro,Diurna,,Ni de acuerdo ni en desacuerdo,4,
+2026-05-03 19:58,usuario1790@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,4,La persona que me atendió fue muy amable.
+2026-05-08 17:09,usuario1473@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,Tuve que esperar más de una hora.
+2026-05-20 19:52,usuario9717@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,De acuerdo,4,La fila para ser atendido es muy larga. Mi cédula es 67.104.474.
+2026-05-20 08:26,usuario6929@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,En desacuerdo,2,Amplíen el horario en época de exámenes.
+2026-05-23 19:43,usuario2524@correo-ejemplo.co,Soporte técnico,Norte,Diurna,De acuerdo,Muy de acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-07 14:03,usuario2467@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,Muy en desacuerdo,En desacuerdo,4,Cierran muy temprano los sábados.
+2026-05-25 15:19,usuario8115@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,Hace mucho calor en la sala de espera.
+2026-05-28 10:53,usuario7045@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,De acuerdo,10,Soy Julián Martínez. La conexión a internet es muy lenta en la sede.
+2026-05-09 18:01,usuario5017@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,En desacuerdo,9,"Me trataron con mucha paciencia, gracias. Llámenme al 3126564958."
+2026-05-11 08:46,usuario8452@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,
+2026-05-22 07:17,usuario8608@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,7,La fila para ser atendido es muy larga.
+2026-05-06 11:49,usuario2049@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,De acuerdo,6,Los trámites tardan semanas.
+2026-05-22 16:47,usuario8395@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-18 19:21,usuario7550@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,10,Los baños están en mal estado.
+2026-05-17 14:32,usuario6534@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,Todo bien.
+2026-05-26 09:48,usuario6373@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,"Mejoren la red, se desconecta en las tardes."
+2026-05-25 12:31,usuario1091@correo-ejemplo.co,Soporte técnico,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,No hay señal en el segundo piso.
+2026-05-09 12:13,usuario8249@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,Los baños están en mal estado.
+2026-05-28 08:40,usuario1314@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,La conexión a internet es muy lenta en la sede.
+2026-05-07 15:30,usuario8901@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-12 16:31,usuario1360@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Muy de acuerdo,8,Demoran mucho en responder los correos.
+2026-05-23 10:15,usuario2220@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,"Buena atención, resolvieron mi duda."
+2026-05-14 09:00,usuario9919@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,Tuve que esperar más de una hora.
+2026-05-08 10:00,usuario7503@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Demoran mucho en responder los correos.
+2026-05-08 14:40,usuario9427@correo-ejemplo.co,Atención al usuario,Sur,Diurna,En desacuerdo,De acuerdo,10,La conexión a internet es muy lenta en la sede. Mi cédula es 44.479.239.
+2026-05-27 13:17,usuario4441@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Demoran mucho en responder los correos.
+2026-05-13 20:10,usuario6762@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,Tuve que esperar más de una hora.
+2026-05-20 12:01,usuario7947@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,No aplica,6,
+2026-05-28 21:57,usuario2954@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,9,
+2026-05-07 09:47,usuario9129@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,En desacuerdo,0,Soy Sofía Herrera. El horario no sirve para quien trabaja.
+2026-05-23 16:21,usuario9393@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,"Me trataron con mucha paciencia, gracias."
+2026-05-28 14:05,usuario3437@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,El wifi se cae todo el tiempo y no puedo trabajar. Mi cédula es 78.599.767.
+2026-05-05 10:17,usuario4581@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,El personal es grosero a veces.
+2026-05-09 18:35,usuario9341@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Los trámites tardan semanas.
+2026-05-03 12:15,usuario5125@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,El horario no sirve para quien trabaja.
+2026-05-20 11:59,usuario2051@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,8,"Me trataron con mucha paciencia, gracias. Llámenme al 3114127592."
+2026-05-19 16:02,usuario6711@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,Los trámites tardan semanas.
+2026-05-23 19:59,usuario9104@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,Tuve que esperar más de una hora. Mi cédula es 61.841.277.
+2026-05-12 20:10,usuario2665@correo-ejemplo.co,Atención al usuario,Centro,Diurna,,Ni de acuerdo ni en desacuerdo,4,
+2026-05-15 09:02,usuario7002@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,Los baños están en mal estado.
+2026-05-15 11:11,usuario9518@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-23 09:29,usuario7780@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,6,Demoran mucho en responder los correos.
+2026-05-27 17:45,usuario3304@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,De acuerdo,6,"Buena atención, resolvieron mi duda."
+2026-05-18 19:09,usuario7979@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,En desacuerdo,2,No hay señal en el segundo piso.
+2026-05-12 16:17,usuario5589@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,De acuerdo,,9,"Mejoren la red, se desconecta en las tardes."
+2026-05-03 09:15,usuario4863@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,
+2026-05-13 21:58,usuario6936@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,Los baños están en mal estado. Mi cédula es 98.933.331.
+2026-05-15 10:56,usuario8938@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,Muy de acuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-13 21:55,usuario9842@correo-ejemplo.co,Atención al usuario,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,Deberían abrir más tarde para los de la noche.
+2026-05-16 21:36,usuario1642@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Muy en desacuerdo,De acuerdo,2,"Me trataron con mucha paciencia, gracias."
+2026-05-13 20:43,usuario3910@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,
+2026-05-02 16:48,usuario7574@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,La persona que me atendió fue muy amable.
+2026-05-11 15:30,usuario5755@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,No aplica,6,No hay señal en el segundo piso.
+2026-05-26 19:58,usuario3004@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,,8,
+2026-05-05 19:35,usuario6091@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,Nada que agregar.
+2026-05-03 20:08,usuario8973@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,6,La persona que me atendió fue muy amable.
+2026-05-03 11:31,usuario3796@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,,4,
+2026-05-14 08:25,usuario6203@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,4,Los trámites tardan semanas.
+2026-05-13 18:43,usuario3589@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,"Me trataron con mucha paciencia, gracias."
+2026-05-08 18:33,usuario3348@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Muy de acuerdo,Muy de acuerdo,5,
+2026-05-22 10:13,usuario7265@correo-ejemplo.co,Atención al usuario,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,Tuve que esperar más de una hora.
+2026-05-28 08:35,usuario9258@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,10,Los baños están en mal estado.
+2026-05-12 19:33,usuario2476@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Muy de acuerdo,7,El horario no sirve para quien trabaja.
+2026-05-11 15:16,usuario2470@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Muy de acuerdo,En desacuerdo,7,
+2026-05-10 17:06,usuario6541@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,La fila para ser atendido es muy larga.
+2026-05-18 14:56,usuario1919@correo-ejemplo.co,Soporte técnico,Sur,Diurna,No aplica,En desacuerdo,4,Deberían abrir más tarde para los de la noche.
+2026-05-11 08:33,usuario8393@correo-ejemplo.co,Biblioteca,Norte,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,5,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-19 19:48,usuario4869@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,,6,Soy Julián Martínez. Amplíen el horario en época de exámenes.
+2026-05-25 20:55,usuario1477@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,Soy Julián Martínez. La persona que me atendió fue muy amable.
+2026-05-17 08:24,usuario4082@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,7,Demoran mucho en responder los correos.
+2026-05-21 14:28,usuario5232@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,9,La conexión a internet es muy lenta en la sede.
+2026-05-25 17:00,usuario8864@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Muy de acuerdo,De acuerdo,5,
+2026-05-20 07:12,usuario5869@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,,4,"Mejoren la red, se desconecta en las tardes."
+2026-05-21 21:57,usuario4288@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,La persona que me atendió fue muy amable.
+2026-05-26 17:26,usuario3487@correo-ejemplo.co,Biblioteca,Norte,Diurna,,Ni de acuerdo ni en desacuerdo,4,El personal es grosero a veces.
+2026-05-02 15:31,usuario5259@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,De acuerdo,5,No hay señal en el segundo piso. Llámenme al 3243903359.
+2026-05-28 10:44,usuario2525@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,7,
+2026-05-19 19:45,usuario7817@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,En desacuerdo,7,Deberían abrir más tarde para los de la noche.
+2026-05-14 10:26,usuario3570@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,No aplica,7,No hay señal en el segundo piso. Mi cédula es 81.198.554.
+2026-05-22 14:04,usuario3232@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,De acuerdo,6,
+2026-05-17 14:40,usuario3407@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,7,
+2026-05-21 09:23,usuario9022@correo-ejemplo.co,Biblioteca,Norte,Nocturna,En desacuerdo,De acuerdo,9,Hace mucho calor en la sala de espera.
+2026-05-21 18:21,usuario1044@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,De acuerdo,9,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-28 18:13,usuario3214@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,4,Amplíen el horario en época de exámenes.
+2026-05-21 10:32,usuario9880@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,9,Las instalaciones son cómodas y limpias.
+2026-05-11 08:28,usuario4104@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,De acuerdo,1,Amplíen el horario en época de exámenes.
+2026-05-28 15:09,usuario6186@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,Que sigan así.
+2026-05-22 10:25,usuario3402@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,Que sigan así.
+2026-05-02 13:51,usuario3342@correo-ejemplo.co,Soporte técnico,Centro,Diurna,No aplica,De acuerdo,4,La fila para ser atendido es muy larga.
+2026-05-11 07:54,usuario4563@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,De acuerdo,7,Los baños están en mal estado.
+2026-05-22 20:26,usuario4016@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,Muy de acuerdo,9,"Mejoren la red, se desconecta en las tardes."
+2026-05-16 11:32,usuario2398@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,De acuerdo,5,Tuve que esperar más de una hora.
+2026-05-17 17:57,usuario8285@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,5,El horario no sirve para quien trabaja.
+2026-05-15 10:00,usuario8103@correo-ejemplo.co,Soporte técnico,Centro,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,4,Los trámites tardan semanas. Llámenme al 3184877345.
+2026-05-04 14:21,usuario9173@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,No aplica,De acuerdo,9,Las instalaciones son cómodas y limpias.
+2026-05-27 20:59,usuario9062@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,Amplíen el horario en época de exámenes. Llámenme al 3081652614.
+2026-05-21 08:20,usuario6480@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,De acuerdo,5,Los baños están en mal estado.
+2026-05-13 21:37,usuario6685@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-05 08:54,usuario4028@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,Muy de acuerdo,5,Tuve que esperar más de una hora.
+2026-05-22 14:38,usuario6635@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,De acuerdo,9,La fila para ser atendido es muy larga.
+2026-05-28 21:31,usuario1900@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,No aplica,8,El horario no sirve para quien trabaja.
+2026-05-15 08:28,usuario3226@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,10,"Soy Laura Gómez. Me trataron con mucha paciencia, gracias."
+2026-05-15 14:08,usuario6717@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,,3,El personal es grosero a veces. Mi cédula es 23.641.578.
+2026-05-05 16:45,usuario6527@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,El horario no sirve para quien trabaja.
+2026-05-13 12:27,usuario5912@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,6,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-14 18:21,usuario5193@correo-ejemplo.co,Atención al usuario,Sur,Diurna,,De acuerdo,10,"Mejoren la red, se desconecta en las tardes."
+2026-05-03 20:00,usuario8148@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,No aplica,5,"Buena atención, resolvieron mi duda."
+2026-05-21 07:58,usuario5859@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Muy en desacuerdo,5,Los baños están en mal estado.
+2026-05-03 08:52,usuario8392@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,Que sigan así.
+2026-05-13 21:39,usuario3667@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-04 17:45,usuario3566@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,De acuerdo,10,La fila para ser atendido es muy larga.
+2026-05-05 19:05,usuario2846@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,Muy de acuerdo,6,No hay señal en el segundo piso.
+2026-05-07 14:30,usuario3331@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,De acuerdo,9,La fila para ser atendido es muy larga.
+2026-05-28 07:45,usuario9572@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,"Buena atención, resolvieron mi duda."
+2026-05-22 21:26,usuario4801@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Que sigan así.
+2026-05-18 21:27,usuario1993@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,4,No hay señal en el segundo piso. Mi cédula es 15.889.615.
+2026-05-26 21:02,usuario1458@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-26 15:54,usuario6595@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,"Mejoren la red, se desconecta en las tardes."
+2026-05-12 14:45,usuario2104@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,
+2026-05-26 12:09,usuario8215@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,De acuerdo,6,Cierran muy temprano los sábados.
+2026-05-07 16:57,usuario9848@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,En desacuerdo,6,Amplíen el horario en época de exámenes.
+2026-05-09 11:46,usuario3328@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,El horario no sirve para quien trabaja.
+2026-05-22 07:30,usuario5249@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,7,La persona que me atendió fue muy amable.
+2026-05-21 21:12,usuario2404@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,5,Demoran mucho en responder los correos.
+2026-05-02 16:26,usuario1787@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,De acuerdo,6,"Buena atención, resolvieron mi duda."
+2026-05-11 14:15,usuario6279@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-23 21:50,usuario9506@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,De acuerdo,7,Los baños están en mal estado.
+2026-05-02 19:30,usuario8547@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,Muy en desacuerdo,En desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-22 20:40,usuario9348@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,No aplica,10,La fila para ser atendido es muy larga.
+2026-05-25 15:53,usuario6428@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,10,"Me trataron con mucha paciencia, gracias."
+2026-05-02 14:27,usuario7126@correo-ejemplo.co,Biblioteca,Norte,Nocturna,En desacuerdo,En desacuerdo,7,Faltan sillas y enchufes.
+2026-05-09 13:56,usuario4923@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,No aplica,En desacuerdo,6,
+2026-05-10 11:41,usuario5744@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,De acuerdo,7,Nada que agregar.
+2026-05-16 19:04,usuario7311@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,Amplíen el horario en época de exámenes.
+2026-05-19 10:52,usuario3088@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,De acuerdo,9,Tuve que esperar más de una hora.
+2026-05-03 08:08,usuario1968@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,Que sigan así.
+2026-05-14 13:20,usuario3068@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,La persona que me atendió fue muy amable.
+2026-05-22 13:09,usuario8943@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,En desacuerdo,6,
+2026-05-14 08:39,usuario4896@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,No hay señal en el segundo piso.
+2026-05-11 07:05,usuario1686@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,
+2026-05-28 16:26,usuario9124@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,2,"Me trataron con mucha paciencia, gracias."
+2026-05-17 18:27,usuario2020@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,10,Los trámites tardan semanas.
+2026-05-28 07:31,usuario1783@correo-ejemplo.co,Biblioteca,Norte,Diurna,En desacuerdo,Muy de acuerdo,6,Cierran muy temprano los sábados.
+2026-05-02 19:10,usuario7016@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,En desacuerdo,6,Los trámites tardan semanas.
+2026-05-07 15:42,usuario6896@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,Los trámites tardan semanas. Llámenme al 3043294785.
+2026-05-06 19:21,usuario2142@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,10,Hace mucho calor en la sala de espera.
+2026-05-12 12:44,usuario6858@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,,4,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-10 15:28,usuario6818@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,No aplica,8,El horario no sirve para quien trabaja.
+2026-05-20 08:21,usuario9499@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Muy de acuerdo,6,Nada que agregar.
+2026-05-18 21:32,usuario6691@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,De acuerdo,10,La persona que me atendió fue muy amable.
+2026-05-02 12:21,usuario6640@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,6,Amplíen el horario en época de exámenes.
+2026-05-25 13:48,usuario2813@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,2,Los trámites tardan semanas.
+2026-05-18 19:17,usuario2549@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,Los baños están en mal estado.
+2026-05-03 13:37,usuario9908@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,No aplica,9,No hay señal en el segundo piso.
+2026-05-06 19:52,usuario2000@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,La conexión a internet es muy lenta en la sede.
+2026-05-17 13:46,usuario8579@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Muy en desacuerdo,En desacuerdo,4,El horario no sirve para quien trabaja.
+2026-05-15 09:04,usuario1260@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,9,"Me trataron con mucha paciencia, gracias. Llámenme al 3115890163."
+2026-05-13 15:48,usuario4348@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,En desacuerdo,6,La fila para ser atendido es muy larga.
+2026-05-13 19:24,usuario9613@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,5,Las instalaciones son cómodas y limpias.
+2026-05-04 08:34,usuario2963@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,De acuerdo,6,La persona que me atendió fue muy amable.
+2026-05-11 21:52,usuario5496@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,En desacuerdo,5,No hay señal en el segundo piso.
+2026-05-19 07:01,usuario6612@correo-ejemplo.co,Atención al usuario,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,4,Soy Andrés Pérez. No hay señal en el segundo piso.
+2026-05-11 12:30,usuario3489@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Muy de acuerdo,Muy de acuerdo,7,Las instalaciones son cómodas y limpias.
+2026-05-14 18:57,usuario3239@correo-ejemplo.co,Biblioteca,Sur,Diurna,No aplica,Muy de acuerdo,8,La fila para ser atendido es muy larga.
+2026-05-23 18:42,usuario5266@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,9,Todo bien. Llámenme al 3013621460.
+2026-05-04 15:40,usuario9193@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,No hay señal en el segundo piso.
+2026-05-06 11:01,usuario7852@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-22 11:02,usuario1675@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,El horario no sirve para quien trabaja.
+2026-05-05 20:10,usuario7647@correo-ejemplo.co,Biblioteca,Norte,Nocturna,En desacuerdo,De acuerdo,6,"Mejoren la red, se desconecta en las tardes."
+2026-05-09 18:43,usuario6370@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,No hay señal en el segundo piso.
+2026-05-16 16:20,usuario7183@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Cierran muy temprano los sábados.
+2026-05-13 08:44,usuario3328@correo-ejemplo.co,Soporte técnico,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,1,Que sigan así. Mi cédula es 19.236.678.
+2026-05-05 13:25,usuario9582@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy en desacuerdo,7,El horario no sirve para quien trabaja.
+2026-05-02 10:52,usuario9362@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Deberían abrir más tarde para los de la noche.
+2026-05-14 07:18,usuario5474@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,La fila para ser atendido es muy larga.
+2026-05-06 12:06,usuario6560@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,No hay señal en el segundo piso.
+2026-05-15 09:56,usuario9741@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,Soy Sofía Herrera. Nada que agregar.
+2026-05-09 17:50,usuario7348@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,No aplica,5,La fila para ser atendido es muy larga.
+2026-05-27 17:21,usuario7946@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,Los trámites tardan semanas.
+2026-05-10 20:07,usuario9359@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,4,La conexión a internet es muy lenta en la sede.
+2026-05-10 12:01,usuario4427@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,
+2026-05-20 11:47,usuario9009@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,En desacuerdo,4,Demoran mucho en responder los correos. Llámenme al 3132963858.
+2026-05-08 17:41,usuario2635@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,Demoran mucho en responder los correos.
+2026-05-04 18:59,usuario8680@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,No hay señal en el segundo piso.
+2026-05-19 21:37,usuario9367@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,De acuerdo,5,La fila para ser atendido es muy larga.
+2026-05-20 17:31,usuario7324@correo-ejemplo.co,Soporte técnico,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,4,La conexión a internet es muy lenta en la sede.
+2026-05-24 13:10,usuario5394@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,5,"Mejoren la red, se desconecta en las tardes."
+2026-05-18 12:37,usuario8750@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,En desacuerdo,8,Soy Camila Rodríguez. No hay señal en el segundo piso.
+2026-05-24 21:53,usuario1775@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,3,"Mejoren la red, se desconecta en las tardes."
+2026-05-18 09:03,usuario2128@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Muy de acuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-17 20:29,usuario1381@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,No hay señal en el segundo piso.
+2026-05-02 20:37,usuario5287@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Hace mucho calor en la sala de espera.
+2026-05-27 17:08,usuario1081@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,En desacuerdo,Muy en desacuerdo,3,Nada que agregar.
+2026-05-17 15:33,usuario3866@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,4,No hay señal en el segundo piso.
+2026-05-04 11:17,usuario3168@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,2,No hay señal en el segundo piso.
+2026-05-23 10:02,usuario7398@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,Hace mucho calor en la sala de espera.
+2026-05-27 18:33,usuario7972@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,Los baños están en mal estado.
+2026-05-24 12:09,usuario5815@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Muy de acuerdo,Muy de acuerdo,5,La fila para ser atendido es muy larga.
+2026-05-25 13:09,usuario6316@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,
+2026-05-26 17:08,usuario6919@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,Cierran muy temprano los sábados.
+2026-05-04 08:18,usuario7140@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,Muy en desacuerdo,5,Hace mucho calor en la sala de espera.
+2026-05-06 18:07,usuario3142@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,Muy de acuerdo,5,No hay señal en el segundo piso.
+2026-05-22 15:16,usuario2450@correo-ejemplo.co,Soporte técnico,Sur,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,7,Cierran muy temprano los sábados.
+2026-05-12 13:20,usuario9124@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Muy de acuerdo,De acuerdo,4,Cierran muy temprano los sábados.
+2026-05-22 15:46,usuario9640@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,,7,Soy Camila Rodríguez. Tuve que esperar más de una hora.
+2026-05-23 21:51,usuario6093@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,No hay señal en el segundo piso.
+2026-05-05 20:48,usuario5738@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,6,La fila para ser atendido es muy larga.
+2026-05-10 19:43,usuario1476@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,Muy de acuerdo,5,Las instalaciones son cómodas y limpias. Mi cédula es 11.172.163.
+2026-05-12 12:21,usuario2222@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,2,La fila para ser atendido es muy larga.
+2026-05-06 09:22,usuario1028@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,6,"Me trataron con mucha paciencia, gracias."
+2026-05-20 09:27,usuario5887@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,En desacuerdo,9,Tuve que esperar más de una hora.
+2026-05-03 19:11,usuario3521@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,Faltan sillas y enchufes.
+2026-05-11 08:40,usuario4567@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Muy de acuerdo,No aplica,7,Los baños están en mal estado.
+2026-05-27 16:32,usuario6528@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Muy de acuerdo,9,Hace mucho calor en la sala de espera.
+2026-05-25 17:10,usuario4216@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,La conexión a internet es muy lenta en la sede. Mi cédula es 32.107.217.
+2026-05-15 15:51,usuario9045@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Muy de acuerdo,7,Los baños están en mal estado.
+2026-05-02 07:09,usuario8507@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,La fila para ser atendido es muy larga.
+2026-05-19 09:38,usuario5065@correo-ejemplo.co,Atención al usuario,Norte,Diurna,En desacuerdo,De acuerdo,5,Soy Sofía Herrera. Los trámites tardan semanas.
+2026-05-23 21:07,usuario7130@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-20 10:15,usuario7410@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,5,Faltan sillas y enchufes.
+2026-05-14 16:42,usuario8920@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,Muy de acuerdo,8,La fila para ser atendido es muy larga.
+2026-05-05 21:35,usuario7940@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,No aplica,3,No hay señal en el segundo piso. Mi cédula es 70.459.865.
+2026-05-27 13:48,usuario2555@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,De acuerdo,5,Amplíen el horario en época de exámenes. Llámenme al 3039420726.
+2026-05-26 08:40,usuario1340@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,6,Nada que agregar.
+2026-05-07 13:05,usuario7066@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,8,Demoran mucho en responder los correos. Llámenme al 3116892986.
+2026-05-12 09:18,usuario4507@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,No aplica,4,"Mejoren la red, se desconecta en las tardes."
+2026-05-26 21:35,usuario8995@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,Muy de acuerdo,4,La fila para ser atendido es muy larga.
+2026-05-26 17:29,usuario8182@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,Tuve que esperar más de una hora.
+2026-05-10 08:15,usuario7925@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Amplíen el horario en época de exámenes.
+2026-05-08 17:30,usuario9617@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,No aplica,6,La persona que me atendió fue muy amable.
+2026-05-03 11:45,usuario1195@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,8,Tuve que esperar más de una hora.
+2026-05-13 16:52,usuario9979@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,No aplica,4,Demoran mucho en responder los correos.
+2026-05-05 08:50,usuario6953@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,6,Demoran mucho en responder los correos.
+2026-05-24 08:17,usuario1450@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,De acuerdo,4,Hace mucho calor en la sala de espera. Mi cédula es 15.898.221.
+2026-05-27 16:24,usuario4487@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,Los trámites tardan semanas.
+2026-05-12 14:58,usuario2611@correo-ejemplo.co,Atención al usuario,Norte,Diurna,En desacuerdo,De acuerdo,6,Los trámites tardan semanas.
+2026-05-10 16:06,usuario6631@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,3,La fila para ser atendido es muy larga.
+2026-05-08 21:35,usuario1894@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,4,Cierran muy temprano los sábados.
+2026-05-13 10:47,usuario2581@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,8,Cierran muy temprano los sábados. Llámenme al 3146745679.
+2026-05-09 15:25,usuario8602@correo-ejemplo.co,Atención al usuario,Centro,Diurna,,En desacuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-12 12:58,usuario5419@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Muy en desacuerdo,8,
+2026-05-02 11:35,usuario5131@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,En desacuerdo,En desacuerdo,7,Faltan sillas y enchufes.
+2026-05-13 20:11,usuario6886@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,En desacuerdo,8,El wifi se cae todo el tiempo y no puedo trabajar. Llámenme al 3296242303.
+2026-05-28 07:17,usuario4216@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,La fila para ser atendido es muy larga.
+2026-05-03 12:06,usuario8016@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,,8,Amplíen el horario en época de exámenes.
+2026-05-25 15:00,usuario6461@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,9,Los trámites tardan semanas.
+2026-05-23 19:38,usuario6977@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,10,"Buena atención, resolvieron mi duda. Llámenme al 3051984761."
+2026-05-12 10:16,usuario9749@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,Los trámites tardan semanas.
+2026-05-15 17:14,usuario3051@correo-ejemplo.co,Atención al usuario,Norte,Diurna,,En desacuerdo,6,Los baños están en mal estado. Llámenme al 3182631920.
+2026-05-18 15:55,usuario7272@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,De acuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-06 10:40,usuario7360@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Tuve que esperar más de una hora.
+2026-05-18 12:09,usuario6603@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,No hay señal en el segundo piso.
+2026-05-16 13:49,usuario4813@correo-ejemplo.co,Biblioteca,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,Deberían abrir más tarde para los de la noche.
+2026-05-13 11:36,usuario4589@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,No aplica,6,"Me trataron con mucha paciencia, gracias."
+2026-05-05 11:49,usuario6115@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-24 18:01,usuario4033@correo-ejemplo.co,Biblioteca,Centro,Nocturna,En desacuerdo,De acuerdo,9,Cierran muy temprano los sábados.
+2026-05-15 18:26,usuario3772@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,5,La conexión a internet es muy lenta en la sede.
+2026-05-05 17:24,usuario6052@correo-ejemplo.co,Soporte técnico,Sur,Diurna,No aplica,Ni de acuerdo ni en desacuerdo,3,La fila para ser atendido es muy larga.
+2026-05-25 08:57,usuario1300@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-15 20:05,usuario7278@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Muy de acuerdo,5,La persona que me atendió fue muy amable.
+2026-05-09 14:13,usuario3798@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,10,La conexión a internet es muy lenta en la sede.
+2026-05-20 07:10,usuario5472@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,6,El personal es grosero a veces.
+2026-05-13 08:36,usuario8773@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Muy de acuerdo,2,No hay señal en el segundo piso.
+2026-05-28 19:29,usuario4256@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,9,Cierran muy temprano los sábados.
+2026-05-28 16:33,usuario3970@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Hace mucho calor en la sala de espera.
+2026-05-12 07:00,usuario7269@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,De acuerdo,10,"Mejoren la red, se desconecta en las tardes."
+2026-05-15 20:33,usuario5271@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,3,Hace mucho calor en la sala de espera.
+2026-05-10 11:51,usuario1280@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,De acuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-28 20:12,usuario3815@correo-ejemplo.co,Soporte técnico,Sur,Diurna,De acuerdo,De acuerdo,7,Los baños están en mal estado.
+2026-05-17 20:44,usuario3440@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,7,Nada que agregar.
+2026-05-06 18:53,usuario6234@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,7,Los baños están en mal estado. Llámenme al 3048875850.
+2026-05-07 07:20,usuario4676@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,9,El personal es grosero a veces.
+2026-05-18 19:47,usuario6201@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,6,Amplíen el horario en época de exámenes.
+2026-05-08 21:18,usuario3054@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,Nada que agregar.
+2026-05-23 10:29,usuario3518@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,De acuerdo,6,"Mejoren la red, se desconecta en las tardes."
+2026-05-09 10:21,usuario5196@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,5,La conexión a internet es muy lenta en la sede.
+2026-05-22 11:02,usuario7980@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,10,Cierran muy temprano los sábados.
+2026-05-08 12:31,usuario6925@correo-ejemplo.co,Atención al usuario,Sur,Diurna,No aplica,De acuerdo,5,Deberían abrir más tarde para los de la noche.
+2026-05-27 18:13,usuario1232@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,Los trámites tardan semanas.
+2026-05-21 07:48,usuario9953@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,9,Las instalaciones son cómodas y limpias.
+2026-05-28 07:16,usuario3460@correo-ejemplo.co,Biblioteca,Centro,Nocturna,,Muy en desacuerdo,8,Que sigan así.
+2026-05-05 10:47,usuario9916@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,5,No hay señal en el segundo piso.
+2026-05-13 17:33,usuario7826@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,9,"Mejoren la red, se desconecta en las tardes."
+2026-05-28 09:43,usuario8415@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,De acuerdo,10,Nada que agregar. Llámenme al 3112156277.
+2026-05-11 18:35,usuario2643@correo-ejemplo.co,Soporte técnico,Centro,Diurna,No aplica,De acuerdo,4,Deberían abrir más tarde para los de la noche.
+2026-05-09 15:12,usuario8094@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,,8,Todo bien. Llámenme al 3091759839.
+2026-05-15 13:00,usuario2976@correo-ejemplo.co,Soporte técnico,Norte,Diurna,,Ni de acuerdo ni en desacuerdo,10,"Buena atención, resolvieron mi duda."
+2026-05-22 17:09,usuario5480@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,De acuerdo,10,Faltan sillas y enchufes.
+2026-05-20 14:37,usuario7252@correo-ejemplo.co,Atención al usuario,Centro,Diurna,,De acuerdo,9,La conexión a internet es muy lenta en la sede.
+2026-05-20 10:48,usuario1415@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,De acuerdo,3,Hace mucho calor en la sala de espera.
+2026-05-09 07:31,usuario1195@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,8,Deberían abrir más tarde para los de la noche. Llámenme al 3127839517.
+2026-05-14 14:25,usuario7077@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,Muy de acuerdo,7,"Me trataron con mucha paciencia, gracias."
+2026-05-11 10:16,usuario7016@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,En desacuerdo,9,Tuve que esperar más de una hora.
+2026-05-17 13:23,usuario8416@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Muy en desacuerdo,6,
+2026-05-15 17:17,usuario2228@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,De acuerdo,8,"Mejoren la red, se desconecta en las tardes."
+2026-05-22 08:59,usuario2768@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,"Soy Andrés Pérez. Mejoren la red, se desconecta en las tardes."
+2026-05-10 08:45,usuario1903@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-04 14:02,usuario5047@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,Muy en desacuerdo,3,No hay señal en el segundo piso.
+2026-05-06 15:14,usuario8749@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,10,Nada que agregar.
+2026-05-04 16:09,usuario8781@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,En desacuerdo,5,Amplíen el horario en época de exámenes.
+2026-05-12 11:29,usuario1478@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,En desacuerdo,3,Tuve que esperar más de una hora.
+2026-05-20 10:51,usuario4262@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,Hace mucho calor en la sala de espera.
+2026-05-22 20:20,usuario2536@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,En desacuerdo,10,"Buena atención, resolvieron mi duda."
+2026-05-18 10:11,usuario5117@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Muy de acuerdo,5,
+2026-05-24 09:33,usuario8711@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-22 07:46,usuario4415@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,,7,
+2026-05-05 12:30,usuario1166@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Muy en desacuerdo,De acuerdo,9,Amplíen el horario en época de exámenes. Llámenme al 3083343305.
+2026-05-19 09:10,usuario1465@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Muy de acuerdo,No aplica,5,Tuve que esperar más de una hora.
+2026-05-22 13:35,usuario5994@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,3,No hay señal en el segundo piso.
+2026-05-21 10:51,usuario8713@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Deberían abrir más tarde para los de la noche.
+2026-05-06 21:04,usuario7489@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,Muy de acuerdo,En desacuerdo,10,No hay señal en el segundo piso. Llámenme al 3221786936.
+2026-05-21 13:22,usuario6204@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,De acuerdo,De acuerdo,7,La fila para ser atendido es muy larga.
+2026-05-11 19:51,usuario9754@correo-ejemplo.co,Atención al usuario,Centro,Diurna,No aplica,De acuerdo,9,Deberían abrir más tarde para los de la noche.
+2026-05-16 10:41,usuario6765@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,
+2026-05-22 18:35,usuario6662@correo-ejemplo.co,Biblioteca,Norte,Nocturna,No aplica,Ni de acuerdo ni en desacuerdo,5,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-21 12:28,usuario6180@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,De acuerdo,7,Tuve que esperar más de una hora.
+2026-05-19 11:35,usuario7587@correo-ejemplo.co,Atención al usuario,Norte,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,Tuve que esperar más de una hora.
+2026-05-05 14:58,usuario9781@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Muy de acuerdo,Ni de acuerdo ni en desacuerdo,8,"Buena atención, resolvieron mi duda."
+2026-05-03 18:24,usuario7283@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,En desacuerdo,4,El horario no sirve para quien trabaja.
+2026-05-12 21:12,usuario6451@correo-ejemplo.co,Biblioteca,Norte,Diurna,En desacuerdo,En desacuerdo,6,"Soy Laura Gómez. Mejoren la red, se desconecta en las tardes."
+2026-05-23 09:23,usuario6731@correo-ejemplo.co,Atención al usuario,Sur,Nocturna,De acuerdo,En desacuerdo,8,No hay señal en el segundo piso.
+2026-05-19 17:53,usuario8228@correo-ejemplo.co,Atención al usuario,Centro,Diurna,En desacuerdo,Muy de acuerdo,6,Deberían abrir más tarde para los de la noche. Mi cédula es 83.522.941.
+2026-05-23 20:22,usuario8251@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,4,La conexión a internet es muy lenta en la sede. Mi cédula es 46.423.148.
+2026-05-28 10:19,usuario3050@correo-ejemplo.co,Biblioteca,Sur,Nocturna,En desacuerdo,En desacuerdo,8,Todo bien.
+2026-05-11 11:18,usuario9703@correo-ejemplo.co,Biblioteca,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,Soy Camila Rodríguez. Los baños están en mal estado.
+2026-05-12 11:49,usuario8073@correo-ejemplo.co,Atención al usuario,Centro,Diurna,De acuerdo,De acuerdo,9,"Me trataron con mucha paciencia, gracias."
+2026-05-18 08:44,usuario2755@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,En desacuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-27 11:16,usuario8121@correo-ejemplo.co,Atención al usuario,Centro,Diurna,En desacuerdo,Muy de acuerdo,5,Tuve que esperar más de una hora.
+2026-05-05 14:48,usuario6223@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,De acuerdo,10,"Mejoren la red, se desconecta en las tardes."
+2026-05-28 16:21,usuario9866@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,De acuerdo,10,
+2026-05-05 17:07,usuario7249@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Muy en desacuerdo,Ni de acuerdo ni en desacuerdo,7,La persona que me atendió fue muy amable. Llámenme al 3238666968.
+2026-05-08 14:53,usuario1429@correo-ejemplo.co,Biblioteca,Sur,Nocturna,Ni de acuerdo ni en desacuerdo,,9,Tuve que esperar más de una hora.
+2026-05-16 16:31,usuario4929@correo-ejemplo.co,Biblioteca,Centro,Nocturna,De acuerdo,De acuerdo,10,Hace mucho calor en la sala de espera.
+2026-05-03 18:40,usuario9143@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,En desacuerdo,9,No hay señal en el segundo piso.
+2026-05-17 13:03,usuario5576@correo-ejemplo.co,Biblioteca,Centro,Diurna,Muy de acuerdo,De acuerdo,2,Que sigan así.
+2026-05-28 19:41,usuario6194@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,Demoran mucho en responder los correos.
+2026-05-24 20:26,usuario8979@correo-ejemplo.co,Biblioteca,Norte,Diurna,Muy de acuerdo,De acuerdo,9,"Buena atención, resolvieron mi duda."
+2026-05-08 14:54,usuario5300@correo-ejemplo.co,Biblioteca,Centro,Diurna,No aplica,No aplica,8,Tuve que esperar más de una hora.
+2026-05-06 10:08,usuario1517@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,10,Las instalaciones son cómodas y limpias. Mi cédula es 40.608.899.
+2026-05-20 13:40,usuario2789@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Muy de acuerdo,,7,No hay señal en el segundo piso.
+2026-05-15 15:35,usuario6434@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,3,Nada que agregar.
+2026-05-24 21:16,usuario2118@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,8,Hace mucho calor en la sala de espera.
+2026-05-22 07:52,usuario3239@correo-ejemplo.co,Biblioteca,Sur,Diurna,En desacuerdo,De acuerdo,9,Faltan sillas y enchufes.
+2026-05-26 12:48,usuario2175@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,Muy de acuerdo,5,El personal es grosero a veces.
+2026-05-19 17:17,usuario4838@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,Los trámites tardan semanas.
+2026-05-17 17:42,usuario6591@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,El horario no sirve para quien trabaja. Llámenme al 3144071544.
+2026-05-25 20:42,usuario1497@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,5,"Buena atención, resolvieron mi duda."
+2026-05-12 10:46,usuario9155@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,,De acuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-10 09:25,usuario1952@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-20 17:50,usuario3558@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,De acuerdo,8,La conexión a internet es muy lenta en la sede.
+2026-05-21 08:54,usuario9349@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,En desacuerdo,Ni de acuerdo ni en desacuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-05 08:23,usuario3426@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Todo bien.
+2026-05-28 17:39,usuario2084@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Muy de acuerdo,10,Los trámites tardan semanas.
+2026-05-26 15:33,usuario3937@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Muy de acuerdo,7,No hay señal en el segundo piso.
+2026-05-06 09:55,usuario5472@correo-ejemplo.co,Biblioteca,Sur,Nocturna,De acuerdo,Muy de acuerdo,8,Demoran mucho en responder los correos.
+2026-05-26 07:41,usuario2007@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,,Ni de acuerdo ni en desacuerdo,5,El horario no sirve para quien trabaja.
+2026-05-14 12:32,usuario8728@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,4,
+2026-05-23 11:28,usuario6341@correo-ejemplo.co,Atención al usuario,Norte,Diurna,En desacuerdo,De acuerdo,8,"Me trataron con mucha paciencia, gracias."
+2026-05-27 09:10,usuario1204@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,,Ni de acuerdo ni en desacuerdo,5,Que sigan así.
+2026-05-05 08:06,usuario7784@correo-ejemplo.co,Soporte técnico,Norte,Diurna,En desacuerdo,Muy en desacuerdo,6,"Buena atención, resolvieron mi duda."
+2026-05-13 21:33,usuario5823@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,6,La fila para ser atendido es muy larga.
+2026-05-21 16:03,usuario3911@correo-ejemplo.co,Soporte técnico,Sur,Nocturna,De acuerdo,En desacuerdo,8,Deberían abrir más tarde para los de la noche.
+2026-05-28 07:33,usuario8707@correo-ejemplo.co,Biblioteca,Sur,Diurna,De acuerdo,No aplica,6,Nada que agregar.
+2026-05-17 12:31,usuario2759@correo-ejemplo.co,Soporte técnico,Centro,Nocturna,En desacuerdo,En desacuerdo,10,El horario no sirve para quien trabaja.
+2026-05-13 08:42,usuario9848@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,3,"Me trataron con mucha paciencia, gracias."
+2026-05-13 19:14,usuario5518@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Ni de acuerdo ni en desacuerdo,6,Hace mucho calor en la sala de espera.
+2026-05-26 07:03,usuario2365@correo-ejemplo.co,Biblioteca,Centro,Diurna,En desacuerdo,De acuerdo,7,Deberían abrir más tarde para los de la noche.
+2026-05-11 16:11,usuario4778@correo-ejemplo.co,Biblioteca,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,6,El horario no sirve para quien trabaja.
+2026-05-19 07:10,usuario8112@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Muy en desacuerdo,En desacuerdo,7,El wifi se cae todo el tiempo y no puedo trabajar.
+2026-05-25 14:05,usuario4668@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,De acuerdo,No aplica,8,El personal es grosero a veces.
+2026-05-26 21:04,usuario3085@correo-ejemplo.co,Soporte técnico,Norte,Diurna,Muy de acuerdo,En desacuerdo,2,La persona que me atendió fue muy amable. Llámenme al 3095326509.
+2026-05-08 15:50,usuario9049@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,4,Los trámites tardan semanas.
+2026-05-22 13:29,usuario8185@correo-ejemplo.co,Biblioteca,Centro,Diurna,De acuerdo,Muy de acuerdo,6,No hay señal en el segundo piso.
+2026-05-22 12:04,usuario7844@correo-ejemplo.co,Atención al usuario,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,No hay señal en el segundo piso. Mi cédula es 34.742.125.
+2026-05-18 19:18,usuario7248@correo-ejemplo.co,Soporte técnico,Centro,Diurna,De acuerdo,De acuerdo,6,"Me trataron con mucha paciencia, gracias."
+2026-05-22 13:12,usuario8458@correo-ejemplo.co,Biblioteca,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,7,La fila para ser atendido es muy larga.
+2026-05-16 21:40,usuario7440@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,En desacuerdo,8,Los baños están en mal estado. Llámenme al 3198121776.
+2026-05-21 14:34,usuario5682@correo-ejemplo.co,Soporte técnico,Centro,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,3,Demoran mucho en responder los correos.
+2026-05-10 16:26,usuario1605@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,De acuerdo,7,"Mejoren la red, se desconecta en las tardes."
+2026-05-12 11:32,usuario8025@correo-ejemplo.co,Biblioteca,Norte,Nocturna,No aplica,Muy de acuerdo,6,La conexión a internet es muy lenta en la sede.
+2026-05-20 18:50,usuario1048@correo-ejemplo.co,Atención al usuario,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,8,Hace mucho calor en la sala de espera.
+2026-05-18 12:12,usuario2140@correo-ejemplo.co,Atención al usuario,Sur,Diurna,De acuerdo,En desacuerdo,7,"Mejoren la red, se desconecta en las tardes. Llámenme al 3028642937."
+2026-05-24 09:24,usuario5351@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,De acuerdo,1,Los baños están en mal estado. Llámenme al 3228001941.
+2026-05-12 11:01,usuario7450@correo-ejemplo.co,Biblioteca,Sur,Diurna,Muy de acuerdo,Muy de acuerdo,9,La fila para ser atendido es muy larga.
+2026-05-13 18:26,usuario1701@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,No aplica,9,
+2026-05-16 07:52,usuario9032@correo-ejemplo.co,Atención al usuario,Norte,Diurna,De acuerdo,Muy de acuerdo,9,"Mejoren la red, se desconecta en las tardes. Mi cédula es 78.399.394."
+2026-05-19 11:02,usuario5354@correo-ejemplo.co,Biblioteca,Norte,Nocturna,De acuerdo,De acuerdo,6,El personal es grosero a veces.
+2026-05-04 21:02,usuario5304@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-24 11:19,usuario8454@correo-ejemplo.co,Biblioteca,Centro,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,9,El personal es grosero a veces.
+2026-05-18 12:52,usuario9917@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Ni de acuerdo ni en desacuerdo,10,Demoran mucho en responder los correos.
+2026-05-14 17:36,usuario2051@correo-ejemplo.co,Soporte técnico,Sur,Diurna,En desacuerdo,Ni de acuerdo ni en desacuerdo,4,Deberían abrir más tarde para los de la noche.
+2026-05-16 09:00,usuario3713@correo-ejemplo.co,Soporte técnico,Norte,Nocturna,De acuerdo,Ni de acuerdo ni en desacuerdo,8,Que sigan así. Llámenme al 3290288906.
+2026-05-14 11:07,usuario5935@correo-ejemplo.co,Soporte técnico,Sur,Diurna,Ni de acuerdo ni en desacuerdo,Muy en desacuerdo,3,Demoran mucho en responder los correos.
+2026-05-20 21:17,usuario8881@correo-ejemplo.co,Atención al usuario,Centro,Diurna,Muy de acuerdo,Muy de acuerdo,8,Tuve que esperar más de una hora.
+2026-05-07 08:42,usuario8319@correo-ejemplo.co,Biblioteca,Norte,Diurna,,Ni de acuerdo ni en desacuerdo,5,Demoran mucho en responder los correos.
+2026-05-17 08:48,usuario8671@correo-ejemplo.co,Biblioteca,Norte,Diurna,Ni de acuerdo ni en desacuerdo,Muy de acuerdo,7,La conexión a internet es muy lenta en la sede.
+2026-05-13 13:59,usuario8941@correo-ejemplo.co,Soporte técnico,Centro,Diurna,Ni de acuerdo ni en desacuerdo,En desacuerdo,8,Amplíen el horario en época de exámenes.
+2026-05-09 20:22,usuario8470@correo-ejemplo.co,Atención al usuario,Norte,Nocturna,Ni de acuerdo ni en desacuerdo,De acuerdo,4,

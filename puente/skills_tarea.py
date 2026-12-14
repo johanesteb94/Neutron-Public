@@ -46,10 +46,16 @@ PAQUETES = {
     "android": (("android", "android-dev", "compose", "mobile-android-design", "edge-to-edge", "testing-setup",
                  "desarrollo-seguro"),
                 r"\bandroid\b|\bapk\b|\bkotlin\b|jetpack compose"),
+    # Comunicaciones (2026-12-13): textos, campañas y redes; las demás especializadas las nombra el router.
+    "comunicaciones": (("comunicaciones", "product-marketing", "copywriting", "copy-editing", "humanizer",
+                        "content-calendar"),
+                       r"\bcomunicado|\bcampa[nñ]a|\bboletin|\bbolet[ií]n|\bnewsletter|\bpublicaci[oó]n(es)? (en|para) "
+                       r"redes|\bredes sociales|\binstagram|\blinkedin|\btiktok|\bcopy\b|\bcaption|\bcalendario de "
+                       r"(contenidos|publicaciones)"),
     "codigo": (("desarrollo-seguro",), ""),  # el de siempre si no se reconoce otro
 }
 # Orden al reconocer por palabras: el más específico primero (un video también trae «html»).
-ORDEN_PAQUETES = ("video", "android", "documentos", "interfaz")
+ORDEN_PAQUETES = ("video", "android", "comunicaciones", "documentos", "interfaz")
 # Las que van juntas (2026-11-23, el dueño: «se deben activar a demanda, genérica o con estilo especial o propio»): un video
 # sin dirección de arte ni control visual salió «genérico y fuera de límites». Las acompañantes no cuentan en `maximo`.
 ACOMPANAN = {"video-por-codigo": ("direccion-de-arte", "control-visual"),

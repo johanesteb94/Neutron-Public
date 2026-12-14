@@ -12,6 +12,12 @@ ROUTERS = {
                 "navigation-3", "kotlin-coroutines", "kotlin-flows", "testing-setup", "android-testing",
                 "android-debugging", "anr-audit-and-fix", "jetpack-compose-performance", "agp-9-upgrade",
                 "android-permissions-security", "android-intent-security", "android-cli"),
+    "comunicaciones": ("product-marketing", "copywriting", "copy-editing", "content-strategy", "social", "emails",
+                       "marketing-plan", "marketing-ideas", "public-relations", "events", "customer-research",
+                       "marketing-psychology", "analytics", "content-calendar", "caption-writer", "instagram-growth",
+                       "linkedin-post-writer", "tiktok-script", "youtube-shorts", "crisis-and-moderation",
+                       "seasonal-and-moment-marketing", "humanizer"),
+    "analitica": ("clean-data-xls", "audit-xls", "variance-commentary"),
 }
 
 
@@ -82,3 +88,15 @@ def test_el_paquete_android_no_se_cuela_en_python_ni_rust():
     for texto, esperado in casos.items():
         assert skills_tarea.paquete_pedido(texto)[0] == esperado, texto
     assert "android" in skills_tarea.paquetes()["android"]
+
+
+def test_el_paquete_comunicaciones_se_reconoce_sin_colarse_en_codigo():
+    casos = {
+        "Escribe un comunicado de prensa sobre la feria": "comunicaciones",
+        "Calendario de publicaciones para Instagram en diciembre": "comunicaciones",
+        "Haz un video de Adviento contando una historia": "video",
+        "Agrega un endpoint FastAPI con pytest": "codigo",
+        "Corrige el envío de correos del backend en Python": "codigo",
+    }
+    for texto, esperado in casos.items():
+        assert skills_tarea.paquete_pedido(texto)[0] == esperado, texto

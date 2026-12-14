@@ -1,0 +1,40 @@
+# Libro de códigos de EJEMPLO (centro de analítica de Neutron, #175). Se versiona con git: si cambia una definición,
+# sube la versión y lo ya codificado queda con la versión anterior (así se mide la deriva entre periodos).
+# Regla: categorías definidas ANTES de codificar; «otro» y «ambiguo» existen siempre (no se fuerza una etiqueta).
+nombre: que_mejorar
+version: "1.0"
+pregunta: p4_que_mejorar
+descripcion: "¿Qué deberíamos mejorar del servicio? (respuesta abierta)"
+categorias:
+  - id: conexion
+    nombre: Conexión a internet
+    definicion: Quejas o pedidos sobre wifi, red, señal o velocidad de internet en el lugar.
+    incluye: [wifi, red, internet, señal, se desconecta]
+    excluye: Problemas de un sistema o plataforma en línea que no son de la conexión (eso es «otro»).
+    ejemplos: ["El wifi se cae todo el tiempo", "No hay señal en el segundo piso"]
+  - id: tiempos
+    nombre: Tiempos de espera y respuesta
+    definicion: Demoras en filas, trámites o respuestas (presenciales o por correo).
+    incluye: [fila, demora, esperar, tardan, responder]
+    excluye: El horario de apertura (eso es «horarios»).
+    ejemplos: ["La fila es muy larga", "Demoran mucho en responder los correos"]
+  - id: trato
+    nombre: Trato del personal
+    definicion: Cómo atiende el personal, para bien o para mal (amabilidad, paciencia, groserías).
+    incluye: [amable, grosero, atención, paciencia]
+    excluye: La rapidez de la atención (eso es «tiempos»).
+    ejemplos: ["Fue muy amable", "El personal es grosero a veces"]
+  - id: horarios
+    nombre: Horarios de atención
+    definicion: Pedidos o quejas sobre cuándo abre o cierra el servicio.
+    incluye: [horario, abrir, cerrar, sábados, noche]
+    excluye: Esperas dentro del horario (eso es «tiempos»).
+    ejemplos: ["El horario no sirve para quien trabaja", "Cierran temprano los sábados"]
+  - id: instalaciones
+    nombre: Instalaciones
+    definicion: El lugar físico - sillas, baños, temperatura, limpieza, enchufes.
+    incluye: [sillas, baños, calor, limpio, enchufes]
+    excluye: La conexión a internet (eso es «conexion»).
+    ejemplos: ["Faltan sillas y enchufes", "Los baños están en mal estado"]
+# «otro»: dice algo, pero de ningún tema del libro. «ambiguo»: no se puede saber a qué tema se refiere.
+# Una respuesta vacía no se codifica: es «no responde».

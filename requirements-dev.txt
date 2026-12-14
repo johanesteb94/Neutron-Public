@@ -1,0 +1,4 @@
+# Solo para las pruebas automáticas (no van en el .exe; scripts/neutron.spec las excluye).
+# scipy compara la estadística propia de puente/analitica/estadistica.py (DISENO_ANALITICA_INFERENCIA.md).
+scipy==1.18.1
+numpy==2.5.5

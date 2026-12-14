@@ -2112,6 +2112,128 @@ async def android(accion: str = "estado", tarea: int = 0, apk: str = "", serial:
     return "accion: «estado», «instalar», «captura» o «layout»."
 
 
+def _analitica_carpeta(proyecto: str) -> Path:
+    """La carpeta de un proyecto de analítica: su nombre registrado o una ruta."""
+    from puente.privacidad import proyectos as _proyectos
+    registrado = _proyectos().get(proyecto) or {}
+    carpeta = Path(registrado.get("ruta_abs") or registrado.get("ruta") or proyecto)
+    if not carpeta.is_dir():
+        raise ValueError(f"No encuentro la carpeta del proyecto «{proyecto}» (nombre registrado o ruta).")
+    return carpeta
+
+
+@herramienta
+async def analitica(accion: str = "estado", proyecto: str = "", archivo: str = "", fuente: str = "",
+                    columna: str = "", periodo: str = "", libro: str = "", estratos: str = "", nombres: str = "",
+                    n: int = 200, tope: int = 0, modelo: str = "", muestra: str = "") -> str:
+    """Centro de analítica LOCAL (tablero #175): de encuestas y documentos dispersos a datos que se pueden defender
+    ante un comité. Todo en la máquina: DuckDB en <proyecto>/.analitica, modelo LOCAL (Ollama, sin «pensar») solo
+    para codificar texto, cifras siempre con código. Responde con cifras y rutas, nunca con respuestas de personas.
+    'proyecto' = nombre registrado o carpeta. Acciones, en orden:
+    «cargar» (archivo CSV/Excel de origen; fuente, periodo) → «anonimizar» (fuente; nombres = archivo .txt con un
+    nombre por línea, opcional; la tabla de seudónimos queda en la bóveda de Neutron, fuera del proyecto) →
+    «codificar» (fuente, columna, libro = .yaml del libro de códigos; modelo, tope) → «muestra» (fuente, columna, n:
+    CSV a ciegas para dos personas) → «revision» (muestra, archivo = el CSV revisado, libro: kappa y F1) →
+    «ponderar» (fuente, estratos separados por coma, archivo = CSV de población con columna total) → «resumen»
+    (fuente, columna: media simple y ponderada, no aplica y no responde aparte) → «exportar» (fuente: modelo estrella
+    en Parquet, CSV y SQLite para Power BI, con diccionario.md y calidad.md). «estado»: fuentes y avance.
+    Ejemplo sintético para probar: plantillas/analitica/ejemplo/ y scripts/analitica_demo.py."""
+    from puente import analitica as an
+    try:
+        carpeta = _analitica_carpeta(proyecto)
+    except ValueError as e:
+        return str(e)
+    exigir_para_cliente("", str(carpeta))
+    base = an.ruta_base(carpeta)
+    fid = an.fuente_id(fuente) if fuente else ""
+
+    def correr():
+        con = an.conectar(base)
+        try:
+            if accion == "estado":
+                filas = con.execute(
+                    "SELECT f.fuente_id, f.filas, f.periodo, "
+                    "(SELECT count(*) FROM codificacion c WHERE c.fuente_id = f.fuente_id), "
+                    "(SELECT count(*) FROM pesos p WHERE p.fuente_id = f.fuente_id), "
+                    "(SELECT count(*) FROM celdas x WHERE x.fuente_id = f.fuente_id AND x.anonimizado) "
+                    "FROM fuentes f ORDER BY f.cargado").fetchall()
+                if not filas:
+                    return f"Base analítica en {base}: sin fuentes. Empieza con accion=«cargar»."
+                return f"Base analítica en {base}:\n" + "\n".join(
+                    f"- {f}: {n_} filas · periodo {p or '—'} · {c} codificadas · {pe} con peso · {a} celdas anonimizadas"
+                    for f, n_, p, c, pe, a in filas)
+            if accion == "cargar":
+                from puente.analitica import ingesta
+                r = ingesta.cargar(con, archivo, fuente=fuente or None, periodo=periodo)
+                return (f"Fuente «{r['fuente_id']}»: {r['estado']}, {r['filas']} filas, {r['columnas']} columnas.\n"
+                        + "\n".join(f"- {d['columna']}: {d['tipo']} / {d['rol']}" for d in r["diccionario"]))
+            if accion == "anonimizar":
+                from puente.analitica import anonimizar
+                lista = ([x.strip() for x in Path(nombres).read_text(encoding="utf-8").splitlines() if x.strip()]
+                         if nombres else [])
+                almacen = RAIZ / "datos" / "analitica" / "seudonimos" / f"{an.fuente_id(carpeta.name)}.sqlite"
+                almacen.parent.mkdir(parents=True, exist_ok=True)
+                c = anonimizar.anonimizar(con, fid, almacen, nombres=lista)
+                escapes = anonimizar.muestra_escapes(con, fid, n=30)
+                return (f"Anonimizado «{fid}»: {c or 'nada nuevo'}. Seudónimos en la bóveda ({almacen.name}).\n"
+                        f"{len(escapes)} respuesta(s) para que una persona revise si se escapó algo "
+                        "(anonimizar.muestra_escapes).")
+            if accion == "codificar":
+                from puente.analitica import codigos
+                lib = codigos.cargar_libro(libro)
+                r = codigos.codificar(con, fid, columna, lib, modelo=modelo or None, tope=tope or None)
+                return (f"Codificadas {r['codificadas']} respuestas de «{columna}» con el libro {lib['nombre']} "
+                        f"v{lib['version']} en {r['segundos']:.0f} s: {r['por_categoria']} · citas comprobadas "
+                        f"{r['comprobadas']} · ambiguas {r['ambiguas']}. Falta la muestra revisada por personas.")
+            if accion == "muestra":
+                from puente.analitica import revision
+                salida = carpeta / an.CARPETA / "muestras" / f"{fid}_{an.fuente_id(columna)}.csv"
+                salida.parent.mkdir(parents=True, exist_ok=True)
+                r = revision.preparar_muestra(con, fid, columna, salida, n=n)
+                return (f"Muestra «{r['muestra']}» de {r['filas']} respuestas, A CIEGAS (sin la categoría del modelo): "
+                        f"{r['archivo']}. Dos personas llenan sus columnas con los id del libro; luego accion=«revision».")
+            if accion == "revision":
+                from puente.analitica import codigos, revision
+                lib = codigos.cargar_libro(libro)
+                validas = [c["id"] for c in lib["categorias"]] + [an.OTRO, an.AMBIGUO]
+                cargadas = revision.cargar_revision(con, muestra, archivo, validas)
+                fila = con.execute("SELECT fuente_id, columna FROM revision WHERE muestra = ? LIMIT 1",
+                                   [muestra]).fetchone()
+                met = revision.metricas(con, muestra, fila[0], fila[1])
+                informe = carpeta / an.CARPETA / "muestras" / f"{muestra}_informe.md"
+                informe.write_text(revision.informe_md(met), encoding="utf-8")
+                return (f"{cargadas} filas cargadas. Kappa {met['kappa']:.2f} ({met['tipo_kappa']}), F1 macro del modelo "
+                        f"{met['f1_macro']:.2f}. {met['lectura']}\nInforme: {informe}")
+            if accion == "ponderar":
+                from puente.analitica import ponderar
+                r = ponderar.ponderar(con, fid, [e.strip() for e in estratos.split(",") if e.strip()], archivo)
+                return (f"{len(r['estratos'])} estratos con peso · tasa de respuesta {r['tasa_respuesta']} · sin "
+                        f"población: {r['sin_poblacion'] or 'ninguno'} · sin muestra: {r['sin_muestra'] or 'ninguno'}")
+            if accion == "resumen":
+                from puente.analitica import ponderar
+                r = ponderar.resumen(con, fid, columna)
+                import json as _json
+                return _json.dumps(r, ensure_ascii=False, default=str)
+            if accion == "exportar":
+                from puente.analitica import estrella
+                r = estrella.exportar(con, fid, carpeta / an.CARPETA / "powerbi" / fid)
+                return (f"Modelo estrella en {carpeta / an.CARPETA / 'powerbi' / fid}: {r['tablas']}\n"
+                        + "\n".join(f"aviso: {a}" for a in r.get("avisos", [])))
+            return ("accion: «estado», «cargar», «anonimizar», «codificar», «muestra», «revision», «ponderar», "
+                    "«resumen» o «exportar».")
+        finally:
+            con.close()
+
+    with llamados.llamado("Analítica", f"{accion} {fid or proyecto}"[:90]) as nota:
+        try:
+            texto = await anyio.to_thread.run_sync(correr)
+        except (ValueError, OSError, KeyError) as e:
+            texto = f"No se pudo ({accion}): {e}"
+            nota["estado"] = "fallo"
+        nota["resultado"] = texto[:120]
+    return texto
+
+
 @herramienta
 async def audio_libre(accion: str = "buscar", consulta: str = "", tipo: str = "", largo: str = "",
                       licencias: str = "", maximo: int = 10, id: str = "", carpeta: str = "",
