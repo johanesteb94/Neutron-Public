@@ -63,7 +63,8 @@ def _de_git(repo: Path) -> list[Path] | None:
     import subprocess
     try:
         r = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-                            "--", "*.py"], capture_output=True, timeout=30)
+                            "--", "*.py"], capture_output=True, timeout=30,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError):
         return None
     if r.returncode != 0:
@@ -551,7 +552,7 @@ def _es_prueba(ruta: str) -> bool:
 def _git(repo: Path, *args) -> str | None:
     import subprocess
     try:
-        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=60)
+        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout.decode("utf-8", "replace") if r.returncode == 0 else None

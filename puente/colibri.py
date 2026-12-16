@@ -286,7 +286,7 @@ def parar() -> str:
     if python is None:
         return "No encuentro Python 3 en este equipo para detener Colibri: ciérralo desde el Administrador de tareas."
     r = subprocess.run([*python, str(m / "coli"), "stop"], cwd=m, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+                       encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return (r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "parado"
 
 

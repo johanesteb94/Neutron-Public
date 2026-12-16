@@ -43,11 +43,33 @@ cualquier organización. Diseño y por qué: `DISENO_ANALITICA.md` (tablero #175
 | 11 | `resumen` | `fuente`, `columna` | Media simple y ponderada, no aplica y no responde aparte, distribución |
 | 12 | `exportar` | `fuente` | Modelo estrella (hechos y dimensiones) en Parquet, CSV y **SQLite**, con `diccionario.md` y `calidad.md` |
 
-Validar antes de analizar: la fuente pasa cargada → validada → revisada → verificada. Revisa una IA (por escrito), aprueba la persona en el panel; nunca la misma. `relacionar` responde 5 preguntas (depende, juntas, grupos, cuanto, tema) con la prueba, el efecto en palabras y los avisos; las cifras salen de código, nunca de un modelo.
+Validar antes de analizar: la fuente pasa cargada → validada → revisada → verificada. Revisa una IA (por escrito), aprueba la persona en el panel o en SU terminal; nunca la misma. `relacionar` responde 5 preguntas (depende, juntas, grupos, cuanto, tema) con la prueba, el efecto en palabras y los avisos; las cifras salen de código, nunca de un modelo.
 
 Para Power BI: abrir la carpeta `.analitica/powerbi/<fuente>/` (Parquet o `analitica.sqlite`). Las páginas las arman
 las herramientas de Power BI de Neutron cuando estén integradas (#174). Antes de mostrar un tablero, **lee
 `calidad.md` con quien decide**: allí están los límites.
+
+## Desde la terminal: `neutron analitica` (para analistas)
+
+Las mismas acciones, con las mismas reglas (llaman a la misma función que el MCP), más cómodas: la carpeta actual es
+el proyecto, la fuente se deduce si hay una sola y `--json` sale en `estado` y `resumen`.
+
+```
+neutron-mcp.exe analitica cargar encuesta.csv --periodo 2026-1
+neutron-mcp.exe analitica anonimizar
+neutron-mcp.exe analitica validar --poblacion poblacion.csv --estratos sede,jornada
+neutron-mcp.exe analitica revisar --nota @revision.md        # la escribe una IA
+neutron-mcp.exe analitica aprobar                            # la decide la persona, en su consola
+neutron-mcp.exe analitica relacionar grupos --x sede --y p3
+neutron-mcp.exe analitica resumen p1_claridad --json
+neutron-mcp.exe analitica exportar
+neutron-mcp.exe analitica estado --json
+```
+
+**Tú (una IA) nunca corres `aprobar`.** Solo funciona en una terminal interactiva con una persona en el teclado, se
+niega si quien llama se declaró una IA (`--como codex`) o corre dentro de una tarea, y pide escribir el nombre de la
+fuente. Cuando la fuente esté «revisada», dile a la persona que corra `neutron-mcp.exe analitica aprobar` en su
+terminal o que apruebe en el panel. La forma de siempre (`analitica accion=… clave=valor`) sigue funcionando.
 
 ## El libro de códigos
 

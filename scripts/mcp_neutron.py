@@ -8,6 +8,7 @@ intérprete, así que no hay «python -m puente.broker»).
   neutron-mcp.exe --doctor     el diagnóstico (--llaves para probarlas)
   neutron-mcp.exe herramientas la CLI: las mismas herramientas del MCP desde la terminal (puente/cli.py)
   neutron-mcp.exe <herramienta> clave=valor ... [--como codex]
+  neutron-mcp.exe analitica cargar encuesta.csv ...   la CLI para analistas (puente/cli_analitica.py)
 
 Sin empaquetar también sirve: .venv\\Scripts\\python.exe scripts\\mcp_neutron.py --doctor
 """

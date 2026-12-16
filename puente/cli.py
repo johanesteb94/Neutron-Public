@@ -152,6 +152,11 @@ def correr(argv: list[str]) -> int:
         print(USO)
         return 0
     comando, resto = argv[0], argv[1:]
+    if comando == "analitica" and (not resto or "=" not in resto[0]):
+        # `analitica cargar archivo.csv ...`: la CLI para analistas (sin cargar el servidor MCP). La forma de
+        # siempre, `analitica accion=cargar ...`, sigue yendo por la herramienta MCP.
+        from . import cli_analitica
+        return cli_analitica.correr(resto)
     try:
         if comando == "herramientas":
             print(listado(todas="--todas" in resto))

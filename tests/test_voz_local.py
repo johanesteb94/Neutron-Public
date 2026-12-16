@@ -474,3 +474,119 @@ def test_narrar_con_lola_carga_el_modelo_una_sola_vez(voz_instalada, tmp_path, m
     assert r["ok"] and len(llamadas) == 1 and "--lote" in llamadas[0]
     assert [t["inicio"] for t in r["trozos"]] == [0.0, 1.5, 3.0]
     assert (q / "hablar_qwen.py").read_text(encoding="utf-8") == voz_local.SCRIPT_QWEN   # el script, al día
+
+
+# --- Narrador (Qwen3 imitando a Kokoro Santa + tratamiento de ffmpeg, 2026-12-13) ----------------------------------
+
+def _narrador_falso(base):
+    q = _qwen_falso(base)
+    (q / "voces" / "narrador.wav").write_bytes(b"")
+    (q / "voces" / "narrador.txt").write_text("texto", encoding="utf-8")
+    return q
+
+
+def _correr_con_ffmpeg(llamadas):
+    """Escribe el .wav que pide cada programa: la voz (--salida / lote) o ffmpeg (el último argumento)."""
+    import json
+
+    def correr(argv, **opciones):
+        llamadas.append((argv, opciones))
+        if "-af" in argv:
+            _escribir_wav(Path(argv[-1]), 1.0)
+        elif "--lote" in argv:
+            for pedido in json.loads(opciones["input"]):
+                _escribir_wav(Path(pedido["salida"]), 1.0)
+        else:
+            _escribir_wav(Path(argv[argv.index("--salida") + 1]), 1.0)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    return correr
+
+
+def test_narrador_aparece_en_las_voces(voz_instalada):
+    assert "narrador" in voz_local.todas_las_voces()
+    _kokoro_falso(voz_instalada)
+    _qwen_falso(voz_instalada)
+    assert "narrador" not in voz_local.estado()["voces"]   # sin su voz de referencia no se ofrece
+    _narrador_falso(voz_instalada)
+    assert {"lola", "narrador"} <= set(voz_local.estado()["voces"])
+
+
+def test_narrador_imita_su_referencia_y_pasa_por_el_tratamiento(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    q = _narrador_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+    llamadas = []
+    salida = tmp_path / "v.wav"
+    texto = "Hubo una vez una noche... tan larga que parecía no tener fin."
+    r = voz_local.hablar(texto, salida, voz="narrador", correr=_correr_con_ffmpeg(llamadas))
+    assert r["ok"] and r["voz"] == "narrador" and not r.get("aviso")
+    (qwen, op_qwen), (ffmpeg, _) = llamadas
+    assert qwen[qwen.index("--referencia") + 1] == str(q / "voces" / "narrador.wav")
+    assert qwen[qwen.index("--referencia-texto") + 1] == str(q / "voces" / "narrador.txt")
+    assert op_qwen["input"] == texto and texto not in qwen and texto not in ffmpeg   # entero, y nunca en el argv
+    crudo = Path(qwen[qwen.index("--salida") + 1])
+    assert crudo != salida and ffmpeg[ffmpeg.index("-i") + 1] == str(crudo)
+    assert ffmpeg[ffmpeg.index("-af") + 1] == voz_local.FILTRO_NARRADOR
+    assert ffmpeg[ffmpeg.index("-ac") + 1] == "2" and ffmpeg[ffmpeg.index("-ar") + 1] == "48000"
+    assert ffmpeg[-1] == str(salida.resolve()) and salida.is_file() and not crudo.exists()
+
+
+def test_narrador_con_la_tarjeta_ocupada_habla_santa_con_el_mismo_tratamiento(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    _narrador_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 0.4)
+    llamadas = []
+    r = voz_local.hablar("Hola.", tmp_path / "v.wav", voz="narrador", correr=_correr_con_ffmpeg(llamadas))
+    assert r["ok"] and r["voz"] == "santa" and "Santa" in r["aviso"] and "Narrador" in r["aviso"]
+    (kokoro, _), (ffmpeg, _) = llamadas
+    assert "em_santa" in kokoro and kokoro[kokoro.index("--velocidad") + 1] == "0.9"
+    assert ffmpeg[ffmpeg.index("-af") + 1] == voz_local.FILTRO_NARRADOR
+
+
+def test_narrador_si_ffmpeg_falla_lo_dice(voz_instalada, tmp_path, monkeypatch):
+    _narrador_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+
+    def correr(argv, **opciones):
+        if "-af" in argv:
+            return SimpleNamespace(returncode=1, stdout="", stderr="filtro roto")
+        _escribir_wav(Path(argv[argv.index("--salida") + 1]))
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    r = voz_local.hablar("Hola.", tmp_path / "v.wav", voz="narrador", correr=correr)
+    assert not r["ok"] and "filtro roto" in r["error"]
+
+
+def test_narrar_con_el_narrador_en_lote_y_tratado(voz_instalada, tmp_path, monkeypatch):
+    _kokoro_falso(voz_instalada)
+    q = _narrador_falso(voz_instalada)
+    monkeypatch.setattr(voz_local, "memoria_video_libre_gb", lambda: 3.7)
+    llamadas = []
+    trozos = [{"id": "a", "texto": "Uno."}, {"id": "b", "texto": "Dos."}]
+    r = voz_local.narrar(trozos, tmp_path / "voz", voz="narrador", pausa_s=0.5, correr=_correr_con_ffmpeg(llamadas))
+    assert r["ok"] and [t["inicio"] for t in r["trozos"]] == [0.0, 1.5]
+    lote = [a for a, _ in llamadas if "--lote" in a]
+    assert len(lote) == 1 and lote[0][lote[0].index("--referencia") + 1] == str(q / "voces" / "narrador.wav")
+    assert sum("-af" in a for a, _ in llamadas) == 2
+    assert all((tmp_path / "voz" / f"voz_{i}.wav").is_file() for i in "ab")
+    assert not list((tmp_path / "voz").glob("*.crudo.wav"))
+
+
+# --- Piper «ald»: su .json es de Piper 1.5 y el piper.exe de 2023 no lo lee (2026-12-13) -----------------------------
+
+def test_ald_usa_una_copia_del_json_sin_diptongos(voz_instalada, tmp_path):
+    import json
+    onnx, json_ = voz_local._voz_archivos(voz_instalada, "ald")
+    original = {"phoneme_id_map": {"a": [14], "ɪ": [30], "aɪ": [161], "oʊ": [165]}, "espeak": {"voice": "es-419"}}
+    json_.write_text(json.dumps(original, ensure_ascii=False), encoding="utf-8")
+    argv = voz_local.argv_hablar(tmp_path / "s.wav", voz="ald")
+    config = Path(argv[argv.index("--config") + 1])
+    assert config != json_ and config.name == "es_MX-ald-medium.onnx.compat.json"
+    assert json.loads(config.read_text(encoding="utf-8"))["phoneme_id_map"] == {"a": [14], "ɪ": [30]}
+    assert json.loads(json_.read_text(encoding="utf-8")) == original   # el original (y su huella) intacto
+
+
+def test_claude_usa_su_json_tal_cual(voz_instalada, tmp_path):
+    _, json_ = voz_local._voz_archivos(voz_instalada, "claude")
+    json_.write_text('{"phoneme_id_map": {"a": [14]}}', encoding="utf-8")
+    argv = voz_local.argv_hablar(tmp_path / "s.wav", voz="claude")
+    assert argv[argv.index("--config") + 1] == str(json_)

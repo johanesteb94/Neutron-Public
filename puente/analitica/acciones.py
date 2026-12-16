@@ -330,3 +330,125 @@ def texto_resultado(res: dict) -> str:
     lineas.append("Avisos:" if avisos else "Avisos: ninguno.")
     lineas += [f"- {aviso}" for aviso in avisos]
     return "\n".join(lineas)
+
+
+# ---------------------------------------------------------------------------
+# e) Una sola entrada para el MCP y la CLI (2026-12-15)
+# ---------------------------------------------------------------------------
+
+ACCIONES = ("estado", "cargar", "anonimizar", "codificar", "muestra", "revision", "ponderar", "validar",
+            "revisar", "aprobar", "relacionar", "resumen", "exportar")
+
+
+def carpeta_proyecto(proyecto: str) -> Path:
+    """La carpeta de un proyecto de analítica: su nombre registrado o una ruta."""
+    from puente.privacidad import proyectos as _proyectos
+    registrado = _proyectos().get(proyecto) or {}
+    carpeta = Path(registrado.get("ruta_abs") or registrado.get("ruta") or proyecto)
+    if not carpeta.is_dir():
+        raise ValueError(f"No encuentro la carpeta del proyecto «{proyecto}» (nombre registrado o ruta).")
+    return carpeta
+
+
+def estado_fuentes(con) -> list[dict]:
+    """Cada fuente con su avance: filas, periodo, codificadas, con peso, anonimizadas y etapa de verificación."""
+    filas = con.execute(
+        "SELECT f.fuente_id, f.filas, f.periodo, "
+        "(SELECT count(*) FROM codificacion c WHERE c.fuente_id = f.fuente_id), "
+        "(SELECT count(*) FROM pesos p WHERE p.fuente_id = f.fuente_id), "
+        "(SELECT count(*) FROM celdas x WHERE x.fuente_id = f.fuente_id AND x.anonimizado) "
+        "FROM fuentes f ORDER BY f.cargado").fetchall()
+    salida = []
+    for fid, n, periodo, cod, peso, anon in filas:
+        etapa = val.estado(con, fid).get("estado", "cargada")
+        salida.append({"fuente": fid, "filas": n, "periodo": periodo or "", "codificadas": cod, "con_peso": peso,
+                       "anonimizadas": anon, "etapa": etapa, "siguiente": _QUE_FALTA.get(etapa, "")})
+    return salida
+
+
+def ejecutar(con, carpeta, accion: str, *, fuente_id: str = "", archivo: str = "", fuente: str = "",
+             columna: str = "", periodo: str = "", libro: str = "", estratos: str = "", nombres: str = "",
+             n: int = 200, tope: int = 0, modelo: str = "", muestra: str = "", x: str = "", y: str = "",
+             tema: str = "", pregunta: str = "", nota: str = "", excluir: str = "", aun_asi: bool = False,
+             quien: str = "", persona: str = "", boveda=None, pedir=None, consultar=None) -> str:
+    """Corre una acción y la devuelve en palabras. La llaman la herramienta MCP `analitica` y la CLI
+    (`neutron analitica`): las reglas viven aquí una sola vez. `boveda` es la carpeta de seudónimos (fuera del
+    proyecto); `pedir`/`consultar`, la aprobación por el panel."""
+    carpeta = Path(carpeta)
+    fid = fuente_id
+    if accion == "estado":
+        base = an.ruta_base(carpeta)
+        filas = estado_fuentes(con)
+        if not filas:
+            return f"Base analítica en {base}: sin fuentes. Empieza con accion=«cargar»."
+        return f"Base analítica en {base}:\n" + "\n".join(
+            f"- {f['fuente']}: {f['filas']} filas · periodo {f['periodo'] or '—'} · {f['codificadas']} codificadas · "
+            f"{f['con_peso']} con peso · {f['anonimizadas']} celdas anonimizadas · {f['etapa']}"
+            for f in filas)
+    if accion == "cargar":
+        from puente.analitica import ingesta
+        r = ingesta.cargar(con, archivo, fuente=fuente or None, periodo=periodo)
+        return (f"Fuente «{r['fuente_id']}»: {r['estado']}, {r['filas']} filas, {r['columnas']} columnas.\n"
+                + "\n".join(f"- {d['columna']}: {d['tipo']} / {d['rol']}" for d in r["diccionario"]))
+    if accion == "anonimizar":
+        from puente.analitica import anonimizar
+        if boveda is None:
+            raise ValueError("Falta la bóveda de seudónimos (fuera del proyecto): no anonimizo sin ella.")
+        lista = ([v.strip() for v in Path(nombres).read_text(encoding="utf-8").splitlines() if v.strip()]
+                 if nombres else [])
+        almacen = Path(boveda) / f"{an.fuente_id(carpeta.name)}.sqlite"
+        almacen.parent.mkdir(parents=True, exist_ok=True)
+        c = anonimizar.anonimizar(con, fid, almacen, nombres=lista)
+        escapes = anonimizar.muestra_escapes(con, fid, n=30)
+        return (f"Anonimizado «{fid}»: {c or 'nada nuevo'}. Seudónimos en la bóveda ({almacen.name}).\n"
+                f"{len(escapes)} respuesta(s) para que una persona revise si se escapó algo "
+                "(anonimizar.muestra_escapes).")
+    if accion == "codificar":
+        from puente.analitica import codigos
+        lib = codigos.cargar_libro(libro)
+        r = codigos.codificar(con, fid, columna, lib, modelo=modelo or None, tope=tope or None)
+        return (f"Codificadas {r['codificadas']} respuestas de «{columna}» con el libro {lib['nombre']} "
+                f"v{lib['version']} en {r['segundos']:.0f} s: {r['por_categoria']} · citas comprobadas "
+                f"{r['comprobadas']} · ambiguas {r['ambiguas']}. Falta la muestra revisada por personas.")
+    if accion == "muestra":
+        from puente.analitica import revision
+        salida = carpeta / an.CARPETA / "muestras" / f"{fid}_{an.fuente_id(columna)}.csv"
+        salida.parent.mkdir(parents=True, exist_ok=True)
+        r = revision.preparar_muestra(con, fid, columna, salida, n=n)
+        return (f"Muestra «{r['muestra']}» de {r['filas']} respuestas, A CIEGAS (sin la categoría del modelo): "
+                f"{r['archivo']}. Dos personas llenan sus columnas con los id del libro; luego accion=«revision».")
+    if accion == "revision":
+        from puente.analitica import codigos, revision
+        lib = codigos.cargar_libro(libro)
+        validas = [c["id"] for c in lib["categorias"]] + [an.OTRO, an.AMBIGUO]
+        cargadas = revision.cargar_revision(con, muestra, archivo, validas)
+        fila = con.execute("SELECT fuente_id, columna FROM revision WHERE muestra = ? LIMIT 1", [muestra]).fetchone()
+        met = revision.metricas(con, muestra, fila[0], fila[1])
+        informe = carpeta / an.CARPETA / "muestras" / f"{muestra}_informe.md"
+        informe.write_text(revision.informe_md(met), encoding="utf-8")
+        return (f"{cargadas} filas cargadas. Kappa {met['kappa']:.2f} ({met['tipo_kappa']}), F1 macro del modelo "
+                f"{met['f1_macro']:.2f}. {met['lectura']}\nInforme: {informe}")
+    if accion == "ponderar":
+        from puente.analitica import ponderar
+        r = ponderar.ponderar(con, fid, [e.strip() for e in estratos.split(",") if e.strip()], archivo)
+        return (f"{len(r['estratos'])} estratos con peso · tasa de respuesta {r['tasa_respuesta']} · sin "
+                f"población: {r['sin_poblacion'] or 'ninguno'} · sin muestra: {r['sin_muestra'] or 'ninguno'}")
+    if accion == "resumen":
+        from puente.analitica import ponderar
+        return json.dumps(ponderar.resumen(con, fid, columna), ensure_ascii=False, default=str)
+    if accion == "validar":
+        return validar_fuente(con, carpeta, fid, poblacion=archivo, estratos=estratos)
+    if accion == "revisar":
+        return revisar_fuente(con, fid, quien, nota)
+    if accion == "aprobar":
+        return aprobar_fuente(con, carpeta, fid, persona, excluir, pedir=pedir, consultar=consultar)
+    if accion == "relacionar":
+        return relacionar(con, fid, pregunta, x=x, y=y, tema=tema, aun_asi=aun_asi)
+    if accion == "exportar":
+        from puente.analitica import estrella
+        aviso = val.exigir_verificada(con, fid, aun_asi=True)
+        r = estrella.exportar(con, fid, carpeta / an.CARPETA / "powerbi" / fid)
+        texto = (f"Modelo estrella en {carpeta / an.CARPETA / 'powerbi' / fid}: {r['tablas']}\n"
+                 + "\n".join(f"aviso: {a}" for a in r.get("avisos", [])))
+        return f"aviso: {aviso}\n{texto}" if aviso else texto
+    return "accion: " + ", ".join(f"«{a}»" for a in ACCIONES) + "."

@@ -99,9 +99,22 @@ QWEN_INDICE_TORCH = "https://download.pytorch.org/whl/cu130"
 QWEN_MODELO = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
 QWEN_REVISION = "5d83992436eae1d760afd27aff78a71d676296fc"
 QWEN_MEMORIA_GB = 3.0   # memoria de video libre que pide; con menos, Dora
+# «Narrador» (2026-12-13, video de Navidad): voz masculina y grave para narrar, al estilo de la poesía hablada. Es Qwen3
+# imitando a Kokoro `em_santa` a velocidad 0.9 (voz sintética, Apache-2.0: no es la voz de ninguna persona) y luego un
+# tratamiento fijo con ffmpeg: medio tono más grave (asetrate), un poco más lenta, cuerpo en graves, compresión y un eco
+# corto. Medido: 113–144 Hz y Whisper la transcribe exacta. Siempre frases completas: partirlas en «...» mata la
+# entonación (se comprobó). Si la tarjeta está ocupada, habla Kokoro Santa con el mismo tratamiento.
+FILTRO_NARRADOR = ("aresample=48000,asetrate=45120,aresample=48000,atempo=0.97,highpass=f=70,"
+                   "equalizer=f=120:t=o:w=1:g=3.5,equalizer=f=2800:t=o:w=1.5:g=1.5,equalizer=f=6500:t=o:w=2:g=-2,"
+                   "acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2,"
+                   "aecho=0.8:0.45:55|95:0.12|0.07,loudnorm=I=-16:TP=-2")
 VOCES_QWEN = {
     "lola": {"nombre": "Lola (la más natural, Qwen3 · tarjeta de video)", "licencia": "Apache-2.0 · voz CC BY 4.0",
-             "motor": "qwen"},
+             "motor": "qwen", "referencia": "lola", "respaldo": ("dora", "claude")},
+    "narrador": {"nombre": "Narrador (masculina y grave, Qwen3 · tarjeta de video)",
+                 "licencia": "Apache-2.0 · voz sintética de Kokoro (Apache-2.0)", "motor": "qwen",
+                 "referencia": "narrador", "tratamiento": FILTRO_NARRADOR, "respaldo": ("santa", "alex", "claude"),
+                 "velocidad_respaldo": 0.9},
 }
 SCRIPT_QWEN = """# Lo escribe Neutron (puente/voz_local.py): el texto llega por stdin; modelo, voz de referencia y salida por argumentos.
 import argparse
@@ -137,6 +150,12 @@ for pedido in pedidos:
 
 def _motor(voz: str) -> str:
     return "qwen" if voz in VOCES_QWEN else "kokoro" if voz in VOCES_KOKORO else "piper"
+
+
+def _referencia(q: Path, voz: str) -> tuple[Path, Path]:
+    """El .wav y el .txt que imita una voz de Qwen3, dentro de <qwen3>/voces."""
+    nombre = VOCES_QWEN[voz]["referencia"]
+    return q / "voces" / f"{nombre}.wav", q / "voces" / f"{nombre}.txt"
 
 
 def todas_las_voces() -> dict:
@@ -280,7 +299,8 @@ def estado() -> dict:
         if kokoro["instalado"]:
             voces += list(VOCES_KOKORO)
         if qwen["instalado"]:
-            voces += list(VOCES_QWEN)
+            # Cada voz de Qwen3 cuenta solo si su voz de referencia está en la carpeta (el narrador se agregó después).
+            voces += [v for v in VOCES_QWEN if all(r.is_file() for r in _referencia(Path(qwen["carpeta"]), v))]
     return {
         "instalado": bool(voces),
         "carpeta": str(base) if base else None,
@@ -479,6 +499,9 @@ def instalar_qwen(base=None, avisar=lambda nombre: None, correr=subprocess.run) 
             return {"ok": False, "error": f"Lola ({nombre}): " + ((r.stderr or r.stdout or "").strip() or "falló")[-400:]}
     for archivo in ("lola.wav", "lola.txt", "CREDITOS.md"):
         shutil.copy2(RAIZ / "plantillas" / "voz" / archivo, q / "voces" / archivo)
+    for archivo in ("narrador.wav", "narrador.txt"):   # el narrador, si la plantilla ya lo trae
+        if (RAIZ / "plantillas" / "voz" / archivo).is_file():
+            shutil.copy2(RAIZ / "plantillas" / "voz" / archivo, q / "voces" / archivo)
     (q / "hablar_qwen.py").write_text(SCRIPT_QWEN, encoding="utf-8")
     return {"ok": True, "carpeta": str(q)}
 
@@ -500,21 +523,73 @@ def argv_hablar(salida, voz=None, velocidad=1.0, silencio_s=0.3) -> list[str]:
         # Qwen3 no tiene control de velocidad: la velocidad pedida no cambia su ritmo (se dice en hablar()).
         q = Path(info["qwen"]["carpeta"])
         _script_qwen_al_dia(q)
+        ref_wav, ref_txt = _referencia(q, voz)
         return [info["qwen"]["python"], str(q / "hablar_qwen.py"), "--modelo", str(q / "modelo"),
-                "--referencia", str(q / "voces" / "lola.wav"), "--referencia-texto", str(q / "voces" / "lola.txt"),
+                "--referencia", str(ref_wav), "--referencia-texto", str(ref_txt),
                 "--silencio", f"{silencio:g}", "--salida", salida]
     if _motor(voz) == "kokoro":
         k = info["kokoro"]
         return [k["python"], str(Path(k["carpeta"]) / "hablar_kokoro.py"), "--voz", VOCES_KOKORO[voz]["id"],
                 "--velocidad", f"{velocidad:g}", "--silencio", f"{silencio:g}", "--salida", salida]
-    onnx, _ = _voz_archivos(Path(info["carpeta"]), voz)
+    onnx, json_ = _voz_archivos(Path(info["carpeta"]), voz)
     return [
         info["piper"],
         "--model", str(onnx),
         "--output_file", salida,
         "--length_scale", f"{1.0 / velocidad:.3f}",
         "--sentence_silence", f"{silencio:g}",
+        "--config", str(_config_piper(json_)),
     ]
+
+
+def _config_piper(json_: Path) -> Path:
+    """El .json de la voz, legible por el piper.exe de 2023. Las voces hechas con Piper 1.5 (ald, 2026-12-13) traen
+    diptongos de dos letras en phoneme_id_map («aɪ», «aʊ»…) y el piper.exe viejo se cae al cargar con «"aɪ" is not a
+    single codepoint», con cualquier frase. Su espeak nunca produce esos diptongos juntos (manda «a» y «ɪ» por
+    separado), así que basta quitarlos: se deja una copia «.compat.json» al lado y el original queda intacto (su huella
+    sha256 sigue valiendo para instalar). Si el .json no tiene esas entradas, se usa tal cual."""
+    import json as _json
+    try:
+        datos = _json.loads(json_.read_text(encoding="utf-8"))
+        mapa = datos.get("phoneme_id_map")
+    except (OSError, ValueError, AttributeError):
+        return json_
+    if not isinstance(mapa, dict) or all(len(k) == 1 for k in mapa):
+        return json_
+    datos["phoneme_id_map"] = {k: v for k, v in mapa.items() if len(k) == 1}
+    compat = json_.with_name(json_.name[:-len(".json")] + ".compat.json")
+    texto = _json.dumps(datos, ensure_ascii=False, indent=1)
+    try:
+        if not compat.is_file() or compat.read_text(encoding="utf-8") != texto:
+            compat.write_text(texto, encoding="utf-8")
+    except OSError:
+        return json_
+    return compat
+
+
+def _argv_tratamiento(crudo: Path, salida: Path, filtro: str) -> list[str]:
+    """El argv fijo de ffmpeg que pasa el audio crudo por el tratamiento de la voz: estéreo, 48 kHz, .wav."""
+    from . import ffmpeg as _ffmpeg
+    return [_ffmpeg.exe(), "-y", "-hide_banner", "-loglevel", "error", "-i", str(crudo), "-af", filtro,
+            "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(salida)]
+
+
+def _tratar(crudo: Path, salida: Path, filtro: str, correr=subprocess.run) -> str:
+    """Aplica el tratamiento y borra el crudo. Devuelve el error ("" si salió bien)."""
+    try:
+        r = correr(_argv_tratamiento(crudo, salida, filtro), capture_output=True, text=True, encoding="utf-8",
+                   errors="replace", timeout=300,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return f"no se pudo aplicar el tratamiento de la voz (ffmpeg): {error}"
+    if getattr(r, "returncode", 1) != 0 or not salida.is_file():
+        return "tratamiento de la voz (ffmpeg): " + ((getattr(r, "stderr", "") or "").strip() or "falló")[-400:]
+    crudo.unlink(missing_ok=True)
+    return ""
+
+
+def _crudo(salida: Path) -> Path:
+    return salida.with_name(salida.stem + ".crudo.wav")
 
 
 def _duracion_wav(ruta: Path) -> float:
@@ -526,7 +601,8 @@ def _duracion_wav(ruta: Path) -> float:
 
 
 def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subprocess.run) -> dict:
-    """Narra un texto con Piper o Kokoro: el texto entra por stdin (utf-8) y se espera el .wav de salida."""
+    """Narra un texto con Piper, Kokoro o Qwen3: el texto entra por stdin (utf-8) y se espera el .wav de salida. El
+    texto va entero, sin partirlo. Las voces con tratamiento (el narrador) pasan después por ffmpeg."""
     resultado = {"ok": False, "salida": str(salida), "duracion_s": 0.0, "segundos": 0.0, "error": ""}
     texto = str(texto or "")
     # Piper corre con cwd en su carpeta: una ruta relativa iría a parar allá (y si esa carpeta no existe, Piper
@@ -539,19 +615,28 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
     try:
         info = estado()
         voz = voz or voz_por_omision(info["voces"])
+        # El tratamiento es de la voz pedida: si el narrador cae en Kokoro Santa, Santa pasa por el mismo.
+        tratamiento = VOCES_QWEN.get(voz, {}).get("tratamiento")
         if _motor(voz) == "qwen":
+            pedida = voz
+            nombre = pedida.capitalize()
             libre = memoria_video_libre_gb()
-            respaldo = next((v for v in ("dora", "claude") if v in info["voces"]), None)
+            respaldo = next((v for v in VOCES_QWEN[voz]["respaldo"] if v in info["voces"]), None)
             if (libre is None or libre < QWEN_MEMORIA_GB) and respaldo:
                 # La tarjeta está ocupada (o no hay): la narración sale igual, con la voz rápida, y se dice.
                 resultado["aviso"] = (f"La tarjeta de video no tiene {QWEN_MEMORIA_GB:g} GB libres "
                                       f"({'sin tarjeta' if libre is None else f'{libre:g} GB'}): habló "
-                                      f"{todas_las_voces()[respaldo]['nombre']} en vez de Lola.")
+                                      f"{todas_las_voces()[respaldo]['nombre']} en vez de {nombre}"
+                                      f"{' (con el mismo tratamiento)' if tratamiento else ''}.")
                 voz = respaldo
+                if "velocidad_respaldo" in VOCES_QWEN[pedida]:
+                    velocidad = max(0.5, _numero(velocidad, "la velocidad", 0.5, 2.0)
+                                    * VOCES_QWEN[pedida]["velocidad_respaldo"])
             elif velocidad != 1.0:
-                resultado["aviso"] = "Lola (Qwen3) no cambia de velocidad: habló a su ritmo natural."
+                resultado["aviso"] = f"{nombre} (Qwen3) no cambia de velocidad: habló a su ritmo natural."
         resultado["voz"] = voz
-        argv = argv_hablar(salida, voz, velocidad, silencio_s)
+        # Con tratamiento, la voz escribe un .wav crudo al lado y ffmpeg deja el final en `salida`.
+        argv = argv_hablar(_crudo(salida) if tratamiento else salida, voz, velocidad, silencio_s)
     except (ValueError, RuntimeError) as error:
         resultado["error"] = str(error)
         return resultado
@@ -586,13 +671,19 @@ def hablar(texto, salida, voz=None, velocidad=1.0, silencio_s=0.3, correr=subpro
         resultado["segundos"] = round(time.monotonic() - inicio, 1)
         resultado["error"] = str(error)
         return resultado
-    resultado["segundos"] = round(time.monotonic() - inicio, 1)
-
     codigo = getattr(proceso, "returncode", None)
     if codigo != 0:
+        resultado["segundos"] = round(time.monotonic() - inicio, 1)
         texto_salida = f"{getattr(proceso, 'stdout', '') or ''}{getattr(proceso, 'stderr', '') or ''}".strip()
         resultado["error"] = (texto_salida or f"código {codigo}")[-800:]
         return resultado
+    if tratamiento:
+        error = _tratar(_crudo(salida_path), salida_path, tratamiento, correr)
+        if error:
+            resultado["segundos"] = round(time.monotonic() - inicio, 1)
+            resultado["error"] = error
+            return resultado
+    resultado["segundos"] = round(time.monotonic() - inicio, 1)
     resultado["duracion_s"] = _duracion_wav(salida_path)
     resultado["ok"] = salida_path.is_file()
     return resultado
@@ -609,13 +700,15 @@ def _script_qwen_al_dia(q: Path) -> None:
         pass
 
 
-def _lote_qwen(pedidos: list[dict], info: dict, silencio_s: float, correr=subprocess.run) -> bool:
-    """Lola en lote: un solo proceso y el modelo cargado UNA vez para todos los trozos (cada carga son ~20 s). True si
-    todos los archivos quedaron; si no, narrar() sigue trozo por trozo como siempre."""
+def _lote_qwen(pedidos: list[dict], info: dict, silencio_s: float, correr=subprocess.run, voz="lola") -> bool:
+    """Qwen3 en lote: un solo proceso y el modelo cargado UNA vez para todos los trozos (cada carga son ~20 s). True si
+    todos los archivos quedaron; si no, narrar() sigue trozo por trozo como siempre. Cada trozo va entero: el narrador
+    no se parte en «...» (mata la entonación)."""
     q = Path(info["qwen"]["carpeta"])
     _script_qwen_al_dia(q)
+    ref_wav, ref_txt = _referencia(q, voz)
     argv = [info["qwen"]["python"], str(q / "hablar_qwen.py"), "--modelo", str(q / "modelo"),
-            "--referencia", str(q / "voces" / "lola.wav"), "--referencia-texto", str(q / "voces" / "lola.txt"),
+            "--referencia", str(ref_wav), "--referencia-texto", str(ref_txt),
             "--silencio", f"{_numero(silencio_s, 'el silencio', 0.0, 2.0):g}", "--lote"]
     import json as _json
     try:
@@ -637,13 +730,19 @@ def narrar(trozos, carpeta_salida, voz=None, velocidad=1.0, pausa_s=0.35, correr
     hechos: set[str] = set()
     info = estado()
     elegida = voz or voz_por_omision(info["voces"])
-    if _motor(elegida) == "qwen" and len(trozos) > 1 and info.get("qwen", {}).get("instalado"):
+    if _motor(elegida) == "qwen" and len(trozos) > 1 and elegida in info["voces"]:
         libre = memoria_video_libre_gb()
         if libre is not None and libre >= QWEN_MEMORIA_GB:
-            pedidos = [{"texto": str(tr.get("texto") or ""), "salida": str((carpeta_salida / f"voz_{tr['id']}.wav").resolve())}
+            tratamiento = VOCES_QWEN[elegida].get("tratamiento")
+            finales = {str(tr["id"]): (carpeta_salida / f"voz_{tr['id']}.wav").resolve() for tr in trozos}
+            pedidos = [{"texto": str(tr.get("texto") or ""),
+                        "salida": str(_crudo(finales[str(tr["id"])]) if tratamiento else finales[str(tr["id"])])}
                        for tr in trozos if 1 <= len(str(tr.get("texto") or "")) <= 5000]
-            if len(pedidos) == len(trozos) and _lote_qwen(pedidos, info, 0.3, correr):
-                hechos = {p["salida"] for p in pedidos}
+            if len(pedidos) == len(trozos) and _lote_qwen(pedidos, info, 0.3, correr, elegida):
+                if tratamiento:
+                    hechos = {str(f) for f in finales.values() if not _tratar(_crudo(f), f, tratamiento, correr)}
+                else:
+                    hechos = {p["salida"] for p in pedidos}
     for trozo in trozos:
         tid = str(trozo["id"])
         texto = str(trozo.get("texto") or "")

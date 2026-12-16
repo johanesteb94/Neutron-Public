@@ -312,6 +312,7 @@ def _commit(repo):
             capture_output=True,
             text=True,
             check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         return resultado.stdout.strip() or "sin commit"
     except (OSError, subprocess.CalledProcessError):

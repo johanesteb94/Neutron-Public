@@ -50,7 +50,7 @@ def _de_git(repo: Path) -> list[str] | None:
         r = subprocess.run(
             ["git", "-C", str(repo), "ls-files", "-z", "--cached",
              "--others", "--exclude-standard"],
-            capture_output=True, timeout=30,
+            capture_output=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.SubprocessError):
         return None
