@@ -263,7 +263,8 @@ def test_la_config_no_trae_glm_5_3():
     assert "nvidia/z-ai/glm-5.3" not in CONFIG["opencode"]["escalera"]
     assert "nvidia/z-ai/glm-5.3" not in CONFIG["opencode"]["modelos"]
     assert "z-ai/glm-5.3" not in CONFIG["consejo"]["modelos"]
-    assert CONFIG["nvidia"]["modelo_consulta"] == "minimaxai/minimax-m3.1-flash"
+    # 2026-12-20: minimax no respondió en 90 s; la consulta pasó a nemotron-3.5-lightning (medido 6 s)
+    assert CONFIG["nvidia"]["modelo_consulta"] == "nvidia/nemotron-3.5-lightning-30b-a3b"
     assert "minimaxai/minimax-m3.1-flash" in CONFIG["consejo"]["modelos"]
 
 

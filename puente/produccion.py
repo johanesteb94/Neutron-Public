@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import aislamiento, jaula, registro
 from .config import RELEASES, WORKTREES
-from .privacidad import proyectos
+from .privacidad import carpeta_existe, proyectos
 from . import procesos
 
 ARTEFACTOS_POR_DEFECTO = "dist/*.exe; dist/*.zip; dist/*.msi"
@@ -34,6 +34,8 @@ def _conf(proyecto: str) -> dict:
     conf = proyectos().get(proyecto)
     if not conf:
         raise ValueError(f"No hay un proyecto «{proyecto}» registrado.")
+    if not carpeta_existe(conf["ruta_abs"]):
+        raise ValueError(f"La carpeta de «{proyecto}» no está en este equipo (¿disco desconectado?): {conf['ruta_abs']}")
     if not Path(conf["ruta_abs"], ".git").exists():
         raise ValueError(f"«{proyecto}» no es un repositorio git.")
     return conf

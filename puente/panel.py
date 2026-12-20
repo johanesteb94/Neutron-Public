@@ -30,6 +30,7 @@ _llamados.fijar_origen("panel")  # lo que se pida desde el panel lo pidió quien
 
 PAGINA = Path(__file__).parent / "panel" / "index.html"
 _servicios_cache: dict = {"hora": 0, "datos": []}
+_nvidia_cache: dict = {"hora": 0, "ok": False}  # es internet: cada 10 min basta (antes, cada 15 s)
 
 _trabajador: cola.Trabajador | None = None
 
@@ -105,14 +106,22 @@ def _servicios() -> list[dict]:
     datos = [
         {"nombre": "Ollama", "detalle": f"{CONFIG['ollama']['url']} · {CONFIG['ollama']['modelo_resumen']}", "ok": ollama_ok},
         _servicio_opencode(),
-        {"nombre": "NVIDIA API", "detalle": "integrate.api.nvidia.com", "ok": bool(os.environ.get("NVIDIA_API_KEY")) and
-         probar(f"{CONFIG['nvidia']['url']}/models", headers={"Authorization": f"Bearer {os.environ.get('NVIDIA_API_KEY', '')}"})},
+        {"nombre": "NVIDIA API", "detalle": "integrate.api.nvidia.com", "ok": _nvidia_ok(probar)},
         {"nombre": "DeepSeek API", "detalle": "ejecutor de código por defecto", "ok": bool(os.environ.get("DEEPSEEK_API_KEY"))},
         {"nombre": "OpenAI API", "detalle": "escalado de pago (GPT Codex)", "ok": bool(os.environ.get("OPENAI_API_KEY"))},
         {"nombre": "orq-puente MCP", "detalle": "lo arranca Claude Code en cada sesión", "ok": True},
     ]
     _servicios_cache.update(hora=time.time(), datos=datos)
     return datos
+
+
+def _nvidia_ok(probar) -> bool:
+    if not os.environ.get("NVIDIA_API_KEY"):
+        return False
+    if time.time() - _nvidia_cache["hora"] >= 600:
+        _nvidia_cache.update(hora=time.time(), ok=probar(f"{CONFIG['nvidia']['url']}/models",
+                                                         headers={"Authorization": f"Bearer {os.environ['NVIDIA_API_KEY']}"}))
+    return _nvidia_cache["ok"]
 
 
 def _servicio_opencode() -> dict:

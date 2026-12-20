@@ -63,8 +63,26 @@ def proyectos() -> dict:
     propias = rutas_de_este_equipo()
     for nombre, conf in datos.items():
         ruta = Path(ruta_propia(nombre, conf, propias) or conf.get("ruta", ""))
-        conf["ruta_abs"] = str((ruta if ruta.is_absolute() else RAIZ / ruta).resolve())
+        conf["ruta_abs"] = _absoluta(ruta if ruta.is_absolute() else RAIZ / ruta)
     return datos
+
+
+def _absoluta(ruta: Path) -> str:
+    """resolve() pregunta al disco: con la unidad desconectada (WinError 433) o sin permiso (WinError 5) se cae.
+    Sin el disco basta la ruta absoluta escrita: el proyecto sale como «no existe» y nada más se cae."""
+    try:
+        return str(ruta.resolve())
+    except OSError:
+        return os.path.abspath(ruta)
+
+
+def carpeta_existe(ruta) -> bool:
+    """¿Hay una carpeta ahí? Nunca se cae: una unidad desconectada o sin permiso cuenta como que no está
+    (Path.is_dir solo se traga algunos errores de Windows; el 433 y el 5 tumbaban el panel)."""
+    try:
+        return Path(ruta).is_dir()
+    except OSError:
+        return False
 
 
 def proyecto_de_ruta(ruta: str) -> tuple[str | None, dict]:

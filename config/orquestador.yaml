@@ -67,11 +67,7 @@ opencode:
     - nvidia/nvidia/nemotron-3-ultra-550b-a55b
     - nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
     - nvidia/nvidia/nemotron-3.5-bolt-e4b
-    - nvidia/meta/muse-glimmer-30b
-    - nvidia/openai/gpt-oss-20b
     - nvidia/minimaxai/minimax-m3.1-flash
-    - nvidia/deepseek-ai/deepseek-v4.1-flash
-    - nvidia/google/gemma-4-31b-it
     - nvidia/stepfun-ai/step-5-preview
     - nvidia/z-ai/glm-5.3-flash
     - deepseek/deepseek-v4-pro
@@ -88,8 +84,6 @@ opencode:
     - opencode/nemotron-3-ultra-free
     - opencode/nemotron-3.5-lightning-free
   lentos:               # no respondieron en 60 s en la prueba con herramientas: solo a mano
-    - nvidia/deepseek-ai/deepseek-v4.1-flash
-    - nvidia/google/gemma-4-31b-it
     - nvidia/stepfun-ai/step-5-preview
     - nvidia/z-ai/glm-5.3-flash
   sin_avance_s: 60      # el gratis que no da señales en este tiempo se corta y pasa al respaldo
@@ -220,8 +214,8 @@ auditoria:
 
 nvidia:
   url: https://integrate.api.nvidia.com/v1
-  modelo_resumen: openai/gpt-oss-20b
-  modelo_consulta: minimaxai/minimax-m3.1-flash
+  modelo_resumen: nvidia/nemotron-3.5-lightning-30b-a3b   # 2026-12-20: gpt-oss-20b salió del catálogo; medido 6 s
+  modelo_consulta: nvidia/nemotron-3.5-lightning-30b-a3b   # 12-20: minimax no respondió en 90 s
   trozo_caracteres: 60000
 
 # Si un proyecto no está en proyectos.yaml, se trata así:
@@ -229,7 +223,7 @@ privacidad_por_defecto: permite_nube
 
 # Consejo de IAs por API (puente/consejo.py): crítica en paralelo de 2-3 modelos gratis
 consejo:
-  modelos: [nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash]   # NVIDIA, gratis
+  modelos: [nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3-ultra-550b-a55b, minimaxai/minimax-m3.1-flash]   # NVIDIA, gratis (12-20: ultra degradado y minimax mudo; lightning responde)
   modelos_locales: [qwen2.5-coder:7b]                         # Ollama, para proyectos solo_local
   max_palabras: 250
 # Además de nvidia/… se pueden pedir, con el prefijo, en «modelos» o al consultar:

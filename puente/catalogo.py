@@ -21,7 +21,7 @@ PROPIOS = ("orquestador", "orq-sandbox")  # sin ellos el puente no se reconoce a
 def listar() -> dict:
     """Los proyectos con su ruta absoluta y si la carpeta existe en este equipo."""
     return {n: {k: v for k, v in c.items() if k != "ruta_abs"} |
-               {"ruta": c["ruta_abs"], "existe": Path(c["ruta_abs"]).is_dir(), "propio": n in PROPIOS}
+               {"ruta": c["ruta_abs"], "existe": priv.carpeta_existe(c["ruta_abs"]), "propio": n in PROPIOS}
             for n, c in priv.proyectos().items()}
 
 

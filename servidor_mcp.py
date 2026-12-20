@@ -1908,7 +1908,7 @@ async def video_local(accion: str = "estado", escena: str = "", salida: str = ""
             argv = v.argv_secuencia(escena, int(desde), int(hasta), cuadros, int(spp))
             Path(cuadros).mkdir(parents=True, exist_ok=True)
             r = await anyio.to_thread.run_sync(lambda: subprocess.run(
-                argv, cwd=str(v.carpeta()), capture_output=True, text=True, timeout=3600,
+                argv, cwd=str(v.carpeta()), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
             hechos = len(list(Path(cuadros).glob("f_*.png")))
             if r.returncode != 0:
@@ -1921,7 +1921,7 @@ async def video_local(accion: str = "estado", escena: str = "", salida: str = ""
                 f"arranque {r['compilar_s']} s, total {r['segundos']} s · GPU {r['gpu']}")
     if accion == "unir":
         argv = v.argv_video(Path(cuadros), salida, int(fps))
-        r = await anyio.to_thread.run_sync(lambda: subprocess.run(argv, capture_output=True, text=True, timeout=900,
+        r = await anyio.to_thread.run_sync(lambda: subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
                                                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
         ok = r.returncode == 0 and Path(salida).is_file()
         return f"Video listo: {salida} ({Path(salida).stat().st_size:,} bytes)" if ok else f"FFmpeg falló:\n{r.stderr[-800:]}"
@@ -1982,7 +1982,7 @@ async def audio_local(accion: str = "estado", destino: str = "", descripcion: st
                                   float(duracion_video) if duracion_video else None)
         except ValueError as err:
             return f"No se puede mezclar: {err}"
-        r = await anyio.to_thread.run_sync(lambda: subprocess.run(argv, capture_output=True, text=True, timeout=900,
+        r = await anyio.to_thread.run_sync(lambda: subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
                                                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
         ok = r.returncode == 0 and Path(salida).is_file()
         return f"Video con música: {salida}" if ok else f"FFmpeg falló:\n{r.stderr[-800:]}"

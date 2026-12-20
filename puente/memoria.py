@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .config import CONTEXTO, RAIZ
-from .privacidad import proyectos
+from .privacidad import carpeta_existe, proyectos
 
 MEMORIAS = Path.home() / ".claude" / "projects"
 LLEVAR = RAIZ / "memorias-claude"  # la copia que viaja con Neutron (USB) entre equipos
@@ -195,7 +195,7 @@ def sincronizar() -> list[str]:
     # Primero el de ruta más corta: un proyecto dentro de otro (orq-sandbox) usa la memoria del que lo contiene,
     # y dos copias de la misma carpeta se devolvían renglones viejos sin parar (2026-10-30).
     for nombre, conf in sorted(proyectos().items(), key=lambda p: len(p[1]["ruta_abs"])):
-        if not Path(conf["ruta_abs"]).is_dir():
+        if not carpeta_existe(conf["ruta_abs"]):
             continue
         local, llevada = carpeta_claude(conf["ruta_abs"]), LLEVAR / nombre
         if local in vistas:

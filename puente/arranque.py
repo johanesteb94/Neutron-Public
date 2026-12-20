@@ -15,6 +15,8 @@ from .config import CONFIG, DATOS
 
 logging.basicConfig(filename=DATOS / "arranque.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
+for _ruidoso in ("httpx", "httpcore"):  # cada petición en INFO llenó arranque.log (12 MB, 118 mil renglones)
+    logging.getLogger(_ruidoso).setLevel(logging.WARNING)
 
 
 _parar = threading.Event()  # la app se está cerrando: el vigilante no debe relanzar lo que se acaba de apagar

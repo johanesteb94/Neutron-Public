@@ -96,17 +96,23 @@ def nvidia_chat(prompt: str, modelo: str = "", sistema: str = "", tiempo_max: fl
     intentos = [modelo or c["modelo_consulta"]]
     if intentos[0] != c["modelo_consulta"]:
         intentos.append(c["modelo_consulta"])
+    fallos = []
     for m in intentos:
         cuerpo = {"model": m, "messages": mensajes, "temperature": 0.2, "max_tokens": 6000}
         if m.startswith("openai/gpt-oss"):
             cuerpo["reasoning_effort"] = "low"  # medido: la mitad de tiempo, mismo resumen
-        r = httpx.post(f"{c['url']}/chat/completions", timeout=tiempo_max,
-                       headers={"Authorization": f"Bearer {llave}"}, json=cuerpo)
-        r.raise_for_status()
+        try:
+            r = httpx.post(f"{c['url']}/chat/completions", timeout=tiempo_max,
+                           headers={"Authorization": f"Bearer {llave}"}, json=cuerpo)
+            r.raise_for_status()
+        except httpx.HTTPError as e:  # 2026-12-20: un modelo «DEGRADED» (400) cortaba sin probar el siguiente
+            fallos.append(f"{m}: {type(e).__name__}")
+            continue
         texto = (r.json()["choices"][0]["message"].get("content") or "").strip()
         if texto:
             return texto
-    raise RuntimeError(f"NVIDIA devolvió una respuesta vacía ({', '.join(intentos)}). Prueba con Ollama.")
+        fallos.append(f"{m}: respuesta vacía")
+    raise RuntimeError(f"NVIDIA no respondió ({'; '.join(fallos)}). Prueba con Ollama.")
 
 
 def trocear(texto: str, max_caracteres: int) -> list[str]:
