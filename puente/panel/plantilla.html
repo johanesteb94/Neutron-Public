@@ -63,7 +63,6 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
       </div>
       <div class="grid2" style="margin-bottom:14px">
         <div class="card" id="usanCard"><div class="card-head"><h3>IAs conectadas a Neutron</h3><span class="sub">por MCP · últimos 30 días</span></div><div class="service-list" id="usan"><div class="empty">Cargando…</div></div></div>
-        <div class="card" id="repoCard" hidden><div class="card-head"><div><h3>Tu repositorio público</h3><span class="sub" id="repoFecha"></span></div><div class="head-actions"><button class="btn" type="button" id="repoTomar" title="Pregunta a GitHub ahora; solo lee">Actualizar</button></div></div><div class="service-list" id="repo"></div></div>
       </div>
       <div class="card oficina-card" id="oficinaCard">
         <div class="card-head"><div><h3>La oficinita</h3><span class="sub">tus ayudantes pequeños trabajando en este equipo · toca a uno para saber qué hace</span></div>
@@ -1178,21 +1177,6 @@ function pintarUsan(){
     return `<div class="service"><div class="service-info"><strong>${esc(c.etiqueta)}</strong><small>${c.veces?`${c.veces} llamada${c.veces===1?"":"s"}`:"todavía no ha usado ninguna herramienta"} · última señal ${esc(ult)}</small></div><span class="pill"><span class="dot ${c.conectadas?"green":""}"></span>${c.conectadas?(c.conectadas===1?"Conectada":`${c.conectadas} sesiones`):"Sin conexión"}</span></div>`}).join("")
     :`<div class="empty">Ninguna IA se ha conectado todavía. En Doctor puedes conectar Claude Code, OpenCode y Codex.</div>`;
 }
-// El repositorio público (GET /api/repositorio): solo si está configurado en equipo.yaml
-function pintarRepo(r){
-  $("repoCard").hidden=!r.repo;if(!r.repo)return;
-  $("repoFecha").textContent=r.repo+(r.fecha?` · medido ${r.fecha.slice(0,16).replace("T"," ")}`:"");
-  if(!r.fecha){$("repo").innerHTML=`<div class="empty">Aún no hay medidas. Pulsa «Actualizar».</div>`;return}
-  const mas=k=>{const n=r.cambio[k];return n?` (${n>0?"+":""}${n} desde el ${r.antes.slice(0,10)})`:""};
-  const fila=(t,s,v)=>`<div class="service"><div class="service-info"><strong>${esc(t)}</strong><small>${esc(s)}</small></div><strong>${esc(v)}</strong></div>`;
-  const trafico=(k,t)=>r[k]?fila(t,`${r[k].unicos14??"—"} únicos en 14 días · ${r[k].acumulado} desde el ${r[k].desde}`,r[k].dias14??"—"):"";
-  $("repo").innerHTML=fila("Descargas del instalador",r.versiones.slice(0,4).map(v=>`${v.tag}: ${v.instalador}`).join(" · ")+mas("instalador"),r.instalador)
-    +trafico("visitas","Visitas")+trafico("clones","Clones")
-    +fila("Estrellas y forks",(mas("estrellas")||" sin cambio en estrellas").trim(),`${r.estrellas} · ${r.forks}`)
-    +(r.visitas?"":`<div class="sub">Las visitas y los clones los da GitHub solo con «gh» instalado y tu sesión abierta.</div>`);
-}
-async function cargarRepo(){try{const r=await fetch("/api/repositorio",{headers:{"X-Orq":"1"}});if(r.ok)pintarRepo(await r.json())}catch(e){/* sin el panel no hay qué pintar */}}
-$("repoTomar").onclick=async()=>{const b=$("repoTomar");b.disabled=true;b.textContent="Midiendo…";try{pintarRepo(await post("/api/repositorio/tomar"));toast("Medidas al día")}catch(e){toast("No se pudo: "+e.message)}b.disabled=false;b.textContent="Actualizar"};
 async function cargarSalud(){
   try{
     const m=await (await fetch("/api/salud",{headers:{"X-Orq":"1"}})).json();
@@ -1479,7 +1463,7 @@ $("elegirEstilo").value=document.documentElement.dataset.estilo||"clasico";
 $("elegirEstilo").onchange=e=>{const v=e.target.value;if(v==="8bit"||v==="denso")document.documentElement.dataset.estilo=v;else delete document.documentElement.dataset.estilo;try{localStorage.setItem("neutron.estilo",v)}catch{}};
 // Navegación y ciclo
 const titulos={primeros:["Primeros pasos","Qué puede hacer Neutron por ti y cómo dejarlo listo, sin saber programar."],tablero:["Tablero de trabajo","Lo que falta, quién lo toma y qué se hizo: Claude, OpenCode y tú parten de aquí."],resumen:["Resumen del sistema","Fases, servicios y números del día."],ahora:["Ahora","Qué está haciendo cada ejecutor y qué le devuelve a Claude."],aprobar:["Por aprobar","Decisiones que son del dueño."],pedir:["Pedir a Neutron","Una idea, una pregunta sobre tu proyecto o un desarrollo: lo hace Neutron y lo revisas con Claude."],ejecuciones:["Ejecuciones","Historial: quién resolvió cada tarea y cuánto costó."],mirar:["Mirar a la IA local","Ver en vivo qué busca, qué lee y qué subraya la IA local cuando investiga."],estudio:["Estudio","Los videos, la música y las imágenes que hizo Neutron: escúchalos, ábrelos en VLC o pide un cambio."],android:["Android","Tu entorno para apps de Android: la Android CLI, el SDK y tus teléfonos conectados."],laboratorio:["Laboratorio","Ver lo que resolvió la IA, correrlo y, si no sirve, reintentarlo."],agentes:["Agentes y modelos","Acierto por ejecutor y política de escalado."],proyectos:["Proyectos","Registro, privacidad y gasto del mes."],asesores:["Asesores","Consultas a ChatGPT y otra IA web con la decisión de Claude."],memoria:["Memoria","Lo que Claude recuerda de cada proyecto, para verlo o cargarlo como punto de partida."],doctor:["Doctor","Qué le falta a este equipo para que Neutron funcione, y cómo arreglarlo."],ayuda:["¿Cómo usarlo?","Cuatro pasos para pedir, probar y llevar el resultado a tu proyecto."]};
-function ir(tab){if(!titulos[tab])tab="resumen";document.body.dataset.pestana=tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===tab));$("pageTitle").textContent=titulos[tab][0];$("pageDesc").textContent=titulos[tab][1];if(tab==="memoria"&&!MEM.length)cargarMemoria();if(tab==="memoria")cargarEncuentro();if(tab==="laboratorio")refrescarLab();if(tab==="estudio"){const m=$("estudioMarco");m.src="/estudio?t="+Date.now()}if(tab==="android"){const m=$("androidMarco");m.src="/android?t="+Date.now()}if(tab==="mirar"){const m=$("mirarMarco");if(!m.src)m.src="/mirar"}if(tab==="doctor"){cargarDoctor();cargarLlaves()}if(tab==="agentes"){cargarGasto();cargarAgentes()}if(tab==="resumen"){cargarEquipo();cargarRepo();cargarSalud();cargarVigilantes()}if(tab==="pedir")cargarEncargos();if(tab==="primeros")cargarPrimeros();try{localStorage.setItem("orq-tab",tab)}catch{}}
+function ir(tab){if(!titulos[tab])tab="resumen";document.body.dataset.pestana=tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===tab));$("pageTitle").textContent=titulos[tab][0];$("pageDesc").textContent=titulos[tab][1];if(tab==="memoria"&&!MEM.length)cargarMemoria();if(tab==="memoria")cargarEncuentro();if(tab==="laboratorio")refrescarLab();if(tab==="estudio"){const m=$("estudioMarco");m.src="/estudio?t="+Date.now()}if(tab==="android"){const m=$("androidMarco");m.src="/android?t="+Date.now()}if(tab==="mirar"){const m=$("mirarMarco");if(!m.src)m.src="/mirar"}if(tab==="doctor"){cargarDoctor();cargarLlaves()}if(tab==="agentes"){cargarGasto();cargarAgentes()}if(tab==="resumen"){cargarEquipo();window.cargarRepo?.();cargarSalud();cargarVigilantes()}if(tab==="pedir")cargarEncargos();if(tab==="primeros")cargarPrimeros();try{localStorage.setItem("orq-tab",tab)}catch{}}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{history.replaceState(null,"","#"+b.dataset.tab);ir(b.dataset.tab)}));
 // Primeros pasos (2026-12-01): para quien no programa. Lee el estado real (OpenCode y las llaves), no lo supone.
 async function cargarPrimeros(){

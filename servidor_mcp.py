@@ -1064,19 +1064,6 @@ async def llamados_recientes(limite: int = 20, uso_dias: int = 0) -> str:
     return await anyio.to_thread.run_sync(lambda: llamados.texto(llamados.recientes(limite)))
 
 
-@herramienta
-async def estadisticas_publicas(tomar_ahora: bool = False) -> str:
-    """Estadísticas del repositorio público de Neutron: descargas del instalador por release, estrellas, forks y, con
-    el GitHub CLI con sesión, visitas, clones y de dónde llegan. La app guarda una toma por semana sola (repo en
-    equipo.yaml: estadisticas_publicas.repo); con tomar_ahora=True guarda una ahora. Muestra la última y cuánto
-    cambió desde la anterior. Solo lee GitHub."""
-    from puente import estadisticas_publicas as ep
-
-    def hacer():
-        if tomar_ahora:
-            ep.guardar(ep.tomar())
-        return ep.texto()
-    return await anyio.to_thread.run_sync(hacer)
 
 
 @herramienta

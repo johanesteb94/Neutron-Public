@@ -77,10 +77,17 @@ CARPETAS_INTERNAS = {"publicacion", "historial", "Modelo", ".claude", "mis-proye
 # Rutas que tampoco van: el disco del encuentro (dos equipos de una misma persona) y .env.ejemplo (setup.ps1 crea el
 # .env solo; las llaves se ponen en el panel). proyectos.yaml lo crea Neutron desde proyectos.ejemplo.yaml.
 RUTAS_INTERNAS = ("plantillas/encuentro/", "Sincronizar.bat", ".env.ejemplo",
+                  # 2026-12-22, decisión del dueño: el seguimiento de su repositorio es solo de su versión.
+                  "puente/estadisticas_publicas.py", "puente/rutas/repositorio.py", "tests/test_estadisticas_publicas.py", "scripts/instalador_publico.ps1",
                   # Pruebas de los documentos internos que no van (directorio/ y obras/).
                   "tests/test_directorio_neutron.py", "tests/test_obra_ayuda.py")
 # Lo que la copia pública trae aparte de los archivos versionados (README con GIF, imágenes): publicacion/plantilla/medios.
 MEDIOS = "medios"
+
+# Lo que solo lleva la versión del dueño dentro de un archivo que sí se publica: un bloque entre líneas con
+# la marca más «inicio» y la marca más «fin», o una línea suelta con la marca más «linea».
+MARCA = "solo-" + "privado:"
+CON_MARCAS = {".py", ".html", ".md"}
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # Una o dos barras: dentro del código Python las rutas van escapadas; con una sola barra
@@ -113,6 +120,22 @@ def _borrar(destino: Path) -> None:
     shutil.rmtree(destino, onerror=reintentar)
 
 
+def sin_lo_privado(texto: str, nombre: str = "") -> str:
+    """Quita los bloques y líneas marcados. Una marca sin cerrar es un error: no se publica a medias."""
+    salida, dentro = [], False
+    for linea in texto.splitlines(keepends=True):
+        if MARCA + "inicio" in linea or MARCA + "fin" in linea:
+            abre = MARCA + "inicio" in linea
+            if abre == dentro:
+                raise ValueError(f"{nombre}: marca «{MARCA}» sin su pareja")
+            dentro = abre
+        elif not dentro and MARCA + "linea" not in linea:
+            salida.append(linea)
+    if dentro:
+        raise ValueError(f"{nombre}: falta «{MARCA}fin»")
+    return "".join(salida)
+
+
 def _copiar(destino: Path) -> None:
     for rel in _git_ls_files():
         if not rel.parts:
@@ -129,6 +152,10 @@ def _copiar(destino: Path) -> None:
         final = destino / rel
         final.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RAIZ / rel, final)
+        if rel.suffix.lower() in CON_MARCAS:
+            datos = final.read_bytes()
+            if MARCA.encode() in datos:
+                final.write_bytes(sin_lo_privado(datos.decode("utf-8"), rel.as_posix()).encode("utf-8"))
     if (PLANTILLA / MEDIOS).is_dir():
         shutil.copytree(PLANTILLA / MEDIOS, destino / MEDIOS)
     for nombre in DOCS:

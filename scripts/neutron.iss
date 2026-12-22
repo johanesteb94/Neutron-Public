@@ -58,7 +58,7 @@ Source: "..\dist\Neutron\plantillas\*";    DestDir: "{app}\plantillas"; Flags: i
 Source: "..\dist\Neutron\skill\*";         DestDir: "{app}\skill"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Herramientas que viajan dentro del instalador (2026-11-17): HVE para el video local. Colibri no (unos 20 GB).
 Source: "..\dist\Neutron\herramientas\*";  DestDir: "{app}\herramientas"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\Neutron\.env.ejemplo";    DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\Neutron\.env.ejemplo";    DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\dist\Neutron\LICENSE";         DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\Guia de Neutron.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\Neutron\VERSION.txt";     DestDir: "{app}"; Flags: ignoreversion

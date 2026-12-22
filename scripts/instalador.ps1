@@ -9,9 +9,11 @@ Arma el instalador de Neutron: dist\entregas\NeutronSetup-<versión>.exe (el due
 
 Instalar: doble clic en NeutronSetup-<versión>.exe en cada equipo (no pide administrador). La primera vez que se
 abre trae de OneDrive («Neutron memorias») las llaves, las memorias, el tablero y el historial (puente\nube.py).
+-Publico: el que se reparte. Se corre DENTRO de la copia pública (..\Neutron-publico), con el .venv de esta carpeta
+enlazado ahí: así el .exe sale de ese código, sin lo marcado «solo-privado» (2026-12-22).
 Actualizar: el instalador nuevo encima; conserva datos, proyectos.yaml, .env y equipo.yaml.
 #>
-param([switch]$SinVideo)
+param([switch]$SinVideo, [switch]$Publico)
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path $PSScriptRoot -Parent
 Set-Location $raiz
@@ -100,7 +102,7 @@ $salida = Join-Path $raiz "dist\entregas\NeutronSetup-$version.exe"
 # Un solo archivo; quedan los dos más recientes.
 $bases = @($env:OneDriveCommercial, $env:OneDrive, $env:OneDriveConsumer) + @(Get-ChildItem $env:USERPROFILE -Directory -Filter "OneDrive*" -ErrorAction SilentlyContinue | ForEach-Object FullName)
 $memorias = $bases | Where-Object { $_ -and (Test-Path (Join-Path $_ "Neutron memorias")) } | Select-Object -First 1
-if ($memorias) {
+if ($memorias -and -not $Publico) {   # el público no pisa el instalador del dueño en su OneDrive
     $carpetaOD = Join-Path $memorias "Neutron memorias\instalador"
     New-Item -ItemType Directory -Force -Path $carpetaOD | Out-Null
     Copy-Item $salida (Join-Path $carpetaOD (Split-Path $salida -Leaf)) -Force

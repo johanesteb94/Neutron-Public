@@ -51,6 +51,7 @@ function Probar($carpeta) {
 if ($Repartir) {
     # opencode: su opencode.json (proveedores por el broker). Sin él, el .exe instalado no arrancaba (2026-11-07).
     foreach ($cosa in "config", "opencode", "plantillas", "skill", ".env.ejemplo", "LICENSE") {
+        if ($cosa -eq ".env.ejemplo" -and -not (Test-Path (Join-Path $raiz $cosa))) { continue }  # la copia pública no lo trae
         Copy-Item (Join-Path $raiz $cosa) $dist -Recurse -Force
     }
     # El proyectos.yaml del dueño no se copia: llevaría sus rutas y su privacidad.

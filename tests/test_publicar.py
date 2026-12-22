@@ -245,3 +245,14 @@ def test_en_un_wav_se_revisa_lo_que_no_son_muestras():
     assert "AnaPerez" in publicar._texto_wav(wav(muestras, nota))
     assert "AnaPerez" in publicar._texto_wav(wav(muestras) + b"AnaPerez")
     assert "AnaPerez" in publicar._texto_wav(b"no es un wav AnaPerez")
+
+
+def test_lo_solo_privado_no_sale_en_la_copia():
+    m = publicar.MARCA
+    texto = f"a\n# {m}inicio\nsecreto\n# {m}fin\nb\nc  # {m}linea\nd\n"
+    assert publicar.sin_lo_privado(texto) == "a\nb\nd\n"
+    for malo in (f"# {m}inicio\n", f"# {m}fin\n", f"# {m}inicio\n# {m}inicio\n# {m}fin\n"):
+        with pytest.raises(ValueError):
+            publicar.sin_lo_privado(malo)
+
+
