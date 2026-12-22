@@ -158,6 +158,14 @@ def test_diccionario_y_calidad(tmp_path):
                      "hechos_mencion", "Sede donde se atendió"):
         assert esperado in diccionario
 
+    # La guía de Power BI: las relaciones uno-a-varios, el aviso del abanico y, si hay pesos, el del promedio.
+    assert "Relaciones para Power BI" in diccionario
+    assert "`dim_pregunta[pregunta_id]` 1 → N `hechos_respuesta[pregunta_id]`" in diccionario
+    assert "`dim_sede[sede_id]` 1 → N `hechos_respuesta[sede_id]`" in diccionario
+    assert "`dim_categoria[categoria]` 1 → N `hechos_mencion[categoria]`" in diccionario
+    assert "Cuidado con el abanico" in diccionario and "infla el número" in diccionario
+    assert "promedio ponderado" in diccionario
+
     calidad = (tmp_path / "calidad.md").read_text(encoding="utf-8")
     assert "Límites" in calidad
     assert "Correlación no es causa" in calidad

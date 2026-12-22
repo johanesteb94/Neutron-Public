@@ -158,6 +158,13 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <div id="labChecks"></div>
         <p class="sub" style="margin-top:10px">“Funciona” no es lo mismo que “sirve”. Eso lo decides tú usándolo.</p>
       </div>
+      <div class="card" style="margin-top:14px" id="labSeguridadCard">
+        <div class="card-head"><h3>Prueba de seguridad <span class="tag warn">beta</span></h3><span class="sub">Neutron ataca una copia de tu app, antes de que la use la gente</span></div>
+        <div class="notice warn" style="margin-bottom:10px">⚠ <b>En beta: aún en pruebas.</b> Puede dejar pasar fallas o marcar de más. Úsala como una ayuda, bajo tu propio riesgo, no como un certificado de que tu app es segura. Es para tu propio software, nunca para atacar sistemas de otros.</div>
+        <div class="head-actions" style="margin-bottom:10px"><button class="btn" id="labSeguridad">Probar seguridad</button><label class="sub casilla" title="Además de consultar, prueba los formularios. Pueden escribir en una base de datos que esté fuera de la copia."><input type="checkbox" id="labSegCompleto"> probar formularios</label><button class="btn" id="labSegParar" hidden>Detener</button></div>
+        <p class="sub">🔒 Todo en una copia desechable, encerrada y sin internet. No reemplaza una revisión profesional ni mira la lógica de tu negocio: busca fallas de software (inyección, XSS, archivos que se filtran).</p>
+        <div id="labSeguridadEstado"></div>
+      </div>
       <div class="card" style="margin-top:14px" id="labCambioCard">
         <div class="card-head"><h3>¿Qué te parece?</h3><span class="sub">Tu opinión se convierte en la próxima tarea</span></div>
         <label class="sub" for="labCambio">Pide un cambio en palabras normales</label>
@@ -968,7 +975,8 @@ async function refrescarLab(){
   if(t.corridas[0]?.estado==="corriendo")document.querySelectorAll("#labCorridas .corrida")[0].scrollTop=1e6;
   fijar("labBitacora",t.eventos.map(e=>e.hora+"  "+e.texto).join("\n")||"—");
   $("labSalaCard").hidden=info||!t.directorio;$("labComprobarCard").hidden=info||!t.directorio;$("labCambioCard").hidden=info||!codigo;$("labPedirCambio").hidden=t.estado==="en_curso";
-  pintarSala();pintarChecks();
+  $("labSeguridadCard").hidden=info||!t.directorio;
+  pintarSala();pintarChecks();if(nueva)segPrueba=null;cargarSeguridad();
 }
 $("labTarea").onchange=()=>{labId=+$("labTarea").value;refrescarLab()};
 $("labCorrer").onsubmit=async ev=>{ev.preventDefault();try{await post(`/api/tareas/${labId}/correr`,{comando:$("labComando").value,red:$("labRed").checked});$("labRed").checked=false;toast("Corriendo: la salida aparece abajo, en vivo.");setTimeout(refrescarLab,700)}catch(e){toast("No se pudo: "+e.message)}};
@@ -1350,7 +1358,7 @@ $("docRevisar").onclick=()=>cargarDoctor();$("docLlaves").onclick=()=>cargarDoct
 $("docCopiar").onclick=async()=>{if(!DOC)await cargarDoctor();try{await navigator.clipboard.writeText(DOC.informe);toast("Diagnóstico copiado: sin llaves, contraseñas ni tu carpeta personal.")}catch{toast("No se pudo copiar")}};
 setTimeout(()=>{if(!DOC)cargarDoctor()},3000);  // para el número de errores en el menú
 // — Modo experto: sala de pruebas, comprobaciones, «¿Qué te parece?», consejo y parar todo —
-let labSala=null,labChecks=null,consejoRespuestas=[],consejoTarea=null,labProyecto=null;
+let labSala=null,labChecks=null,consejoRespuestas=[],consejoTarea=null,labProyecto=null,segPrueba=null,segReloj=null;
 $("pararTodo").onclick=async()=>{if(!confirm("¿Parar todo?\n\nSe pausa lo que corre y lo que espera en la fila. Nada se borra: queda pausado y puedes retomarlo."))return;try{const r=await post("/api/experto/parar_todo");toast(`Paradas ${r.paradas} tarea(s): quedan pausadas.`);cargar()}catch(e){toast("No se pudo: "+e.message)}};
 async function cargarHoy(){
   try{const h=await (await fetch("/api/experto/hoy")).json();
@@ -1415,6 +1423,38 @@ async function arranqueComando(){
   await abrirSala();
 }
 $("labComprobar").onclick=async()=>{try{labChecks=await post(`/api/experto/tareas/${labId}/comprobar`);pintarChecks();toast("Comprobado.")}catch(e){toast("No se pudo: "+e.message)}};
+const sevSeg={alta:["bad","grave"],media:["warn","media"],baja:["",""]};
+function vistaSeguridad(e){
+  if(e.estado==="corriendo"){
+    const paso=(e.pasos||[]).slice(-1)[0]||"preparando…";
+    return `<div class="donde"><span>⏳ Probando… <span class="sub">${esc(paso)}</span></span></div>`;
+  }
+  if(e.estado==="error")return `<p class="sub bad">No se pudo: ${esc(e.motivo||"")}</p>`;
+  const r=e.informe;if(!r)return `<p class="sub">Aún no la has probado. El botón levanta una copia y le manda datos de prueba; tarda uno o dos minutos.</p>`;
+  const si=r.hallazgos.filter(h=>h.estado==="confirmada"),dudas=r.hallazgos.filter(h=>h.estado!=="confirmada");
+  const grave=si.some(h=>h.severidad==="alta");
+  const cab=`<div class="notice ${grave?"bad":si.length?"warn":"ok"}" style="margin-bottom:10px"><b>${esc(e.cabeza||"")}</b>${r.vigente?"":" <span class='sub'>(el código cambió desde esta prueba: vuelve a probar)</span>"}<div class="sub">${r.fecha} · ${r.paginas} página(s) · ${r.entradas_probadas} entrada(s) · ${r.peticiones} petición(es) · ${r.segundos} s</div></div>`;
+  const tarj=h=>`<div class="detail" style="margin-bottom:8px"><div class="card-head" style="margin:0"><span class="tag ${sevSeg[h.severidad][0]}">${sevSeg[h.severidad][1]||h.severidad}</span><b style="flex:1">${esc(h.titulo)}</b><code class="sub">${esc(h.donde)}</code></div><div style="padding:8px 2px 0"><p class="sub">Prueba: ${esc(h.prueba)}</p><p class="sub">Qué puede pasar: ${esc(h.por_que)}</p><p class="sub">Arreglo: ${esc(h.arreglo)}</p>${h.repetir?`<p class="sub">Para repetirla: <code>${esc(h.repetir)}</code></p>`:""}</div></div>`;
+  let html=cab;
+  if(si.length)html+=`<h4>Demostradas</h4>`+si.map(tarj).join("");
+  if(dudas.length)html+=`<h4>Por revisar <span class="sub">(hay una señal, no una prueba)</span></h4>`+dudas.map(tarj).join("");
+  if(e.limites&&e.limites.length)html+=`<div class="notice" style="margin-top:10px"><b>Lo que no se probó</b><ul class="sub" style="margin:6px 0 0 16px">${e.limites.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return html;
+}
+async function cargarSeguridad(){
+  if($("labSeguridadCard").hidden){clearInterval(segReloj);segReloj=null;return}
+  try{segPrueba=await (await fetch(`/api/experto/tareas/${labId}/seguridad`)).json();}catch(e){return}
+  fijar("labSeguridadEstado",vistaSeguridad(segPrueba),true);
+  const corriendo=segPrueba.estado==="corriendo";
+  $("labSeguridad").disabled=corriendo;$("labSegParar").hidden=!corriendo;
+  if(corriendo&&!segReloj)segReloj=setInterval(cargarSeguridad,1500);
+  if(!corriendo&&segReloj){clearInterval(segReloj);segReloj=null}
+}
+$("labSeguridad").onclick=async()=>{
+  try{await post(`/api/experto/tareas/${labId}/seguridad`,{completo:$("labSegCompleto").checked});toast("Probando la seguridad… puede tardar uno o dos minutos.");cargarSeguridad();}
+  catch(e){toast("No se pudo: "+e.message)}
+};
+$("labSegParar").onclick=async()=>{try{await post(`/api/experto/tareas/${labId}/seguridad/parar`);cargarSeguridad()}catch(e){toast("No se pudo: "+e.message)}};
 $("labPedirCambio").onclick=async()=>{const texto=$("labCambio").value.trim();if(!texto)return toast("Escribe el cambio en palabras normales.");try{const r=await post(`/api/experto/tareas/${labId}/cambio`,{texto});toast(`Pedido el cambio como tarea #${r.tarea_id}.`);$("labCambio").value="";await cargar()}catch(e){toast("No se pudo: "+e.message)}};
 $("labEnviarRevision").onclick=async()=>{const texto=$("labCambio").value.trim();try{await post(`/api/experto/tareas/${labId}/revision`,{texto});toast("Enviado a revisión: Claude lo verá en sus pendientes.");$("labCambio").value=""}catch(e){toast("No se pudo: "+e.message)}};
 function pintarConsejo(){

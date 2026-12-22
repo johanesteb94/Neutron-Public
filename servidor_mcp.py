@@ -16,6 +16,7 @@ import httpx
 from mcp.server.mcpserver import Context, MCPServer
 
 from puente import artefactos, auditoria, buscar, catalogo, cola, consejo, directorio, guia, laboratorio, llamados, memoria, modelos, opencode, produccion, registro, revisor_web, tablero, web
+from puente import ataque as ataque_mod
 from puente import doctor as doctor_mod
 from puente import clientes, perfil, rumbo, skills_tarea
 from puente.config import BANDEJA, CONFIG, DATOS, RAIZ
@@ -430,6 +431,54 @@ async def probar_tarea(tarea_id: int, comando: str = "") -> str:
     código: si pasa, basta con revisar el diff; si falla, la salida dice dónde mirar."""
     v = await anyio.to_thread.run_sync(laboratorio.correr, tarea_id, comando)
     return f"`{v['comando']}`: {v['estado'].upper()} (código {v['codigo']}, {v['segundos']} s)\n{v['salida'][-4000:]}"
+
+
+def _prueba_seguridad(tarea: int, proyecto: str, completo: bool) -> str:
+    con = registro.conectar()
+    if tarea:
+        t = registro.tarea(con, tarea)
+        if not t:
+            return f"No encuentro la tarea {tarea}."
+        carpeta = t.get("directorio")
+        if not carpeta or not Path(carpeta).is_dir():
+            return f"La tarea {tarea} no tiene una carpeta donde probar la app."
+        nombre = exigir_para_cliente(t.get("proyecto") or "", t.get("repo") or carpeta)
+        perfil, clave = laboratorio.perfil(t.get("proyecto") or ""), f"tarea-{tarea}"
+        arte = [{"archivo": a} for a in ()]  # los HTML los detecta la sala por el perfil
+    else:
+        conf = proyectos().get(proyecto)
+        if not conf:
+            return f"No conozco el proyecto «{proyecto}». Pásame una tarea o un proyecto registrado."
+        carpeta = conf["ruta_abs"]
+        nombre = exigir_para_cliente(proyecto, carpeta)
+        perfil, clave, arte = conf, f"proyecto-{ataque_mod._seguro(proyecto)}", []
+    r = ataque_mod.atacar(carpeta, perfil=perfil, artefactos=arte, completo=completo, clave=clave,
+                          avisar=lambda t: registro.evento(con, tarea, t) if tarea else None)
+    texto = ataque_mod.informe(r, Path(carpeta).name)
+    if tarea:
+        artefactos.guardar_de_neutron(tarea, "prueba_seguridad.md", texto, con=con)
+    return f"[{nombre}]\n{texto[:12_000]}"
+
+
+@herramienta
+async def prueba_seguridad(tarea: int = 0, proyecto: str = "", completo: bool = False) -> str:
+    """[BETA, en pruebas: es una ayuda, no un certificado de que la app es segura; puede dejar pasar fallas o marcar de
+    más. Úsala bajo tu propio riesgo y, para algo serio, con una revisión profesional.]
+    Prueba de seguridad LOCAL de una app ANTES de que la use la gente (idea de Strix, hecha a la medida: sin Docker,
+    sin modelo y sin gastar cupo). Sobre una COPIA desechable, encerrada y sin internet, Neutron enciende la app y le
+    manda datos inofensivos para DEMOSTRAR fallas de software: inyección SQL, XSS, ejecución de comandos o de
+    plantillas, lectura de archivos, SSRF, archivos expuestos, cabeceras y cookies. Cada hallazgo queda «demostrado»
+    (con cómo repetirlo) o «por revisar» (hay una señal, no una prueba). Es para el software de una app propia, no para
+    atacar sistemas de terceros. Da una tarea (su carpeta) o un 'proyecto' registrado. Por defecto solo consulta (GET);
+    'completo=True' también prueba formularios (POST), que pueden escribir en una base fuera de la copia. Solo habla con
+    127.0.0.1 y, si el puerto ya está ocupado, no hace nada (sería tu app de verdad con tus datos). No reemplaza una
+    auditoría profesional ni juzga la lógica del negocio."""
+    if not tarea and not proyecto.strip():
+        return "Dime la tarea (su carpeta) o el proyecto registrado cuya app quieres probar."
+    try:
+        return await anyio.to_thread.run_sync(_prueba_seguridad, tarea, proyecto.strip(), completo)
+    except (ValueError, ErrorPrivacidad) as e:
+        return str(e)
 
 
 @herramienta

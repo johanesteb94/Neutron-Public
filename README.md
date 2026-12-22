@@ -146,6 +146,14 @@ Sirve para cualquier IA o programa que corra comandos.
 - **Lo privado no sale.** En **Proyectos**, marca un proyecto «solo en este equipo» y nada de él va a internet.
 - **Antes de traer algo**, un solo veredicto: «Puedes traerlo», «Revisa esto antes» o «No lo traigas».
 - **Si algo se dañó**, en **Proyectos** está «Volver a la versión anterior»: lo deshace y recuerda qué falló.
+- **🛡 Prueba de seguridad de tu app (BETA).** Antes de que la use la gente, Neutron enciende una copia de tu app,
+  encerrada y sin internet, y le manda datos de prueba para encontrar fallas comunes (inyección SQL, XSS, archivos
+  que se filtran). Cada hallazgo dice cómo repetirlo y cómo arreglarlo.
+
+> ⚠ **La prueba de seguridad está en beta y en pruebas: úsala bajo tu propio riesgo.** Es una ayuda para dar más
+> rigor a lo que construyes, no un certificado de que tu app es segura: puede dejar pasar fallas o marcar de más, y
+> no reemplaza una revisión profesional. **Es solo para tu propio software**, corriendo en tu equipo: nunca para
+> probar sistemas de otras personas.
 
 ![La oficinita de Neutron: los ayudantes trabajando](medios/oficinita.gif)
 
@@ -189,3 +197,8 @@ plain words; it splits the work across several AIs (free ones first), builds it 
 tests it in a sandbox and shows it to you. Nothing reaches your project until you approve it. After installing, open
 your AI and say «Neutron, what can you do?». Windows 10/11. Download the installer from
 [Releases](https://github.com/johanesteb94/Neutron-Public/releases/latest).
+
+> ⚠ **The app security test (`prueba_seguridad`) is in BETA and still being tested: use it at your own risk.** It
+> runs a disposable, offline copy of *your own* app and sends harmless test inputs to find common flaws (SQL
+> injection, XSS, leaked files). It helps, but it is not a guarantee your app is safe and does not replace a
+> professional review. Only for your own software, never for other people's systems.

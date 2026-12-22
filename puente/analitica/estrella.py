@@ -412,6 +412,44 @@ def _escribir_sqlite(con, destino: Path, tablas) -> str:
     return str(ruta)
 
 
+def _relaciones_md(con, dims, tablas) -> list[str]:
+    """Las relaciones del modelo para Power BI, en palabras: qué columna de cada tabla de hechos apunta a qué
+    dimensión, y el aviso del abanico (uno-a-varios) que haría que una medida se cuente de más. Determinista: sale
+    de las columnas reales de cada tabla, no de un modelo. Evita el error clásico de una cifra mal sumada en Power
+    BI (idea tomada de Auto Ontology: las uniones y la medida, revisadas antes de dar el número)."""
+    # id de cada dimensión → su tabla (las fijas, más una por cada columna con rol dimensión).
+    a_dim = {"pregunta_id": "dim_pregunta", "categoria": "dim_categoria"}
+    a_dim.update({id_col: tabla for _col, tabla, id_col, _tp in dims})
+    hechos = [t for t in tablas if not t.startswith("dim_") and t != "dim_pregunta"]
+    lineas = ["## Relaciones para Power BI", "",
+              "Al importar, Power BI suele detectar estas uniones por el nombre de la columna; revisa que queden "
+              "así (todas **uno a varios**, de la dimensión a la tabla de hechos, en una sola dirección):", ""]
+    hubo = False
+    for tabla in hechos:
+        cols = [c for c, *_ in con.execute(f"DESCRIBE {_q(tabla)}").fetchall()]
+        enlaces = [(c, a_dim[c]) for c in cols if c in a_dim]
+        for col, dim in enlaces:
+            hubo = True
+            clave = col  # en el modelo, la dimensión y la tabla de hechos comparten el nombre de la columna
+            lineas.append(f"- `{dim}[{clave}]` 1 → N `{tabla}[{col}]`")
+    if not hubo:
+        lineas.append("- (Este modelo no tiene dimensiones para enlazar todavía.)")
+    lineas += ["", "**Las medidas, sobre la tabla de hechos que corresponde:**",
+               "- Preguntas cerradas y medidas → `hechos_respuesta` (una fila por respuesta de una persona).", ""]
+    if "hechos_mencion" in tablas:
+        lineas += [
+            "⚠ **Cuidado con el abanico.** `hechos_mencion` tiene **varias filas por respuesta** (una por cada tema "
+            "que se le codificó). No mezcles en una misma medida `hechos_respuesta` y `hechos_mencion`: contar o "
+            "promediar a través de las dos infla el número. Cuenta las menciones por su lado (`hechos_mencion`) y "
+            "las respuestas por el suyo (`hechos_respuesta`); un filtro por una dimensión vale para las dos.", ""]
+    resp_cols = [c for c, *_ in con.execute("DESCRIBE hechos_respuesta").fetchall()] \
+        if "hechos_respuesta" in tablas else []
+    if "peso" in resp_cols:
+        lineas += ["Si vas a promediar, usa la columna `peso` de `hechos_respuesta` (promedio ponderado): sin ella "
+                   "cada persona pesa igual, y la muestra puede no representar a la población.", ""]
+    return lineas
+
+
 def _diccionario_md(con, fid: str, dims, tablas) -> str:
     """Markdown con cada tabla y columna del modelo, y el diccionario de la fuente."""
     fuente = con.execute(
@@ -451,6 +489,8 @@ def _diccionario_md(con, fid: str, dims, tablas) -> str:
                     significado = "Columna del modelo."
             lineas.append(f"| `{columna}` | {_md(significado)} |")
         lineas.append("")
+
+    lineas += _relaciones_md(con, dims, tablas)
 
     lineas += ["## Diccionario de la fuente", "",
                "Lo que se sabe de cada columna del archivo de origen.", ""]

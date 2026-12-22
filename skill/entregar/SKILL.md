@@ -12,8 +12,13 @@ le sirve y sabe cómo volver atrás**. Quien no programa no va a buscar en `work
 
 - **Funciona donde lo va a usar**: lo abriste tú como lo abriría ella (la página, la app, el video, el documento).
   Las pruebas en verde no bastan (skill recuperar-proyecto, paso 5).
-- **Una sola voz**: `veredicto(tarea=n)` o `veredicto(proyecto=p)` junta impacto, contrato, dependencias, secretos y
-  pruebas. «No lo traigas» se explica en palabras sencillas y **no** se trae; «Revisa esto antes» se le cuenta.
+- **Una sola voz**: `veredicto(tarea=n)` o `veredicto(proyecto=p)` junta impacto, contrato, dependencias, secretos,
+  la prueba de seguridad y las pruebas. «No lo traigas» se explica en palabras sencillas y **no** se trae; «Revisa esto
+  antes» se le cuenta.
+- **Seguridad, si es una app para otras personas**: `prueba_seguridad(tarea=n)` ANTES de entregar una web o un
+  servicio. Levanta una copia, le manda datos de prueba y DEMUESTRA fallas de software (inyección, XSS, archivos que se
+  filtran). Lo demostrado grave bloquea el veredicto; se arregla con un encargo que lo tenga como criterio (reusa la
+  skill `recuperar-proyecto`). No reemplaza una revisión profesional; díselo así a la persona.
 - **Lo que se puede abrir**: `artefactos_listar(n)` dice qué dejó la tarea (HTML, app con ventana, documento,
   informe) con su hash y cómo probarlo.
 

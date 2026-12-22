@@ -59,6 +59,23 @@ def _de_secretos(secretos: list[dict]) -> list[dict]:
     return [_h("secretos", "rompe", f"Agrega posibles secretos al código: {sitios}. Van en .env, no en el código.")]
 
 
+def _de_seguridad(directorio: str, clave: str) -> list[dict]:
+    """Lo que dejó la última prueba de seguridad (puente/ataque), si sigue valiendo para este código. No la corre:
+    encender la app es lento; esto solo LEE el informe. Las fallas demostradas pesan; las dudas, avisan."""
+    from . import ataque
+    r = ataque.ultimo(clave, directorio)
+    if not r or not r.get("vigente"):
+        return []
+    salida = []
+    for h in ataque.confirmadas(r):
+        nivel = "rompe" if h["severidad"] == "alta" else "revisar"
+        salida.append(_h("seguridad", nivel, f"{h['titulo']} ({h['donde']})."))
+    dudas = len(r["hallazgos"]) - len(ataque.confirmadas(r))
+    if dudas and not salida:
+        salida.append(_h("seguridad", "revisar", f"La prueba de seguridad dejó {dudas} señal(es) por revisar."))
+    return salida
+
+
 def _de_verificacion(v: dict | None) -> list[dict]:
     if not v or not v.get("estado"):
         return [_h("pruebas", "revisar", "Nadie corrió sus pruebas todavía.")]
@@ -108,6 +125,7 @@ def de_tarea(tid: int) -> dict:
     nuevas = laboratorio._dependencias_nuevas(t)
     hallazgos += _de_dependencias(nuevas, laboratorio.alertas_dependencias(t, nuevas) if nuevas else [])
     hallazgos += _de_secretos(laboratorio._secretos_de_la_tarea(t["directorio"], t.get("base") or ""))
+    hallazgos += _de_seguridad(t["directorio"], f"tarea-{tid}")
     corridas = registro.corridas(con, tid)  # la más reciente primero
     ultima = corridas[0] if corridas else None
     hallazgos += _de_verificacion({"estado": ultima.get("estado"), "comando": ultima.get("comando")}

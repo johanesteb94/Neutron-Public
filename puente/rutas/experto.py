@@ -14,7 +14,7 @@ import anyio
 import yaml
 from fastapi import APIRouter, HTTPException, Request
 
-from .. import artefactos, catalogo, cola, config, consejo, gasto, guardian, laboratorio, registro, sala
+from .. import artefactos, ataque, catalogo, cola, config, consejo, gasto, guardian, laboratorio, registro, sala
 from ..privacidad import ErrorPrivacidad
 
 router = APIRouter()
@@ -114,6 +114,52 @@ def sala_detener(sid: str, request: Request):
     from ..panel import _origen_local
     _origen_local(request)
     return {"detenida": sala.detener(sid)}
+
+
+# ---- Prueba de seguridad -----------------------------------------------------
+
+@router.post("/api/experto/tareas/{tid}/seguridad")
+async def tarea_seguridad(tid: int, request: Request):
+    from ..panel import _origen_local
+    _origen_local(request)
+    con = registro.conectar()
+    t = registro.tarea(con, tid)
+    if not t:
+        raise HTTPException(404)
+    carpeta = _carpeta_de_tarea(t)
+    if carpeta is None:
+        raise HTTPException(400, "La tarea no tiene una carpeta donde probar la app.")
+    completo = bool((await request.json() if await request.body() else {}).get("completo"))
+    perfil = laboratorio.perfil(t.get("proyecto") or "")
+
+    def guardar(r):
+        artefactos.guardar_de_neutron(tid, "prueba_seguridad.md", ataque.informe(r, carpeta.name))
+        registro.evento(registro.conectar(), tid, "🛡 " + ataque.cabeza(r))
+
+    try:
+        return ataque.lanzar(f"tarea-{tid}", carpeta, al_terminar=guardar, perfil=perfil, completo=completo)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+@router.get("/api/experto/tareas/{tid}/seguridad")
+def tarea_seguridad_estado(tid: int):
+    con = registro.conectar()
+    t = registro.tarea(con, tid)
+    if not t:
+        raise HTTPException(404)
+    carpeta = _carpeta_de_tarea(t)
+    e = ataque.estado(f"tarea-{tid}", carpeta)
+    if e.get("informe"):
+        e["limites"] = ataque.limites(e["informe"])
+    return e
+
+
+@router.post("/api/experto/tareas/{tid}/seguridad/parar")
+def tarea_seguridad_parar(tid: int, request: Request):
+    from ..panel import _origen_local
+    _origen_local(request)
+    return {"parada": ataque.parar(f"tarea-{tid}")}
 
 
 # ---- Comprobaciones ----------------------------------------------------------
