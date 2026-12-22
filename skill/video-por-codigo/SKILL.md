@@ -80,7 +80,15 @@ Para promos y videos HTML con nivel de redes sociales actuales, el acabado visua
 3. Skill `estilos-visuales`: UN estilo (del catálogo o el propio) y sus tokens de `plantillas/estilos/estilos.css`.
 4. El HTML, armado con `plantillas/movimiento/movimiento.js` (Mov) y el kit del estilo; no un motor nuevo.
 5. Skill `control-visual`: `control_visual` sin errores antes de renderizar, y la mirada a los cuadros.
-6. **Sacarlo**: `animacion_html(accion="video"|"gif"|"foto", ruta, ...)` en local, sin GPU. GIF para un chat o
+6. **Sacarlo**: `animacion_html(accion="video"|"gif"|"foto", ruta, formato, ...)` en local, sin GPU. El video sale en tres
+   versiones comprimidas una sola vez: `X.mp4` (Instagram, TikTok, YouTube), `X-original.mp4` (guardar y editar) y
+   `X-ligera.mp4` (WhatsApp). **Nunca volver a comprimir un MP4**: para otra versión se sale de los cuadros otra vez.
+   **Para redes se diseña en vertical desde el principio** (`formato="vertical"`, 1080×1920): un video apaisado metido en
+   un celular deja el texto a un tercio de su tamaño y se ve sin calidad aunque el archivo sea perfecto. ¿Hacen falta los
+   dos? Dos composiciones de la misma historia, no una estirada. Texto de 48 px o más, poco grano: el grano se come la
+   compresión de la red. Por WhatsApp, enviarlo como documento conserva la calidad.
+   Narración: `voz_local(accion="narrar", trozos, voz)` deja `voz.wav` y `subtitulos.srt`; una voz propia (`ref-…`) la
+   agrega solo la persona en el Estudio, y su crédito («voz sintética…») va en el video. GIF para un chat o
    un correo (12 fps; `pixelado=true` en pixel art), PNG de un instante para la portada. Las demos de
    `plantillas/estilos/demos/` (carta 8 bits, afiche en risografía) son el punto de partida para copiar.
    Fotos o ilustraciones ya hechas: `imagen_libre` (con su crédito), copiadas junto al HTML.

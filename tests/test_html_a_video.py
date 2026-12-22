@@ -199,9 +199,40 @@ def test_armar_une_y_luego_arma_el_final(tmp_path):
     )
 
     assert resultado["ok"] is True
-    assert len(llamadas) == 2
-    assert "f_%04d.png" in " ".join(llamadas[0])
-    assert "libx264" in llamadas[1] and "-movflags" in llamadas[1]
+    # Una sola compresión por versión, siempre desde los PNG (2026-12-22: antes, cuadros → crf 23 → crf 20)
+    assert [Path(a[-1]).name for a in llamadas] == ["salida-original.mp4", "salida.mp4", "salida-ligera.mp4"]
+    for argv in llamadas:
+        assert "f_%04d.png" in " ".join(argv) and argv.count("libx264") == 1
+        assert argv[argv.index("-colorspace") + 1] == "bt709" and "out_color_matrix=bt709" in " ".join(argv)
+        assert "setparams=range=tv:color_primaries=bt709:color_trc=bt709" in " ".join(argv)
+    crf = [int(a[a.index("-crf") + 1]) for a in llamadas]
+    assert crf == sorted(crf) and crf[1] < 20 and "-maxrate" in llamadas[2]
+
+
+def test_armar_respeta_el_tamano_y_una_sola_calidad(tmp_path, monkeypatch):
+    """animacion_html recibía ancho y alto y el video los ignoraba: siempre salía 1080×1920."""
+    pedido, llamadas = {}, []
+
+    def capturar(html, carpeta, **k):
+        pedido.update(k)
+        return {"duracion": 1.0, "aviso": "ojo"}
+    monkeypatch.setattr(html_a_video, "capturar", capturar)
+    monkeypatch.setattr(html_a_video, "_correr_ffmpeg", lambda argv, correr: llamadas.append(argv) or True)
+    r = html_a_video.armar("x.html", tmp_path / "v.mp4", ancho=1920, alto=1080, calidades=("ligera",))
+    assert (pedido["ancho"], pedido["alto"], r["aviso"]) == (1920, 1080, "ojo")
+    assert len(llamadas) == 1 and Path(llamadas[0][-1]).name == "v.mp4"
+
+
+@pytest.mark.parametrize("medida, dice", [([1080, 1920], ""), ([1920, 1080], "cortar"), ([1080, 600], "franjas"),
+                                          (None, ""), ([0, 0], "")])
+def test_avisa_si_la_pagina_es_de_otro_formato(medida, dice):
+    aviso = html_a_video._aviso_diseno(medida, 1080, 1920)
+    assert (dice in aviso) if dice else aviso == ""
+
+
+def test_calidad_desconocida_es_value_error(tmp_path):
+    with pytest.raises(ValueError):
+        html_a_video.argv_final(None, tmp_path / "o.mp4", cuadros=tmp_path, calidad="ultra")
 
 
 class _ChromiumSinDescargar:

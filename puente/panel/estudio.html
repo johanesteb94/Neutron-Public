@@ -43,6 +43,9 @@ button:focus-visible,textarea:focus-visible,input[type="text"]:focus-visible,sum
 #voz select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--borde);
   background:var(--fondo);color:var(--texto);font:inherit}
 #voz audio{width:100%;margin-top:2px}
+#voz textarea{padding:10px;border-radius:10px;border:1px solid var(--borde);background:transparent;color:inherit;font:inherit;box-sizing:border-box}
+#voz summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+#voz blockquote{margin:6px 0 12px;padding:10px 14px;border-left:3px solid var(--borde);line-height:1.6}
 .principal{background:var(--acento);color:var(--sobre-acento);border-color:var(--acento);font-weight:600}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
 .barra-medios{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
@@ -573,6 +576,144 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
       });
   }
 
+  // Voces propias (2026-12-22): imitar una voz con permiso. Se graba leyendo la frase o se elige un audio.
+  function pedirVoz(ruta, cuerpo){
+    return fetch(ruta, {method: "POST", headers: {"X-Orq": "1", "Content-Type": "application/json"}, body: JSON.stringify(cuerpo)})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(c){
+          if (!r.ok) throw new Error(c.detail || "No se pudo");
+          return c;
+        });
+      });
+  }
+  function pintarPropias(datos){
+    var propias = datos.propias || [];
+    cuerpoVoz.appendChild(nodo("h3", "", "Tus voces"));
+    cuerpoVoz.appendChild(nodo("p", "estado", "Neutron puede narrar imitando una voz. El audio se queda en tu equipo y cada narración queda marcada como voz sintética."));
+    propias.forEach(function(v){
+      var fila = nodo("div", "fila");
+      fila.appendChild(nodo("span", "", v.nombre + " · " + v.segundos + " s · " + v.permiso + (v.persona ? " (" + v.persona + ")" : "")));
+      var quitar = nodo("button", "", "Borrar");
+      quitar.type = "button";
+      quitar.setAttribute("aria-label", "Borrar la voz " + v.nombre);
+      quitar.addEventListener("click", function(){
+        if (!window.confirm("¿Borrar la voz «" + v.nombre + "» y su audio? No se puede deshacer.")) return;
+        pedirVoz("/api/estudio/voz/propia/borrar", {id: v.id}).then(cargarVoz)
+          .catch(function(e){ window.alert(e.message); });
+      });
+      fila.appendChild(quitar);
+      cuerpoVoz.appendChild(fila);
+    });
+
+    var plegado = nodo("details");
+    plegado.id = "voz-nueva";
+    plegado.appendChild(nodo("summary", "", "Agregar una voz"));
+    cuerpoVoz.appendChild(plegado);
+    var audio = null, grabadora = null, reloj = null;
+
+    plegado.appendChild(nodo("p", "estado", "1. Graba leyendo esta frase, en un lugar sin ruido (unos 15 segundos):"));
+    plegado.appendChild(nodo("blockquote", "", datos.frase));
+    var filaAudio = nodo("div", "fila");
+    var grabar = nodo("button", "", "Grabar");
+    grabar.type = "button";
+    var archivo = nodo("input");
+    archivo.type = "file"; archivo.accept = "audio/*,video/mp4"; archivo.id = "voz-archivo";
+    var rotulo = nodo("label", "", "o elige un audio: ");
+    rotulo.htmlFor = "voz-archivo";
+    filaAudio.appendChild(grabar); filaAudio.appendChild(rotulo); filaAudio.appendChild(archivo);
+    plegado.appendChild(filaAudio);
+    var oir = nodo("audio");
+    oir.controls = true; oir.style.display = "none";
+    plegado.appendChild(oir);
+
+    function campo(titulo, control, id){
+      var l = nodo("label", "", titulo);
+      l.htmlFor = id; control.id = id;
+      l.style.display = "block"; l.style.marginTop = "10px";
+      plegado.appendChild(l); plegado.appendChild(control);
+      return control;
+    }
+    var texto = campo("2. Lo que dice el audio, exacto", nodo("textarea"), "voz-texto");
+    texto.rows = 4; texto.style.width = "100%"; texto.value = datos.frase;
+    var nombre = campo("3. Nombre de la voz", nodo("input"), "voz-nombre");
+    nombre.type = "text"; nombre.maxLength = 40;
+    var permiso = campo("4. ¿De quién es?", nodo("select"), "voz-permiso");
+    Object.keys(datos.permisos || {}).forEach(function(k){
+      var o = nodo("option", "", datos.permisos[k]); o.value = k; permiso.appendChild(o);
+    });
+    var persona = campo("Nombre de la persona o de la fuente", nodo("input"), "voz-persona");
+    persona.type = "text"; persona.maxLength = 80;
+    var rotuloPersona = persona.previousSibling;
+    function verPersona(){
+      var ver = permiso.value === "propia" ? "none" : "";
+      persona.style.display = ver; rotuloPersona.style.display = ver || "block";
+    }
+    permiso.addEventListener("change", verPersona); verPersona();
+    var casilla = nodo("label");
+    casilla.style.display = "block"; casilla.style.margin = "12px 0";
+    var confirmo = nodo("input");
+    confirmo.type = "checkbox"; confirmo.id = "voz-confirmo";
+    casilla.appendChild(confirmo);
+    casilla.appendChild(document.createTextNode(" Tengo permiso para usar esta voz. No la usaré para hacerme pasar por nadie ni para engañar."));
+    plegado.appendChild(casilla);
+    var guardar = nodo("button", "principal", "Guardar la voz");
+    guardar.type = "button";
+    plegado.appendChild(guardar);
+    var aviso = nodo("p", "estado");
+    aviso.setAttribute("role", "status");
+    plegado.appendChild(aviso);
+    function decir(m, clase){ aviso.className = "estado" + (clase ? " " + clase : ""); aviso.textContent = m; }
+    function tomar(blob){
+      audio = blob;
+      if (oir.src) URL.revokeObjectURL(oir.src);
+      oir.src = URL.createObjectURL(blob); oir.style.display = "";
+    }
+
+    archivo.addEventListener("change", function(){
+      if (!archivo.files[0]) return;
+      tomar(archivo.files[0]);
+      if (texto.value === datos.frase) texto.value = "";
+      decir("Escribe exactamente lo que dice ese audio.");
+    });
+    grabar.addEventListener("click", function(){
+      if (grabadora){ grabadora.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder){ decir("Aquí no se puede grabar: elige un archivo de audio.", "fallo"); return; }
+      navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}).then(function(flujo){
+        var trozos = [], inicio = Date.now();
+        grabadora = new MediaRecorder(flujo);
+        grabadora.ondataavailable = function(e){ trozos.push(e.data); };
+        grabadora.onstop = function(){
+          clearInterval(reloj);
+          flujo.getTracks().forEach(function(t){ t.stop(); });
+          tomar(new Blob(trozos, {type: grabadora.mimeType}));
+          grabadora = null; grabar.textContent = "Grabar otra vez";
+          texto.value = datos.frase;
+          decir("Grabado. Escúchalo antes de guardar.");
+        };
+        grabadora.start();
+        grabar.textContent = "Detener";
+        reloj = setInterval(function(){
+          var s = Math.round((Date.now() - inicio) / 1000);
+          decir("Grabando… " + s + " s");
+          if (s >= 30 && grabadora) grabadora.stop();
+        }, 500);
+      }).catch(function(){ decir("No pude usar el micrófono. Revisa el permiso de Windows o elige un archivo.", "fallo"); });
+    });
+    guardar.addEventListener("click", function(){
+      if (!audio){ decir("Primero graba o elige un audio.", "fallo"); return; }
+      if (!confirmo.checked){ decir("Falta confirmar el permiso.", "fallo"); confirmo.focus(); return; }
+      guardar.disabled = true; decir("Revisando el audio…");
+      var lector = new FileReader();
+      lector.onload = function(){
+        pedirVoz("/api/estudio/voz/propia", {audio: String(lector.result).split(",")[1] || "", texto: texto.value,
+          nombre: nombre.value, permiso: permiso.value, persona: persona.value, confirmo: true})
+          .then(function(v){ voz.seleccion = v.id; cargarVoz(); })
+          .catch(function(e){ decir(e.message, "fallo"); guardar.disabled = false; });
+      };
+      lector.readAsDataURL(audio);
+    });
+  }
+
   function pintarVoz(datos){
     if (voz.intervalo){ clearInterval(voz.intervalo); voz.intervalo = null; }
     cuerpoVoz.textContent = "";
@@ -701,6 +842,7 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
         lola.textContent = "Lola está lista: es la voz por omisión. Si la tarjeta está ocupada, habla Dora.";
       }
       cuerpoVoz.appendChild(lola);
+      if (instaladas.indexOf("lola") >= 0) pintarPropias(datos);
       return;
     }
 

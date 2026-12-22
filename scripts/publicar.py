@@ -71,7 +71,9 @@ INTERNOS = {
 CARPETAS_INTERNAS = {"publicacion", "historial", "Modelo", ".claude", "mis-proyectos", "sandbox",
                      # 2026-11-29, revisión del dueño: bocetos, decisiones, obras y el directorio son del trabajo de
                      # este equipo, no de quien descarga Neutron.
-                     "borradores", "decisiones", "obras", "directorio"}
+                     "borradores", "decisiones", "obras", "directorio",
+                     # 2026-12-21: las memorias de Claude respaldadas en el privado (personales).
+                     "respaldo-memorias"}
 # Rutas que tampoco van: el disco del encuentro (dos equipos de una misma persona) y .env.ejemplo (setup.ps1 crea el
 # .env solo; las llaves se ponen en el panel). proyectos.yaml lo crea Neutron desde proyectos.ejemplo.yaml.
 RUTAS_INTERNAS = ("plantillas/encuentro/", "Sincronizar.bat", ".env.ejemplo",
@@ -170,6 +172,21 @@ def _patron(palabra: str) -> re.Pattern:
     return re.compile(re.escape(palabra), re.IGNORECASE)
 
 
+def _texto_wav(datos: bytes) -> str:
+    """Lo que puede traer texto en un .wav: todo menos las muestras (`data`). Leídas como letras, las muestras de una voz
+    formaron por azar una palabra personal (2026-12-22). Si no es un RIFF bien formado, se revisa entero."""
+    if datos[:4] != b"RIFF" or datos[8:12] != b"WAVE":
+        return datos.decode("utf-8", errors="ignore")
+    partes, i = [], 12
+    while i + 8 <= len(datos):
+        tipo, largo = datos[i:i + 4], int.from_bytes(datos[i + 4:i + 8], "little")
+        if tipo != b"data":
+            partes.append(datos[i:i + 8 + largo])
+        i += 8 + largo + largo % 2
+    partes.append(datos[i:])   # lo que venga pegado después del último bloque
+    return "\n".join(x.decode("utf-8", errors="ignore") for x in partes)
+
+
 def _revisar(destino: Path) -> tuple[list[str], list[str]]:
     """(bloqueantes, avisos) de la copia. Bloqueantes: cosas personales que no pueden
     quedar (llaves, .env, memorias, palabras personales; el nombre solo en LICENSE).
@@ -205,6 +222,8 @@ def _revisar(destino: Path) -> tuple[list[str], list[str]]:
                 if llave in texto:
                     bloqueantes.append(f"{r}: contiene una llave del .env")
                     break
+            if p.suffix.lower() == ".wav":
+                texto = _texto_wav(p.read_bytes())
             for i, linea in enumerate(texto.splitlines(), 1):
                 for m in EMAIL.finditer(linea):
                     avisos.append(f"{r}:{i}: correo {m.group(0)}")

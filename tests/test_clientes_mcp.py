@@ -66,3 +66,37 @@ def test_muchas_busquedas_seguidas_traen_el_aviso_de_rumbo():
     assert not any("Rumbo" in s for s in salidas[:3])
     assert "4 búsquedas seguidas" in salidas[3]
     rumbo.reiniciar()
+
+
+def test_una_ia_conectada_que_no_ha_llamado_nada_se_ve(monkeypatch):
+    """2026-12-22: Codex tenía el MCP abierto y el panel no lo mostraba: solo se anotaban las herramientas usadas."""
+    llamados.anotar_uso("version", "claude", "claude-code 2", 0.1, "ok")
+    llamados.anotar_conexion("codex", "codex-mcp-client 0.173")
+    codex, claude = llamados.quienes_usan(30)
+    assert (codex["quien"], codex["conectadas"], codex["veces"]) == ("codex", 1, 0)
+    assert (claude["quien"], claude["conectadas"], claude["veces"]) == ("claude", 0, 1)
+    # El mismo pid con otra hora de creación es otro programa (Windows reutiliza los pid): no está conectada
+    con = llamados._conectar()
+    con.execute("UPDATE conexiones_mcp SET proceso = proceso - 100")
+    con.commit()
+    assert not llamados.conexiones(30)[0]["viva"]
+
+
+def test_el_saludo_mcp_anota_la_conexion_una_sola_vez(monkeypatch):
+    import threading
+    from types import SimpleNamespace as N
+
+    import servidor_mcp
+    anotadas, hecho = [], threading.Event()
+    monkeypatch.setattr(servidor_mcp, "_conexion_anotada", False)
+    monkeypatch.setattr(llamados, "anotar_conexion", lambda q, c: (anotadas.append((q, c)), hecho.set()))
+    ctx = N(session=N(client_params=N(client_info=N(name="codex-mcp-client", version="1"))))
+
+    async def seguir(_):
+        return "respuesta"
+
+    async def correr():
+        return [await servidor_mcp._anotar_conexion(ctx, seguir) for _ in range(3)]
+    assert asyncio.run(correr()) == ["respuesta"] * 3
+    assert hecho.wait(5) and anotadas == [("codex", "codex-mcp-client 1")]
+    assert servidor_mcp._anotar_conexion in servidor_mcp.servidor.middleware

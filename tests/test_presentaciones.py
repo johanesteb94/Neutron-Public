@@ -135,9 +135,8 @@ def test_a_video_captura_1920x1080_y_arma(tmp_path):
     assert resultado["ok"] is True
     assert resultado["duracion"] == 2.0
     assert pw.chromium.navegador.viewport == {"width": 1920, "height": 1080}
-    assert len(llamadas) == 2
-    assert "f_%04d.png" in " ".join(llamadas[0])
-    assert "libx264" in llamadas[1] and "-movflags" in llamadas[1]
+    assert len(llamadas) == 3   # original, redes y ligera, cada una comprimida una vez desde los PNG
+    assert all("f_%04d.png" in " ".join(a) and "libx264" in a and "-movflags" in a for a in llamadas)
 
 
 def test_a_video_html_inexistente(tmp_path):

@@ -11,7 +11,7 @@ y te lo muestra. Nada llega a tu proyecto hasta que tú dices «Sirve».
 ▶ **[Ver la presentación (1 minuto, con voz y subtítulos)](medios/neutron-presentacion.mp4)** — la hizo el propio
 Neutron, en un computador, sin servicios de video en la nube.
 
-> **Versión preliminar.** Se usa a diario, pero todavía se está probando con personas que no programan. Si algo
+> **Versión preliminar.** Se usa a diario, pero sigue mejorando. Si algo
 > falla, en **Doctor** está el botón «Copiar diagnóstico» para pedir ayuda.
 
 ---
@@ -41,7 +41,8 @@ Neutron, en un computador, sin servicios de video en la nube.
    - **Crear y programar:** «Neutron, crea un proyecto de una página para mi tienda y empecemos». Lo ves avanzar en
      el **Laboratorio**, lo pruebas y pulsas **Sirve** cuando te guste: solo entonces llega a tu proyecto.
    - **Videos y presentaciones:** «Neutron, haz un video corto que presente mi proyecto». Se hace en tu equipo, con
-     voz y música, y queda en el **Estudio**.
+     voz y música, y queda en el **Estudio**. También puede narrar con **tu propia voz** (o la de alguien que te dé permiso):
+     **Estudio → Tus voces**. El audio no sale de tu equipo.
 6. **Antes de programar, pide información.** ¿Tienes una idea y te falta información? Pídesela a tu IA de confianza
    (Claude, OpenCode…): «Neutron, consulta a los asesores sobre esta idea y dame un resumen para armar el plan: …».
    Neutron pregunta a las IAs web donde iniciaste sesión y a las de API (primero las gratis), y te devuelve la
@@ -117,10 +118,10 @@ Vienen con Neutron y se ponen al día solas cada vez que se abre.
 | Para | Skills |
 |---|---|
 | **Usar Neutron** | `neutron` (Claude) · `usar-neutron` (Codex, OpenCode y las demás IAs) · `preparar-encargo` (pedir para que salga al primer intento) |
-| **Construir bien** | `desarrollo-seguro` (13 reglas para construir para quien no programa) · `recuperar-proyecto` (cuando «ya no funciona») · `entregar` (terminar en algo que puedas abrir) · `documentar-para-usuarios` (guías y mensajes que entiende cualquiera) |
+| **Construir bien** | `desarrollo-seguro` (13 reglas para que lo construido sea seguro) · `recuperar-proyecto` (cuando «ya no funciona») · `entregar` (terminar en algo que puedas abrir) · `documentar-para-usuarios` (guías y mensajes que entiende cualquiera) |
 | **Que se vea bien** | `diseno` (la que manda) · `frontend-design` · `ui-ux-pro-max` · `densidad-y-profundidad` (que quepa en un portátil y no se vea plano) |
 | **Videos y presentaciones** | `video` (la que manda) · `contar-historias` · `direccion-de-arte` · `estilos-visuales` · `video-por-codigo` · `control-visual` |
-| **Investigar y comparar** | `ias-web` (segundas opiniones) · `leer-repos` (revisar un proyecto de GitHub sin instalarlo) · `investigar-mercados` (cifras verificables) |
+| **Investigar y comparar** | `ias-web` (segundas opiniones) · `leer-repos` (revisar un proyecto de GitHub sin instalarlo) |
 | **Más fuerza** | `codex` (usar Codex de OpenAI para lo más difícil, si tienes su plan) |
 
 ## Desde la terminal

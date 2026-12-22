@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS usos_mcp (
   segundos REAL, estado TEXT, proyecto TEXT
 );
 CREATE INDEX IF NOT EXISTS usos_mcp_inicio ON usos_mcp (inicio);
+CREATE TABLE IF NOT EXISTS conexiones_mcp (
+  id INTEGER PRIMARY KEY, inicio TEXT, quien TEXT, cliente TEXT, pid INTEGER, proceso REAL
+);
 """
 
 _origen = "neutron"
@@ -233,6 +236,56 @@ def anotar_uso(herramienta: str, quien: str, cliente: str, segundos: float, esta
             con.commit()
     except Exception as e:  # noqa: BLE001 — la medición nunca tumba la herramienta
         log.warning("uso de herramientas: no se pudo anotar (%s)", e)
+
+
+# Conexiones MCP (2026-12-22): usos_mcp solo anota herramientas USADAS; Codex conectado que aún no llamó ninguna no
+# aparecía en ninguna parte. Cada IA que saluda queda aquí con el proceso de su servidor MCP: mientras viva, está
+# conectada. `proceso` es la hora de creación del proceso: Windows reutiliza los pid.
+def anotar_conexion(quien: str, cliente: str, con=None) -> None:
+    try:
+        import psutil
+        con = _conectar(con)
+        con.execute("INSERT INTO conexiones_mcp (inicio, quien, cliente, pid, proceso) VALUES (?,?,?,?,?)",
+                    (registro.ahora(), _normal(quien), _corto(cliente, 60), os.getpid(),
+                     psutil.Process().create_time()))
+        con.execute("DELETE FROM conexiones_mcp WHERE id <= (SELECT MAX(id) FROM conexiones_mcp) - 500")
+        con.commit()
+    except Exception as e:  # noqa: BLE001 — anotar nunca tumba la conexión
+        log.warning("conexiones MCP: no se pudo anotar (%s)", e)
+
+
+def _proceso_vivo(pid, creado) -> bool:
+    try:
+        import psutil
+        return abs(psutil.Process(int(pid)).create_time() - float(creado)) < 2
+    except Exception:  # noqa: BLE001 — ya no existe, o no se puede leer: no se afirma que siga conectada
+        return False
+
+
+def conexiones(dias: int = 30, con=None) -> list[dict]:
+    """Las conexiones MCP recientes, de la más nueva a la más vieja, con `viva`: ¿su proceso sigue abierto?"""
+    con = _conectar(con)
+    desde = (datetime.now() - timedelta(days=max(1, int(dias or 30)))).isoformat(timespec="seconds")
+    filas = con.execute("SELECT * FROM conexiones_mcp WHERE inicio >= ? ORDER BY id DESC", (desde,)).fetchall()
+    return [dict(f) | {"viva": _proceso_vivo(f["pid"], f["proceso"])} for f in filas]
+
+
+def quienes_usan(dias: int = 30, con=None) -> list[dict]:
+    """Una fila por IA: sesiones abiertas ahora, llamadas en `dias` y la última señal (conexión o llamada)."""
+    por: dict[str, dict] = {}
+
+    def fila(quien):
+        return por.setdefault(quien, {"quien": quien, "etiqueta": clientes.etiqueta(quien), "veces": 0,
+                                      "conectadas": 0, "ultima": ""})
+    for c in clientes_vistos(dias, con):
+        d = fila(c["quien"])
+        d["veces"] += c["veces"]
+        d["ultima"] = max(d["ultima"], c["ultima"])
+    for c in conexiones(dias, con):
+        d = fila(c["quien"])
+        d["conectadas"] += c["viva"]
+        d["ultima"] = max(d["ultima"], c["inicio"])
+    return sorted(por.values(), key=lambda d: (d["conectadas"] > 0, d["ultima"]), reverse=True)
 
 
 def usos(dias: int = 7, con=None) -> list[dict]:

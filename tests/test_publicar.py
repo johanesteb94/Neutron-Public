@@ -231,3 +231,17 @@ def test_sin_firma_propia_no_se_firma_nada(tmp_path):
     vacio.write_text("publicar:\n  nombre: Ana\n  correo: neutron@users.noreply.github.com\n", encoding="utf-8")
     with pytest.raises(RuntimeError):  # sin el id: GitHub lo daría a la cuenta «neutron», que es de otra persona
         publicar.autor_publico(vacio)
+
+
+def test_en_un_wav_se_revisa_lo_que_no_son_muestras():
+    def bloque(tipo, datos):
+        return tipo + len(datos).to_bytes(4, "little") + datos + b"\0" * (len(datos) % 2)
+
+    def wav(*bloques):
+        cuerpo = b"WAVE" + b"".join(bloques)
+        return b"RIFF" + len(cuerpo).to_bytes(4, "little") + cuerpo
+    muestras, nota = bloque(b"data", b"xAnaPerez"), bloque(b"LIST", b"INFOICMTAnaPerez")
+    assert "AnaPerez" not in publicar._texto_wav(wav(muestras))
+    assert "AnaPerez" in publicar._texto_wav(wav(muestras, nota))
+    assert "AnaPerez" in publicar._texto_wav(wav(muestras) + b"AnaPerez")
+    assert "AnaPerez" in publicar._texto_wav(b"no es un wav AnaPerez")

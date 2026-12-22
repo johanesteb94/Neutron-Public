@@ -59,7 +59,12 @@ def voz(request: Request):
         instalacion = dict(_INSTALACION)
         if instalacion.get("inicio") is not None:
             instalacion["inicio"] = instalacion["inicio"].isoformat()
+    from .. import voz_referencia
     return {
+        "propias": [{"id": v, "nombre": f["nombre"], "segundos": f.get("segundos"),
+                     "permiso": voz_referencia.PERMISOS[f["permiso"]], "persona": f.get("persona") or ""}
+                    for v, f in voz_referencia.listar().items()],
+        "frase": voz_referencia.FRASE, "permisos": voz_referencia.PERMISOS,
         "estado": _voz().estado(),
         "instalacion": instalacion,
         "sugerencia": _sugerencia(),
@@ -160,6 +165,51 @@ async def instalar_natural(request: Request):
 
     threading.Thread(target=correr, daemon=True).start()
     return {"ok": True, "empezo": True}
+
+
+@router.post("/api/estudio/voz/propia")
+async def agregar_propia(request: Request):
+    """Agrega una voz propia (puente/voz_referencia.py). Solo desde el Estudio: el permiso lo declara una persona."""
+    import base64
+    import binascii
+
+    import anyio
+
+    from .. import voz_referencia
+    from ..panel import _origen_local
+
+    _origen_local(request)
+    if int(request.headers.get("content-length") or 0) > voz_referencia.MAX_BYTES * 1.4:
+        raise HTTPException(413, "El audio pesa más de 25 MB")
+    try:
+        datos = await request.json()
+        audio = base64.b64decode(str(datos.get("audio") or ""), validate=True)
+    except (ValueError, AttributeError, binascii.Error):
+        raise HTTPException(400, "No llegó bien el audio") from None
+    try:
+        return await anyio.to_thread.run_sync(lambda: voz_referencia.agregar(
+            str(datos.get("nombre") or ""), audio, str(datos.get("texto") or ""), str(datos.get("permiso") or ""),
+            str(datos.get("persona") or ""), datos.get("confirmo") is True))
+    except (ValueError, RuntimeError, OSError) as error:
+        raise HTTPException(400, str(error)) from None
+
+
+@router.post("/api/estudio/voz/propia/borrar")
+async def borrar_propia(request: Request):
+    """Borra una voz propia, su audio y su prueba."""
+    from .. import voz_referencia
+    from ..panel import _origen_local
+
+    _origen_local(request)
+    try:
+        vid = str((await request.json() or {}).get("id") or "")
+    except (ValueError, AttributeError):
+        vid = ""
+    if not voz_referencia.borrar(vid):
+        raise HTTPException(404, "No encuentro esa voz")
+    for sobra in (f"prueba-voz-{vid}.wav", f"prueba-voz-{vid}.wav.json"):
+        (RAIZ / "datos" / "estudio" / sobra).unlink(missing_ok=True)
+    return {"ok": True}
 
 
 @router.post("/api/estudio/voz/probar")

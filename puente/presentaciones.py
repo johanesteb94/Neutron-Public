@@ -7,7 +7,7 @@ PDF (una diapositiva por página de 1920×1080) y a video MP4 apaisado de 1920×
 
 `a_video` no usa `html_a_video.armar` porque ese no recibe tamaño (captura siempre a 1080×1920
 vertical): llama a `html_a_video.capturar` con `ancho=1920, alto=1080` y reutiliza
-`argv_video`/`argv_final` para unir los cuadros y poner el sonido, sin tocar html_a_video.py.
+`html_a_video.exportar` para unir los cuadros y poner el sonido, sin tocar html_a_video.py.
 """
 
 import re
@@ -17,7 +17,6 @@ import time
 from pathlib import Path
 
 from . import html_a_video
-from .video_local import argv_video
 
 
 def _lanzar_por_defecto():
@@ -86,7 +85,7 @@ def a_video(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_traba
     """Exporta la presentación a MP4 apaisado de 1920×1080.
 
     Captura los cuadros con `html_a_video.capturar` (ancho=1920, alto=1080) y los une y sonoriza
-    reutilizando `argv_video`/`argv_final`. Devuelve {"ok", "salida", "duracion", "segundos",
+    con `html_a_video.exportar` (una sola compresión, tres versiones). Devuelve {"ok", "salida", "duracion", "segundos",
     "error"}. `correr`, `lanzar` y `avance` son inyectables para las pruebas."""
     salida = Path(salida)
     resultado = {"ok": False, "salida": str(salida), "duracion": None, "segundos": 0.0, "error": ""}
@@ -110,16 +109,8 @@ def a_video(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_traba
                                           lanzar=lanzar, avance=avance)
         resultado["duracion"] = capturado["duracion"]
 
-        mudo = carpeta / "mudo.mp4"
-        if not html_a_video._correr_ffmpeg(argv_video(cuadros, mudo, fps), correr):
-            resultado["error"] = "no se pudo unir los cuadros en un video"
-            return resultado
-        final = html_a_video.argv_final(mudo, salida, voz=voz, musica=musica, srt=srt, tamano_subtitulos=11,
-                                        duracion=capturado["duracion"])
-        if not html_a_video._correr_ffmpeg(final, correr):
-            resultado["error"] = "no se pudo armar el video final"
-            return resultado
-        resultado["ok"] = True
+        resultado.update(html_a_video.exportar(cuadros, salida, fps, correr=correr, voz=voz, musica=musica, srt=srt,
+                                               tamano_subtitulos=11, duracion=capturado["duracion"]))
     except ValueError as error:
         resultado["error"] = str(error)
     except Exception as error:

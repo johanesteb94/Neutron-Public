@@ -122,3 +122,10 @@ def sin_las_apis_agregadas_reales(monkeypatch, tmp_path):
     from puente import apis_extra
     monkeypatch.setattr(apis_extra, "ARCHIVO", tmp_path / "apis-prueba.json")
     monkeypatch.setattr(apis_extra, "CONFIG_OPENCODE", tmp_path / "opencode-prueba.json")
+
+
+@pytest.fixture(autouse=True)
+def voces_propias_aparte(monkeypatch, tmp_path):
+    """Las voces que la persona clonó viven en datos/voz: ninguna prueba las ve ni las toca."""
+    from puente import voz_referencia
+    monkeypatch.setattr(voz_referencia, "CARPETA", tmp_path / "voces-propias")

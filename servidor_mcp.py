@@ -61,6 +61,29 @@ def _cliente_de(ctx) -> tuple[str, str]:
     return clientes.reconocer(crudo, os.environ.get("NEUTRON_CLIENTE", "")), crudo
 
 
+_conexion_anotada = False
+
+
+async def _anotar_conexion(ctx, seguir):
+    """Middleware: la primera vez que se sabe quién está al otro lado (saludo `initialize`, o el primer mensaje en el
+    protocolo sin saludo), queda anotada la conexión. En un hilo: SQLite ocupado no puede demorar el saludo."""
+    global _conexion_anotada
+    salida = await seguir(ctx)
+    if not _conexion_anotada:
+        try:
+            quien, crudo = _cliente_de(ctx)
+            if crudo:
+                import threading
+                _conexion_anotada = True
+                threading.Thread(target=llamados.anotar_conexion, args=(quien, crudo), daemon=True).start()
+        except Exception:  # noqa: BLE001 — anotar nunca tumba la conexión
+            log.exception("no se pudo anotar la conexión")
+    return salida
+
+
+servidor.middleware.append(_anotar_conexion)
+
+
 def _sesion_de(ctx) -> int:
     """Un número por conexión MCP (para el rumbo); 0 sin contexto (pruebas, la CLI)."""
     try:
@@ -1777,17 +1800,91 @@ async def control_visual(proyecto: str, ruta: str, ancho: int = 1080, alto: int 
 
 
 @herramienta
+async def voz_local(accion: str = "estado", texto: str = "", salida: str = "", voz: str = "", velocidad: float = 1.0,
+                    trozos: str = "", proyecto: str = "") -> str:
+    """Narración LOCAL en español para videos y explicaciones (Qwen3, Kokoro o Piper; nada sale a la nube). «estado»: qué
+    voces hay, incluidas las propias (`ref-…`). «hablar»: 'texto' a un .wav. «narrar»: varios trozos con su línea de
+    tiempo; 'trozos' es JSON [{"id","texto"}] y deja voz.wav, subtitulos.srt y los tiempos, listos para
+    animacion_html(voz=, subtitulos=). Frases completas: partirlas arruina la entonación. 'salida' por omisión en
+    datos/estudio/voz. Una voz propia la agrega solo una persona, con permiso de su dueño, en Estudio → «Tus voces»;
+    lo generado queda marcado como sintético y ese crédito va en el video. Nunca para hacerse pasar por alguien."""
+    import json
+    import re
+    import subprocess
+
+    from puente import voz_local as v
+
+    if proyecto:
+        exigir_para_cliente(proyecto)
+    if accion == "estado":
+        info = await anyio.to_thread.run_sync(v.estado)
+        if not info["instalado"]:
+            return "La voz local no está instalada: se instala en el Estudio del panel."
+        todas = v.todas_las_voces()
+        return "Voces listas:\n" + "\n".join(
+            f"- {n}: {todas[n]['nombre']}{' (por omisión)' if n == info['por_omision'] else ''}" for n in info["voces"])
+    if accion not in ("hablar", "narrar"):
+        return "accion: «estado», «hablar» o «narrar»."
+    raiz = (RAIZ / "datos" / "estudio").resolve()
+    nombre = "narracion-" + re.sub(r"[^0-9]", "", registro.ahora())[:14]
+    destino = Path(salida) if salida else raiz / "voz" / (nombre + (".wav" if accion == "hablar" else ""))
+    if proyecto and salida and not destino.is_absolute():
+        destino = Path(proyectos()[proyecto]["ruta_abs"]) / destino
+    if not destino.is_absolute():
+        destino = raiz / destino
+    if accion == "hablar":
+        with llamados.llamado("Voz local", f"hablar: {texto[:60]}", voz):
+            r = await anyio.to_thread.run_sync(lambda: v.hablar(texto, destino, voz or None, velocidad))
+        if not r["ok"]:
+            return f"No salió: {r['error']}"
+        return (f"Listo: {r['salida']} ({r['duracion_s']} s de voz, {r['segundos']} s en generarla)."
+                + (f"\n⚠ {r['aviso']}" if r.get("aviso") else "")
+                + (f"\nCrédito para el video: {r['credito']}" if r.get("credito") else ""))
+    try:
+        lista = json.loads(trozos)
+        lista = [{"id": re.sub(r"[^A-Za-z0-9_-]", "", str(t["id"])) or str(i), "texto": str(t["texto"])}
+                 for i, t in enumerate(lista, 1)]
+    except (ValueError, KeyError, TypeError):
+        return 'trozos: JSON [{"id": "1", "texto": "…"}].'
+    if not 1 <= len(lista) <= 60 or len({t["id"] for t in lista}) != len(lista):
+        return "De 1 a 60 trozos, cada uno con un id distinto."
+
+    def correr():
+        r = v.narrar(lista, destino, voz or None, velocidad)
+        if not r["ok"]:
+            return r
+        p = subprocess.run(v.unir_voz(r["trozos"], destino / "voz.wav"), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if p.returncode != 0:
+            return {"ok": False, "error": "FFmpeg no pudo unir la voz: " + p.stderr[-300:]}
+        (destino / "subtitulos.srt").write_text(v.srt(r["trozos"]), encoding="utf-8")
+        return r
+    with llamados.llamado("Voz local", f"narrar {len(lista)} trozos", voz):
+        r = await anyio.to_thread.run_sync(correr)
+    if not r["ok"]:
+        return f"No salió: {r['error']}"
+    credito = v.todas_las_voces().get(voz, {}).get("credito", "")
+    tiempos = "\n".join(f"- {t['id']}: {t['inicio']}–{t['fin']} s" for t in r["trozos"])
+    return (f"Listo ({r['total_s']} s): {destino / 'voz.wav'} y {destino / 'subtitulos.srt'}\n{tiempos}"
+            + (f"\nCrédito para el video: {credito}" if credito else ""))
+
+
+@herramienta
 async def animacion_html(accion: str = "video", ruta: str = "", proyecto: str = "", salida: str = "",
                          t: float = 0.0, fps: int = 0, ancho: int = 1080, alto: int = 1920, ancho_final: int = 540,
                          desde: float = 0.0, hasta: float = 0.0, pixelado: bool = False, voz: str = "",
-                         musica: str = "", subtitulos: str = "") -> str:
+                         musica: str = "", subtitulos: str = "", formato: str = "", calidad: str = "todas") -> str:
     """Saca una animación HTML (contrato de video-por-codigo: neutronDuracion + neutronSeek) como MP4, GIF o PNG, en
     LOCAL (Playwright y FFmpeg; sin GPU ni red: la página no puede cargar nada de internet). «video»: MP4 (fps 30 por
     omisión; opcional 'voz', 'musica' y 'subtitulos' .srt). «gif»: GIF que se repite para un chat o un correo (fps 12,
     'ancho_final' 540 px; 'pixelado'=true para pixel art: sin suavizar ni tramar; tope 20 s; 'desde'/'hasta' para un
     trozo). «foto»: PNG del instante 't' (miniatura, portada, afiche). 'ruta': el .html, relativa a la carpeta del
     'proyecto' (o absoluta dentro de Neutron si no hay proyecto: p. ej. plantillas/estilos/demos/carta-8bit.html).
-    'ancho'×'alto' es el tamaño de diseño de la página (1080×1920 vertical; 1920×1080 horizontal). 'salida' por
+    'formato' fija el tamaño: vertical 1080×1920 (Historias, Reels, TikTok), retrato 1080×1350, cuadrado 1080×1080,
+    horizontal 1920×1080; o 'ancho'×'alto'. Es el tamaño de DISEÑO de la página: una horizontal no se vuelve vertical
+    cambiándolo, hay que acomodarla (avisa si no encaja). El video sale en tres versiones, comprimidas una sola vez:
+    la de redes, «-original» (guardar y editar) y «-ligera» (WhatsApp); 'calidad' pide una sola. 'salida' por
     omisión en datos/estudio/animaciones (se ve en el Estudio). Antes de renderizar, control_visual."""
     from puente import html_a_video as hv
 
@@ -1811,6 +1908,12 @@ async def animacion_html(accion: str = "video", ruta: str = "", proyecto: str = 
     destino = Path(salida) if salida else RAIZ / "datos" / "estudio" / "animaciones" / (archivo.stem + extension)
     if destino.suffix.lower() != extension:
         return f"La salida de «{accion}» tiene que terminar en {extension}."
+    if formato:
+        if formato not in hv.FORMATOS:
+            return f"formato: {', '.join(hv.FORMATOS)}."
+        ancho, alto = hv.FORMATOS[formato]
+    if calidad != "todas" and calidad not in hv.CALIDADES:
+        return f"calidad: todas, {', '.join(hv.CALIDADES)}."
     destino.parent.mkdir(parents=True, exist_ok=True)
 
     def correr():
@@ -1820,7 +1923,8 @@ async def animacion_html(accion: str = "video", ruta: str = "", proyecto: str = 
             return hv.gif(archivo, destino, fps=int(fps or 12), ancho=int(ancho), alto=int(alto),
                           ancho_final=int(ancho_final), desde=desde, hasta=hasta or None, pixelado=pixelado)
         return hv.armar(archivo, destino, fps=int(fps or 30), voz=voz or None, musica=musica or None,
-                        srt=subtitulos or None)
+                        srt=subtitulos or None, ancho=int(ancho), alto=int(alto),
+                        calidades=tuple(hv.CALIDADES) if calidad == "todas" else (calidad,))
 
     with llamados.llamado("Render de animaciones", f"{accion}: {archivo.name}") as nota:
         try:
@@ -1840,7 +1944,10 @@ async def animacion_html(accion: str = "video", ruta: str = "", proyecto: str = 
     peso = f"{destino.stat().st_size / 1024:,.0f} KB" if destino.is_file() else "?"
     extra = (f" · {r['cuadros']} cuadros" if "cuadros" in r else "") + (
         f" · {r['segundos']} s de render" if r.get("segundos") else "")
-    return f"Listo: {destino} ({peso}{extra})."
+    otras = "".join(f"\n- {c} ({hv.CALIDADES[c]['para']}): {v} ({Path(v).stat().st_size / 1048576:,.1f} MB)"
+                    for c, v in (r.get("versiones") or {}).items() if Path(v).is_file())
+    aviso = f"\n⚠ {r['aviso']}" if r.get("aviso") else ""
+    return f"Listo: {destino} ({peso}{extra}).{otras}{aviso}"
 
 
 @herramienta

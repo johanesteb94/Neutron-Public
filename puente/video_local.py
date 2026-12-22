@@ -198,6 +198,33 @@ def liberar_gpu(cliente=None) -> list[str]:
     return liberados
 
 
+# Calidad de los videos (2026-12-22). Medido en videos ya hechos: el armado comprimía dos veces (cuadros → crf 23 →
+# crf 20) y uno de 1080p quedaba en 1,8 Mbps; al subirlo, la red social lo comprimía una tercera vez y se veía sin HD.
+# Ahora se comprime UNA vez desde los PNG y salen tres versiones. `tope`: (maxrate, bufsize).
+CALIDADES = {
+    "original": {"crf": 10, "tope": None, "audio": "320k", "para": "guardar, editar y volver a exportar"},
+    "redes": {"crf": 15, "tope": ("20M", "40M"), "audio": "256k", "para": "Instagram, TikTok, YouTube y LinkedIn"},
+    "ligera": {"crf": 20, "tope": ("5M", "10M"), "audio": "160k", "para": "WhatsApp y correo"},
+}
+# Los PNG son RGB: sin decir la matriz, FFmpeg convierte con BT.601 y no lo anota; el reproductor supone BT.709 en HD y
+# los colores se corren.
+# `setparams` al final: el cuadro manda sobre -color_primaries y -color_trc, y sin él esos dos salían «unknown».
+COLOR_709 = ("scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p,"
+             "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709")
+
+
+def argv_codec(calidad: str = "redes", fps: int = 30) -> list[str]:
+    """Los argumentos fijos de H.264 de una calidad: BT.709 anotado, un cuadro clave cada 2 s (lo que piden las redes)
+    y más bits a lo oscuro (aq-mode 3: los degradados nocturnos salían en franjas)."""
+    if calidad not in CALIDADES:
+        raise ValueError(f"calidad: {', '.join(CALIDADES)}; no {calidad!r}")
+    c = CALIDADES[calidad]
+    tope = ["-maxrate", c["tope"][0], "-bufsize", c["tope"][1]] if c["tope"] else []
+    return ["-c:v", "libx264", "-preset", "slow", "-crf", str(c["crf"]), *tope, "-pix_fmt", "yuv420p",
+            "-profile:v", "high", "-x264-params", "aq-mode=3", "-g", str(fps * 2),
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+
 def argv_video(cuadros: Path, salida, fps: int = 24) -> list[str]:
     """El comando fijo que une los cuadros f_0001.png, f_0002.png... en un .mp4."""
     salida = str(salida)
@@ -212,9 +239,10 @@ def argv_video(cuadros: Path, salida, fps: int = 24) -> list[str]:
         str(fps),
         "-i",
         str(Path(cuadros) / "f_%04d.png"),
-        "-c:v",
-        "libx264",
-        "-pix_fmt",
-        "yuv420p",
+        "-vf",
+        COLOR_709,
+        *argv_codec("original", int(fps)),
+        "-movflags",
+        "+faststart",
         salida,
     ]

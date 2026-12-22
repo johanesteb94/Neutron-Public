@@ -151,6 +151,37 @@ def _descargas(t: dict) -> dict[str, int]:
     return {f"{r['tag']} · {n}": c for r in t.get("releases", []) for n, c in r.get("descargas", {}).items()}
 
 
+def resumen(lista: list[dict] | None = None) -> dict:
+    """Lo que muestra el panel: la última toma, el cambio desde la anterior y las visitas y clones acumulados (GitHub
+    solo guarda 14 días: los días de todas las tomas se juntan sin repetir)."""
+    lista = [t for t in (tomas() if lista is None else lista) if t.get("repo") == repo()]
+    if not lista:
+        return {"repo": repo(), "fecha": ""}
+    t, antes = lista[-1], (lista[-2] if len(lista) > 1 else {})
+
+    def descargas(toma, instalador):
+        return sum(c for r in toma.get("releases", []) for n, c in r.get("descargas", {}).items()
+                   if n.lower().endswith((".exe", ".msi")) == instalador)
+    salida = {"repo": t["repo"], "fecha": t["fecha"], "antes": antes.get("fecha", ""),
+              "estrellas": t["estrellas"], "forks": t["forks"],
+              "instalador": descargas(t, True), "otras": descargas(t, False),
+              "versiones": [{"tag": r["tag"], "publicada": r["publicada"],
+                             "instalador": descargas({"releases": [r]}, True)} for r in t["releases"]],
+              "cambio": {k: t[k] - antes[k] for k in ("estrellas", "forks") if k in antes}
+              | ({"instalador": descargas(t, True) - descargas(antes, True)} if antes else {}),
+              "llegan_desde": t.get("llegan_desde") or {}}
+    for clave in ("visitas", "clones"):
+        dias: dict[str, int] = {}
+        for toma in lista:
+            for dia, par in ((toma.get(clave) or {}).get("por_dia") or {}).items():
+                dias[dia] = max(dias.get(dia, 0), par[0])   # el día de la toma viene a medias: gana el mayor
+        if dias:
+            v = t.get(clave) or {}
+            salida[clave] = {"dias14": v.get("total_14_dias"), "unicos14": v.get("unicos_14_dias"),
+                             "acumulado": sum(dias.values()), "desde": min(dias)}
+    return salida
+
+
 def texto(lista: list[dict] | None = None) -> str:
     """La última toma en palabras y cuánto cambió desde la anterior."""
     lista = tomas() if lista is None else lista

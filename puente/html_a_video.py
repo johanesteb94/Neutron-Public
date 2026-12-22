@@ -17,13 +17,19 @@ import tempfile
 import time
 from pathlib import Path
 
-from .video_local import argv_video
+from .video_local import CALIDADES, COLOR_709, argv_codec
 
 # Un SRT se dibuja en un lienzo virtual de 384×288 que libass escala al video: los números van en esa escala,
 # no en píxeles. MarginV=170 y FontSize=13 ponían el texto a media pantalla y a ~87 px en 1080×1920 (2026-11-20).
 # Aquí: letra ~48 px y base a ~75 px del borde de abajo, dentro de la franja de 170 px reservada a subtítulos.
 _FUERZA = ("FontName=Segoe UI,FontSize=7,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
            "BorderStyle=1,Outline=1,Shadow=0,Alignment=2,MarginV=11,MarginL=16,MarginR=16")
+# Tamaños de diseño para cada destino: (ancho, alto).
+FORMATOS = {"vertical": (1080, 1920), "retrato": (1080, 1350), "cuadrado": (1080, 1080), "horizontal": (1920, 1080)}
+# Lo más a la derecha y abajo que ocupa la página, en px: dice para qué tamaño se diseñó.
+# El alto del body también cuenta: sin alto propio es el de su contenido; con alto propio, es el lienzo del diseño.
+_MIDE_DISENO = """() => {let a=0,b=document.body.getBoundingClientRect().bottom;for(const e of document.body.children){const r=e.getBoundingClientRect();
+ if(r.width&&r.height){a=Math.max(a,r.right);b=Math.max(b,r.bottom)}}return [Math.round(a),Math.round(b)]}"""
 _AUDIO_EXT = (".wav", ".mp3", ".m4a", ".flac")
 
 
@@ -62,6 +68,22 @@ def _ruta_filtro(p) -> str:
 
     La barra invertida pasa a «/» y los «:» a «\\:» (si no, FFmpeg los leería como separadores)."""
     return str(p).replace("\\", "/").replace(":", "\\:")
+
+
+def _aviso_diseno(medida, ancho: int, alto: int) -> str:
+    """Si la página se diseñó para otro tamaño, dice qué va a pasar: se corta o quedan franjas vacías. Encajar un
+    video apaisado en uno vertical deja el texto a un tercio de su tamaño: eso no lo arregla ninguna compresión."""
+    if not (isinstance(medida, (list, tuple)) and len(medida) == 2 and all(isinstance(m, (int, float)) for m in medida)):
+        return ""
+    w, h = medida
+    if w <= 0 or h <= 0 or (abs(w - ancho) <= ancho * 0.1 and abs(h - alto) <= alto * 0.1):
+        return ""
+    if w > ancho * 1.1 or h > alto * 1.1:
+        que = "se va a cortar"
+    else:
+        que = "van a quedar franjas vacías"
+    return (f"la página ocupa {w}×{h} y se pidió {ancho}×{alto}: {que}. Para otro formato hay que acomodar el diseño "
+            "(textos y composición), no solo cambiar el tamaño.")
 
 
 def capturar(html, carpeta_cuadros, fps=30, ancho=1080, alto=1920, desde=0.0, hasta=None,
@@ -119,10 +141,13 @@ def capturar(html, carpeta_cuadros, fps=30, ancho=1080, alto=1920, desde=0.0, ha
             if tope_t <= desde:
                 raise ValueError(f"no hay nada que renderizar entre desde={desde} y hasta={tope_t}")
 
+            aviso = ""
             N = int(math.ceil((tope_t - desde) * fps - 1e-9))
             for i in range(N):
                 t = desde + i / fps
                 pagina.evaluate("t => window.neutronSeek(t)", t)
+                if i == 0:
+                    aviso = _aviso_diseno(pagina.evaluate(_MIDE_DISENO), ancho, alto)
                 pagina.screenshot(path=str(carpeta / f"f_{i + 1:04d}.png"))
                 if avance is not None and i % 30 == 0:
                     avance(i, N)
@@ -131,19 +156,22 @@ def capturar(html, carpeta_cuadros, fps=30, ancho=1080, alto=1920, desde=0.0, ha
     finally:
         p.stop()
 
-    return {"ok": True, "cuadros": N, "duracion": duracion,
+    return {"ok": True, "cuadros": N, "duracion": duracion, "aviso": aviso,
             "segundos": round(time.monotonic() - inicio, 3)}
 
 
 def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.25, ducking=True,
-               quemar_subtitulos=True, fundido_s=1.5, duracion=None, tamano_subtitulos=7) -> list[str]:
+               quemar_subtitulos=True, fundido_s=1.5, duracion=None, tamano_subtitulos=7, cuadros=None, fps=30,
+               calidad="redes") -> list[str]:
     """El comando fijo que arma el MP4 final: video + voz + música (con ducking) + subtítulos.
 
-    `video` es el MP4 mudo (entrada 0). La voz y la música son opcionales; si hay las dos y `ducking`,
+    La entrada 0 son los PNG de `cuadros` a `fps` (así se comprime una sola vez) o, sin ellos, `video`, un MP4 mudo.
+    `calidad` es una de video_local.CALIDADES. La voz y la música son opcionales; si hay las dos y `ducking`,
     la música baja sola cuando habla la voz (sidechaincompress + amix). Los subtítulos se queman en el
     video o se agregan como pista mov_text. No se valida que `video` exista: en `armar` lo crea el paso
     anterior y aquí solo interesa armar el comando."""
-    video = str(video)
+    codec = argv_codec(calidad, fps)
+    video = "cuadros.mp4" if cuadros is not None else str(video)
     if not video.lower().endswith(".mp4"):
         raise ValueError(f"el video tiene que terminar en .mp4: {video}")
     if not str(salida).lower().endswith(".mp4"):
@@ -172,7 +200,8 @@ def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.
         if archivo.suffix.lower() != ".srt":
             raise ValueError(f"el subtítulo tiene que terminar en .srt: {srt}")
 
-    entradas = ["-i", video]
+    entradas = (["-framerate", str(fps), "-i", str(Path(cuadros) / "f_%04d.png")] if cuadros is not None
+                else ["-i", video])
     indice = 1
     voz_idx = musica_idx = srt_idx = None
     if voz is not None:
@@ -195,7 +224,11 @@ def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.
         ruta = _ruta_filtro(Path(srt).resolve())
         # El tamaño va en la escala de libass (288 de alto): 7 sirve al vertical; un video apaisado pide más.
         estilo = _FUERZA.replace("FontSize=7", f"FontSize={int(tamano_subtitulos)}")
-        grafos.append(f"[0:v]subtitles='{ruta}':force_style='{estilo}'[v]")
+        grafos.append(f"[0:v]subtitles='{ruta}':force_style='{estilo}'" + (f",{COLOR_709}" if cuadros is not None else "")
+                      + "[v]")
+        mapeos += ["-map", "[v]"]
+    elif cuadros is not None:
+        grafos.append(f"[0:v]{COLOR_709}[v]")
         mapeos += ["-map", "[v]"]
     else:
         mapeos += ["-map", "0:v"]
@@ -235,9 +268,9 @@ def argv_final(video, salida, voz=None, musica=None, srt=None, volumen_musica=0.
     if grafos:
         argv += ["-filter_complex", ";".join(grafos)]
     argv += mapeos
-    argv += ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium"]
+    argv += codec
     if hay_audio:
-        argv += ["-c:a", "aac", "-b:a", "192k"]
+        argv += ["-c:a", "aac", "-b:a", CALIDADES[calidad]["audio"], "-ar", "48000"]
     if srt_idx is not None:
         argv += ["-c:s", "mov_text"]
     argv += ["-movflags", "+faststart"]
@@ -260,14 +293,33 @@ def _correr_ffmpeg(argv, correr) -> bool:
     return getattr(proceso, "returncode", None) == 0
 
 
-def armar(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_trabajo=None,
-          correr=subprocess.run, lanzar=None, avance=None) -> dict:
-    """De la animación HTML al MP4 final: captura → une los cuadros (video mudo) → le pone el sonido.
+def exportar(cuadros, salida, fps=30, calidades=tuple(CALIDADES), correr=subprocess.run, **sonido) -> dict:
+    """Un MP4 por calidad, cada uno comprimido una sola vez desde los PNG. «redes» queda en `salida`; las otras, al
+    lado: `<nombre>-original.mp4` y `<nombre>-ligera.mp4`. Si solo se pide una, queda en `salida`.
+    {"ok", "versiones": {calidad: ruta}, "error"}. `sonido`: voz, musica, srt, duracion… de argv_final."""
+    salida = Path(salida)
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    versiones = {}
+    for calidad in calidades:
+        destino = (salida if calidad == "redes" or len(calidades) == 1
+                   else salida.with_name(f"{salida.stem}-{calidad}{salida.suffix}"))
+        argv = argv_final(None, destino, cuadros=cuadros, fps=fps, calidad=calidad, **sonido)
+        if not _correr_ffmpeg(argv, correr):
+            return {"ok": False, "versiones": versiones, "error": f"no se pudo armar el video ({calidad})"}
+        versiones[calidad] = str(destino)
+    return {"ok": True, "versiones": versiones, "error": ""}
 
-    Devuelve {"ok", "salida", "duracion", "segundos", "error"}. `correr` y `lanzar` son inyectables
+
+def armar(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_trabajo=None,
+          correr=subprocess.run, lanzar=None, avance=None, ancho=1080, alto=1920,
+          calidades=tuple(CALIDADES)) -> dict:
+    """De la animación HTML a los MP4 finales: captura los cuadros y los comprime una vez por calidad, con sonido.
+
+    Devuelve {"ok", "salida", "versiones", "aviso", "duracion", "segundos", "error"}. `correr` y `lanzar` son inyectables
     para las pruebas. La duración para el fundido de la música es la que declara la página."""
     salida = Path(salida)
-    resultado = {"ok": False, "salida": str(salida), "duracion": None, "segundos": 0.0, "error": ""}
+    resultado = {"ok": False, "salida": str(salida), "versiones": {}, "aviso": "", "duracion": None, "segundos": 0.0,
+                 "error": ""}
     inicio = time.monotonic()
     temporal = None
     try:
@@ -279,19 +331,10 @@ def armar(html, salida, fps=30, voz=None, musica=None, srt=None, carpeta_trabajo
         carpeta.mkdir(parents=True, exist_ok=True)
 
         cuadros = carpeta / "cuadros"
-        capturado = capturar(html, cuadros, fps=fps, lanzar=lanzar, avance=avance)
-        resultado["duracion"] = capturado["duracion"]
-
-        mudo = carpeta / "mudo.mp4"
-        if not _correr_ffmpeg(argv_video(cuadros, mudo, fps), correr):
-            resultado["error"] = "no se pudo unir los cuadros en un video"
-            return resultado
-        final = argv_final(mudo, salida, voz=voz, musica=musica, srt=srt,
-                           duracion=capturado["duracion"])
-        if not _correr_ffmpeg(final, correr):
-            resultado["error"] = "no se pudo armar el video final"
-            return resultado
-        resultado["ok"] = True
+        capturado = capturar(html, cuadros, fps=fps, ancho=ancho, alto=alto, lanzar=lanzar, avance=avance)
+        resultado.update(duracion=capturado["duracion"], aviso=capturado["aviso"])
+        resultado.update(exportar(cuadros, salida, fps, calidades, correr, voz=voz, musica=musica, srt=srt,
+                                  duracion=capturado["duracion"], tamano_subtitulos=7 if alto > ancho else 11))
     except ValueError as error:
         resultado["error"] = str(error)
     except Exception as error:

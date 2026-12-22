@@ -174,18 +174,12 @@ _clientes_cache = {"hora": 0.0, "datos": []}
 
 
 def _clientes_conectados() -> list[dict]:
-    """Las IAs que usaron Neutron por MCP en 7 días (Claude, Codex, ChatGPT, OpenCode…), una por cliente, con su
-    última vez (#161: la app de ChatGPT delegaba y no aparecía en ninguna parte). Cada 30 s como mucho."""
-    if time.time() - _clientes_cache["hora"] < 30:
+    """Las IAs que usan Neutron por MCP (Claude, Codex, ChatGPT, OpenCode…): las conectadas ahora, aunque no hayan
+    llamado nada todavía, y las de los últimos 30 días (#161). Cada 10 s como mucho."""
+    if time.time() - _clientes_cache["hora"] < 10:
         return _clientes_cache["datos"]
     try:
-        por_quien: dict[str, dict] = {}
-        for c in _llamados.clientes_vistos(7):
-            d = por_quien.setdefault(c["quien"], {"quien": c["quien"], "etiqueta": c["etiqueta"], "veces": 0,
-                                                  "ultima": c["ultima"]})
-            d["veces"] += c["veces"]
-            d["ultima"] = max(d["ultima"], c["ultima"])
-        datos = sorted(por_quien.values(), key=lambda d: d["ultima"], reverse=True)
+        datos = _llamados.quienes_usan(30)
     except Exception:  # noqa: BLE001 — sin bitácora, el panel sigue
         datos = []
     _clientes_cache.update(hora=time.time(), datos=datos)

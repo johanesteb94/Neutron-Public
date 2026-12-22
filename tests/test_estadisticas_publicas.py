@@ -60,3 +60,24 @@ def test_sin_configurar_no_hace_nada(monkeypatch):
     monkeypatch.setattr(ep, "conf", lambda: {})
     assert ep.repo() == "" and ep.tomar_si_toca() == ""
     assert "No está configurado" in ep.texto([])
+
+
+def test_resumen_para_el_panel_junta_los_dias_sin_repetir(monkeypatch):
+    monkeypatch.setattr(ep, "conf", lambda: {"repo": "ana/demo"})
+    vieja, nueva = ep.tomar("ana/demo", pedir=RESPUESTAS.get), ep.tomar("ana/demo", pedir=RESPUESTAS.get)
+    vieja["releases"] = [{"tag": "v2", "publicada": "2026-11-30", "descargas": {"Setup.exe": 1}}]
+    vieja["visitas"]["por_dia"] = {"2026-11-28": [5, 2], "2026-11-29": [3, 1]}   # el 29 estaba a medias
+    r = ep.resumen([vieja, nueva])
+    assert (r["instalador"], r["otras"], r["cambio"]["instalador"]) == (4, 3, 3)
+    assert r["visitas"] == {"dias14": 12, "unicos14": 5, "acumulado": 17, "desde": "2026-11-28"}
+    assert ep.resumen([]) == {"repo": "ana/demo", "fecha": ""}
+
+
+def test_ruta_del_repositorio_exige_origen_local(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from puente.panel import app
+    monkeypatch.setattr(ep, "resumen", lambda: {"repo": "", "fecha": ""})
+    c = TestClient(app, base_url="http://127.0.0.1")
+    assert c.get("/api/repositorio").status_code == 403
+    assert c.get("/api/repositorio", headers={"X-Orq": "1"}).json()["repo"] == ""
