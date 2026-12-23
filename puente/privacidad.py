@@ -62,7 +62,15 @@ def proyectos() -> dict:
     datos = yaml.safe_load(ARCHIVO.read_text(encoding="utf-8")) or {}
     propias = rutas_de_este_equipo()
     for nombre, conf in datos.items():
-        ruta = Path(ruta_propia(nombre, conf, propias) or conf.get("ruta", ""))
+        texto = str(ruta_propia(nombre, conf, propias) or conf.get("ruta") or "").strip()
+        if not texto:
+            # Sin carpeta en este equipo. Antes, Path("") junto a RAIZ daba LA CARPETA DE NEUTRON (2026-12-23: tres proyectos
+            # del dueño sin ruta en este equipo apuntaban a Neutron, y una tarea o una prueba sobre ellos caía en su
+            # código). Ahora apunta a una carpeta que no existe y que no es de Neutron: todo lo ve como «no está».
+            conf["ruta_abs"] = str(RAIZ / "datos" / "proyectos-sin-carpeta" / nombre)
+            conf["sin_carpeta"] = True
+            continue
+        ruta = Path(texto)
         conf["ruta_abs"] = _absoluta(ruta if ruta.is_absolute() else RAIZ / ruta)
     return datos
 

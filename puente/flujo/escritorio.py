@@ -37,6 +37,9 @@ DISTRO = "neutron-pruebas"
 PUERTO = 18300
 NOCA_REPO = "https://github.com/NVIDIA/NOCA.git"
 NOCA_COMMIT = "700c2ad"     # el leído el 2026-12-22; cambiarlo es otra revisión
+# Por sha COMPLETO: el 2026-12-23 NVIDIA reescribió main y ese commit quedó fuera de toda rama (un clon normal ya
+# no lo trae). Pedirlo por sha garantiza el código que se leyó, no el que haya hoy en main.
+NOCA_SHA = "700c2ad9887d9e0105ad0759afbccab306764f93"
 UBUNTU = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/"
 CREDENCIALES = DATOS / "flujos" / "escritorio"
 SIN_VENTANA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -49,8 +52,14 @@ ROLES = {"text_field": "textbox", "password_field": "textbox", "combobox": "comb
 # ---- La distro ----------------------------------------------------------------------------------------------
 
 def _wsl(*args, usuario: str = "root", entrada: str | None = None, tiempo: int = 120) -> subprocess.CompletedProcess:
-    return procesos.correr(["wsl", "-d", DISTRO, "-u", usuario, "--", *args], input=entrada, capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", timeout=tiempo, creationflags=SIN_VENTANA)
+    """Corre algo dentro de la distro. La entrada va en BYTES: en modo texto, Windows convierte cada \\n en \\r\\n y
+    bash lee «pipefail\\r» (medido al preparar, 2026-12-23)."""
+    r = procesos.correr(["wsl", "-d", DISTRO, "-u", usuario, "--", *args],
+                        input=entrada.encode("utf-8") if entrada is not None else None, capture_output=True,
+                        timeout=tiempo, creationflags=SIN_VENTANA)
+    r.stdout = (r.stdout or b"").decode("utf-8", "replace")
+    r.stderr = (r.stderr or b"").decode("utf-8", "replace")
+    return r
 
 
 def _distros() -> list[str]:
@@ -116,14 +125,19 @@ export DEBIAN_FRONTEND=noninteractive
 echo '» Paquetes del sistema (apt)'
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends xvfb xauth dbus dbus-x11 at-spi2-core libatk-adaptor \
-  python3 python3-venv python3-gi gir1.2-atspi-2.0 python3-tk python3-xlib git openssl ca-certificates \
-  fonts-dejavu-core procps x11-utils >/dev/null
+  python3 python3-venv python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 python3-tk python3-xlib git openssl ca-certificates \
+  fonts-dejavu-core procps x11-utils openbox >/dev/null
 id neutron >/dev/null 2>&1 || useradd -m -s /bin/bash neutron
 mkdir -p /opt/neutron && cd /opt/neutron
 echo '» Controlador de computador de NOCA ({NOCA_COMMIT})'
-rm -rf noca && git clone -q --filter=blob:none {NOCA_REPO} noca && git -C noca checkout -q {NOCA_COMMIT}
+rm -rf noca && git init -q noca && git -C noca remote add origin {NOCA_REPO} \
+  && git -C noca fetch -q --depth 1 origin {NOCA_SHA} && git -C noca checkout -q FETCH_HEAD \
+  && test "$(git -C noca rev-parse HEAD)" = {NOCA_SHA}
 python3 -m venv --system-site-packages venv
 ./venv/bin/pip install -q --disable-pip-version-check -r noca/controllers/computer_controller/requirements.txt
+# pyautogui arrastra python3-xlib 0.15, que instala el mismo módulo Xlib sin XFIXES y tapa al bueno.
+./venv/bin/pip install -q --disable-pip-version-check --force-reinstall --no-deps python-xlib==0.33
+./venv/bin/python -c 'import Xlib.ext.xfixes'
 echo '» Certificado y token (solo 127.0.0.1)'
 mkdir -p tls && chmod 700 tls
 openssl req -x509 -newkey rsa:3072 -noenc -sha256 -days 3650 -subj /CN=localhost \
@@ -141,10 +155,19 @@ SESION = r"""#!/bin/bash
 # `wsl --terminate neutron-pruebas`. Uso: sesion.sh <carpeta de la app> <comando de la app>
 set -u
 APP_DIR="$1"; shift; APP_CMD="$*"
-export DISPLAY=:99 NO_AT_BRIDGE=0 GTK_MODULES=gail:atk-bridge QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 QT_ACCESSIBILITY=1
+# WSLg define WAYLAND_DISPLAY (y DISPLAY=:0) en toda distro: con eso GTK y el controlador usaban Wayland y la
+# ventana salía en el ESCRITORIO de Windows (medido el 2026-12-23). Todo va a la pantalla virtual :99, por X11.
+unset WAYLAND_DISPLAY PULSE_SERVER
+export DISPLAY=:99 XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb NO_AT_BRIDGE=0 \
+  GTK_MODULES=gail:atk-bridge QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 QT_ACCESSIBILITY=1
 rm -f /tmp/neutron-app.salio /tmp/.X99-lock
-Xvfb :99 -screen 0 1280x800x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
+# Una cookie al azar por sesión: Xvfb solo acepta a quien la tenga (y python-xlib exige ~/.Xauthority).
+export XAUTHORITY="$HOME/.Xauthority"
+rm -f "$XAUTHORITY"; touch "$XAUTHORITY"; chmod 600 "$XAUTHORITY"
+xauth -q -f "$XAUTHORITY" add :99 . "$(mcookie)"
+Xvfb :99 -auth "$XAUTHORITY" -screen 0 1280x800x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
 for i in $(seq 1 50); do xdpyinfo >/dev/null 2>&1 && break; sleep 0.1; done
+openbox >/tmp/openbox.log 2>&1 &   # EWMH: NOCA necesita saber qué ventana es cuál y cuál tiene el foco
 exec dbus-run-session -- bash -c '
   /usr/libexec/at-spi-bus-launcher --launch-immediately >/tmp/atspi.log 2>&1 &
   sleep 1
@@ -225,6 +248,13 @@ class Sesion:
         self.carpeta, self.comando, self._p = carpeta_app, comando, None
 
     def __enter__(self):
+        # El script se escribe cada vez: un arreglo de la sesión no obliga a preparar la distro de nuevo.
+        _wsl("bash", "-c", "cat > /opt/neutron/sesion.sh && chmod 755 /opt/neutron/sesion.sh", entrada=SESION)
+        # WSLg monta /tmp/.X11-unix de SOLO LECTURA (medido el 2026-12-23): Xvfb no puede crear su socket y el teclado
+        # y el ratón de NOCA (python-xlib) no se conectan. La distro es solo de pruebas: se quita ese montaje, y con
+        # él cualquier camino hacia la pantalla de Windows.
+        _wsl("bash", "-c", "umount -l /tmp/.X11-unix 2>/dev/null; mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix "
+                           "&& rm -f /tmp/.X99-lock /tmp/.X11-unix/X99", tiempo=60)
         self._p = procesos.lanzar(["wsl", "-d", DISTRO, "-u", "neutron", "--", "/opt/neutron/sesion.sh",
                                    ruta_linux(self.carpeta), self.comando], stdin=subprocess.DEVNULL,
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=SIN_VENTANA)
@@ -254,8 +284,11 @@ class ManosEscritorio:
                                headers={"Authorization": "Bearer " + token}, trust_env=False)
         self.sesion, self.errores = sesion, []
         self._refs: dict[str, str] = {}
+        self._estables: dict[tuple, str] = {}
+        self._opciones: dict[str, dict] = {}
+        self._elegido: dict[str, str] = {}
         self._estado = ""
-        self._raiz = ""
+        self._raiz = self._raiz_visual = ""
         self._esperar(espera_s)
 
     def __enter__(self):
@@ -290,6 +323,12 @@ class ManosEscritorio:
         buenas = [r for r in raices if {"semantic_observe", "semantic_action"} <= set(r.get("capabilities", []))]
         elegida = next((r for r in buenas if r.get("focused")), buenas[0] if buenas else None)
         self._raiz = elegida["root_id"] if elegida else ""
+        # NOCA da la misma ventana dos veces: una para acciones (semántica) y otra para capturas (visual).
+        visuales = [r for r in raices if "visual_observe" in r.get("capabilities", [])]
+        titulo = (elegida or {}).get("title")
+        visual = next((r for r in visuales if titulo and r.get("title") == titulo), None) \
+            or next((r for r in visuales if r.get("focused")), visuales[0] if visuales else None)
+        self._raiz_visual = visual["root_id"] if visual else ""
         return self._raiz
 
     @staticmethod
@@ -298,40 +337,89 @@ class ManosEscritorio:
         return str(v.get("value") or "") if isinstance(v, dict) and v.get("status") == "present" else ""
 
     def observar(self) -> dict:
+        """La ventana como lista de elementos, con dos cuidados medidos con bonsai el 2026-12-23 (2 de 5 sin ellos):
+        - referencias ESTABLES mientras dura la prueba: al abrir una lista el menú se sumaba y todo se renumeraba, y el
+          modelo seguía escribiendo en «e1», que ya era otra cosa;
+        - las opciones de una lista van DENTRO de la lista («opciones»), no como elementos sueltos: GTK las expone aunque
+          el menú esté cerrado, y el modelo intentaba «elegir» sobre la opción."""
         if not self._ventana():
             return {"elementos": [], "texto": "", "titulo": "", "url": ""}
         estado = self._datos("POST", "/accessibility/snapshot", json={
             "scope": {"type": "root", "root_id": self._raiz}, "view": "actionable", "retain": True,
             "max_nodes": 600, "max_depth": 25})["state"]
-        self._estado, self._refs, elementos, textos = estado["header"]["state_id"], {}, [], []
-        for nodo in estado.get("outline", []):
+        nodos = estado.get("outline", [])
+        por_ref = {n["ref"]: n for n in nodos}
+
+        def lista_de(nodo):
+            padre = por_ref.get(nodo.get("parent_ref"))
+            while padre is not None:
+                if padre.get("role") == "combobox":
+                    return padre["ref"]
+                padre = por_ref.get(padre.get("parent_ref"))
+            return None
+
+        self._estado, self._refs, self._opciones = estado["header"]["state_id"], {}, {}
+        elementos, textos, vistos = [], [], {}
+        elegidas = {}
+        for nodo in nodos:
             nombre = self._campo(nodo, "name")
             texto = self._campo(nodo, "text") or self._campo(nodo, "value")
+            acciones = nodo.get("actions") or []
+            combo = lista_de(nodo) if nodo.get("role") in ("menu_item", "list_item") else None
+            if combo and nombre:
+                # Las opciones no son texto visible (GTK las expone con el menú cerrado y confundían al modelo); la
+                # elegida sí es el VALOR de su lista (sin eso el modelo no sabía que ya había elegido).
+                self._opciones.setdefault(combo, {})[nombre] = (nodo["ref"], acciones)
+                if nodo.get("selected") or "selected" in (nodo.get("states") or []) \
+                        or "checked" in (nodo.get("states") or []):
+                    elegidas[combo] = nombre
+                continue
             if nombre or texto:
                 textos.append(" ".join(x for x in (nombre, texto) if x))
-            rol = ROLES.get(nodo.get("role", ""))
-            if not rol or not nodo.get("actions") or len(elementos) >= 80 or nodo.get("visible") is False:
+            # GTK reporta un campo como «text» (no «text_field»): cuenta como campo lo que acepte texto.
+            rol = "textbox" if "set_text" in acciones else ROLES.get(nodo.get("role", ""))
+            if not rol or not acciones or len(elementos) >= 80 or nodo.get("visible") is False:
                 continue
-            ref = f"e{len(elementos) + 1}"
+            clave = (rol, nombre)
+            vistos[clave] = vistos.get(clave, 0) + 1
+            clave = (rol, nombre, vistos[clave])
+            if clave not in self._estables:
+                self._estables[clave] = f"e{len(self._estables) + 1}"
+            ref = self._estables[clave]
             self._refs[ref] = nodo["ref"]
             elementos.append({"ref": ref, "rol": rol, "nombre": nombre[:80], "habilitado": nodo.get("enabled", True),
-                              "valor": "" if nodo.get("protected") else texto[:60], "_acciones": nodo["actions"]})
+                              "valor": "" if nodo.get("protected") else texto[:60], "_acciones": acciones,
+                              "_noca": nodo["ref"]})
+        for e in elementos:
+            if e["_noca"] in self._opciones:
+                e["opciones"] = list(self._opciones[e["_noca"]])[:15]
+                # GTK 3 no publica la opción elegida (medido: ni «selected» ni valor). Si no la dice la app, se muestra
+                # la que eligió ESTA prueba con éxito: es un hecho de lo que se hizo; el juez sigue mirando el final.
+                e["valor"] = elegidas.get(e["_noca"]) or self._elegido.get(e["ref"], e["valor"])
         return {"elementos": elementos, "texto": " ".join(textos)[:4000], "titulo": "", "url": ""}
 
-    def _accion(self, accion: dict) -> dict:
-        datos = self._datos("POST", "/actions", json={"state_id": self._estado, "idempotency_key": str(uuid.uuid4()),
+    def _accion(self, accion: dict, estado: str = "") -> dict:
+        datos = self._datos("POST", "/actions", json={"state_id": estado or self._estado,
+                                                       "idempotency_key": str(uuid.uuid4()),
                                                        "deadline_ms": 30000, "actions": [accion]})
         resultado = (datos.get("results") or [{}])[0]
-        estado = (resultado.get("execution") or {}).get("status")
-        return {"ok": estado == "dispatched", "detalle": "" if estado == "dispatched" else f"el controlador: {estado}"}
+        situacion = (resultado.get("execution") or {}).get("status")
+        return {"ok": situacion == "dispatched",
+                "detalle": "" if situacion == "dispatched" else f"el controlador: {situacion}"}
+
+    def _tecla(self, tecla: str) -> dict:
+        """Una tecla es una acción VISUAL en NOCA (va al foco): necesita el estado de una captura, no el semántico."""
+        nombre = {"ArrowDown": "down", "ArrowUp": "up", "ArrowLeft": "left", "ArrowRight": "right"}.get(tecla,
+                                                                                                         tecla.lower())
+        self._ventana()
+        estado = self._datos("GET", "/screenshot/", params={"root_id": self._raiz_visual})["state"]
+        return self._accion({"action": "key_press", "target": {"focused": True}, "key": nombre},
+                            estado["header"]["state_id"])
 
     def hacer(self, paso: dict) -> dict:
         try:
             if paso["accion"] == "tecla":
-                self.observar()
-                self._datos("POST", "/keyboard/keyPress", json={"state_id": self._estado, "target": {"focused": True},
-                                                                "key": paso["texto"].lower()})
-                return {"ok": True}
+                return self._tecla(paso["texto"])
             if paso["accion"] == "esperar":
                 fin = time.time() + 6
                 while time.time() < fin:
@@ -339,41 +427,50 @@ class ManosEscritorio:
                         return {"ok": True}
                     time.sleep(0.5)
                 return {"ok": False, "detalle": f"no apareció «{paso['texto']}»"}
-            obs = self.observar() if paso["ref"] not in self._refs else None
-            e = next((x for x in (obs or {}).get("elementos", []) if x["ref"] == paso["ref"]), None)
-            destino = {"ref": self._refs.get(paso["ref"], "")}
-            acciones = set((e or {}).get("_acciones") or self._acciones(paso["ref"]))
+            if paso["ref"] not in self._refs:
+                self.observar()
+            noca = self._refs.get(paso["ref"], "")
+            acciones = set(self._acciones(paso["ref"]))
             if paso["accion"] in ("clic", "marcar"):
                 nombre = next((a for a in ("press", "invoke", "click", "select") if a in acciones), None)
-                return self._accion({"action": nombre, "target": destino}) if nombre else \
+                return self._accion({"action": nombre, "target": {"ref": noca}}) if nombre else \
                     {"ok": False, "detalle": "ese elemento no se puede pulsar por accesibilidad"}
             if paso["accion"] == "escribir":
                 if "set_text" in acciones:
-                    return self._accion({"action": "set_text", "target": destino, "text": str(paso["texto"])})
+                    return self._accion({"action": "set_text", "target": {"ref": noca}, "text": str(paso["texto"])})
                 if "set_value" in acciones:
-                    return self._accion({"action": "set_value", "target": destino, "value": str(paso["texto"])})
+                    return self._accion({"action": "set_value", "target": {"ref": noca}, "value": str(paso["texto"])})
                 return {"ok": False, "detalle": "ese campo no acepta texto por accesibilidad"}
             if paso["accion"] == "elegir":
                 if "set_value" in acciones:
-                    return self._accion({"action": "set_value", "target": destino, "value": str(paso["texto"])})
-                abrir = next((a for a in ("press", "expand", "click") if a in acciones), None)
-                if abrir:
-                    self._accion({"action": abrir, "target": destino})
-                opcion = next((x for x in self.observar()["elementos"] if x["rol"] in ("option", "menuitem")
-                               and _norm(x["nombre"]) == _norm(paso["texto"])), None)
-                if opcion:
-                    pulsar = next((a for a in ("select", "press", "click") if a in opcion["_acciones"]), "press")
-                    return self._accion({"action": pulsar, "target": {"ref": self._refs[opcion["ref"]]}})
+                    return self._accion({"action": "set_value", "target": {"ref": noca}, "value": str(paso["texto"])})
+                for intento in range(2):  # GTK expone las opciones aunque el menú esté cerrado; si no, se abre
+                    opcion = next((v for k, v in self._opciones.get(noca, {}).items()
+                                   if _norm(k) == _norm(paso["texto"])), None)
+                    if opcion:
+                        ref_opcion, acc = opcion
+                        pulsar = next((a for a in ("select", "press", "click") if a in acc), "press")
+                        hecho = self._accion({"action": pulsar, "target": {"ref": ref_opcion}})
+                        if hecho["ok"]:
+                            self._elegido[paso["ref"]] = str(paso["texto"])
+                        return hecho
+                    abrir = next((a for a in ("press", "expand", "click") if a in acciones), None)
+                    if intento or not abrir:
+                        break
+                    self._accion({"action": abrir, "target": {"ref": noca}})
+                    self.observar()
+                    noca = self._refs.get(paso["ref"], "")
                 return {"ok": False, "detalle": f"no encontré la opción «{paso['texto']}»"}
             return {"ok": False, "detalle": f"acción desconocida: {paso['accion']}"}
         except (httpx.HTTPError, RuntimeError, KeyError) as error:
             return {"ok": False, "detalle": str(error).splitlines()[0][:160]}
 
     def _acciones(self, ref: str) -> list[str]:
-        return next((e["_acciones"] for e in self.observar()["elementos"] if e["ref"] == ref), [])
+        obs = self.observar()
+        return next((e["_acciones"] for e in obs["elementos"] if e["ref"] == ref), [])
 
     def captura(self, archivo: Path) -> None:
-        estado = self._datos("GET", "/screenshot/", params={"root_id": self._raiz} if self._raiz else {})["state"]
+        estado = self._datos("GET", "/screenshot/", params={"root_id": self._raiz_visual} if self._raiz_visual else {})["state"]
         carga = next((v for v in estado.values() if isinstance(v, dict) and v.get("disposition")), None) or {}
         if carga.get("disposition") == "inline":
             Path(archivo).write_bytes(base64.b64decode(carga["base64"]))
@@ -397,6 +494,12 @@ class ManosEscritorio:
         return False, f"«{c['tipo']}» no se puede comprobar en escritorio"
 
 
+def modelo_escritorio() -> str:
+    """El modelo del nivel 2. Medido en una app GTK (2026-12-23, 5 corridas): gemma4:e4b 5/5; bonsai 1/5."""
+    from ..config import CONFIG
+    return str((CONFIG.get("flujo") or {}).get("modelo_escritorio") or "gemma4:e4b")
+
+
 def probar(carpeta_proyecto, perfil: dict | None, objetivo: str = "", criterios: str = "", pasos: str = "",
            max_pasos: int = 12, carpeta_informe: Path | None = None, avisar=None, detener=None, proponer=None):
     """Como el nivel 1, con la app en la pantalla virtual. La app corre sobre una COPIA (los formularios escriben)."""
@@ -407,6 +510,6 @@ def probar(carpeta_proyecto, perfil: dict | None, objetivo: str = "", criterios:
         ataque._copiar(Path(carpeta_proyecto).resolve(), base / "app")
         with Sesion(base / "app", comando) as s, ManosEscritorio(sesion=s) as manos:
             return recorrer(manos, objetivo, criterios, pasos, max_pasos, proponer=proponer, carpeta=carpeta_informe,
-                            avisar=avisar, detener=detener)
+                            avisar=avisar, detener=detener, modelo=modelo_escritorio())
     finally:
         ataque._borrar(base)

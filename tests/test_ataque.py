@@ -304,3 +304,39 @@ def test_cmd_nunca_abre_el_senuelo(tmp_path):
         if (p.info["name"] or "").lower() == "openwith.exe" and p.create_time() > tmp_path.stat().st_ctime:
             p.kill()
     assert not vacias, f"cmd ejecutó algo en vez de imprimirlo: {vacias}"
+
+
+def test_de_un_repo_git_copia_el_codigo_y_nunca_lo_ignorado(tmp_path):
+    """2026-12-23, con un proyecto real: 36 GB en la carpeta (modelos, datos, la bóveda personal) y 13,7 MB
+    versionados. Se copia lo versionado y lo nuevo no ignorado; lo ignorado (bóveda, datos, .env) nunca."""
+    origen = tmp_path / "proyecto"
+    (origen / "vault").mkdir(parents=True)
+    (origen / "vault" / "secreto.txt").write_text("personal")
+    (origen / ".env").write_text("CLAVE=1")
+    (origen / "app.py").write_text("x = 1")
+    (origen / "nuevo.py").write_text("y = 2")          # nuevo, sin commit, no ignorado: sí va
+    (origen / ".gitignore").write_text("vault/\n.env\n")
+    g = lambda *a: subprocess.run(["git", "-C", str(origen), *a], check=True, capture_output=True)  # noqa: E731
+    g("init", "-q")
+    g("add", "app.py", ".gitignore")
+    g("-c", "user.name=prueba", "-c", "user.email=prueba@ejemplo.invalid", "commit", "-qm", "inicio")
+    nombres = sorted(p.relative_to(origen).as_posix() for p in ataque._archivos(origen))
+    assert nombres == [".gitignore", "app.py", "nuevo.py"]
+    ataque._copiar(origen, tmp_path / "copia")
+    assert not (tmp_path / "copia" / "vault").exists() and not (tmp_path / "copia" / ".env").exists()
+
+
+def test_la_revision_sql_no_grita_por_constantes_ni_marcadores(tmp_path):
+    """Medido con un proyecto real (2026-12-23): 6 de 6 avisos SQL eran falsas alarmas. Constantes y marcadores «?»
+    de un IN no se avisan; un nombre de tabla entre comillas es «baja»; un dato del usuario pegado sigue «alta»."""
+    f = tmp_path / "db.py"
+    f.write_text(
+        "VERSION = 1\n"
+        "def a(con, ids, tabla, nombre):\n"
+        "    con.execute(f'PRAGMA user_version={VERSION}')\n"
+        "    marcas = ','.join('?' * len(ids))\n"
+        "    con.execute(f'UPDATE t SET x=1 WHERE id IN ({marcas})', ids)\n"
+        "    con.execute(f'PRAGMA table_info(\"{tabla}\")')\n"
+        "    con.execute(f\"SELECT * FROM u WHERE nombre = '{nombre}'\")\n", encoding="utf-8")
+    h = [(x["severidad"], x["donde"]) for x in codigo.revisar(tmp_path, [f]) if x["tipo"] == "sql"]
+    assert h == [("baja", "db.py:6"), ("alta", "db.py:7")]

@@ -207,6 +207,9 @@ ollama:
 # nombres de las listas; antes 3/5), gemma4:e4b 5/5 en ~11 s. Ninguno dio un falso «pasó»: lo decide el código.
 flujo:
   modelo: bonsai-2:4b
+  # Nivel 2 (apps de escritorio, pantalla virtual). Medido en una app GTK, 5 corridas: gemma4:e4b 5/5 en 15-33 s;
+  # bonsai 1/5 (pulsaba Guardar antes de llenar). Ninguno dio un falso «pasó».
+  modelo_escritorio: gemma4:e4b
 
 # Auditoría de seguridad local (puente/auditoria.py, MCP ollama_auditar). Nada sale de la máquina.
 # Medido 2026-10-26 (3 fallos plantados, 3 semillas): qwen2.5-coder encuentra más y califica mejor;

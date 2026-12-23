@@ -9,7 +9,7 @@ Quien pide el software no puede revisar el código: confía en que lo que se ent
 no lo expone. Por eso la seguridad no es un paso final, sino la forma de trabajar.
 Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
 
-## Las 13 reglas
+## Las 14 reglas
 
 1. **Entender antes de construir.** Qué se quiere, para quién, qué datos toca y cómo
    se sabrá que funciona (criterios verificables). Si falta algo que cambia el
@@ -67,6 +67,15 @@ Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
     `puente/escritura_segura.py` (un `config.toml` de Codex amaneció lleno de ceros tras un apagado).*
 13. **Explicar en palabras simples.** Al entregar: qué se hizo, qué riesgo queda,
     qué debe decidir la persona y cómo deshacerlo. Sin jerga.
+14. **Que se pueda probar como la usará la gente.** Una app web o un servicio queda con su
+    comando de arranque y la dirección donde responde anotados en el perfil del proyecto
+    (`probar` y `salud`, p. ej. `python app.py` y `http://127.0.0.1:8000/`): sin eso nadie la
+    puede encender para probarla. Antes de entregar se prueba **funcionando** (que el flujo
+    principal sirva) y **atacada** (que no deje entrar a quien no debe), y lo que salga
+    DEMOSTRADO se arregla con un encargo que tenga esa prueba como criterio. *Neutron:
+    `probar_flujo(tarea=n, objetivo, criterios)` y `prueba_seguridad(tarea=n)` (beta; sobre
+    una copia, sin red, solo en este equipo); lo demostrado grave hace que el veredicto diga
+    «No lo traigas». Es para el software propio: nunca contra sistemas de otros.*
 
 ## Antes de entregar
 
@@ -77,6 +86,8 @@ Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
 - [ ] ¿Se puede deshacer? ¿La persona sabe cómo?
 - [ ] ¿Producción sigue intacta hasta publicar? ¿Los datos reales quedaron fuera de desarrollo?
 - [ ] ¿Las pruebas pasan y alguien distinto revisó el diff real?
+- [ ] Si es una app: ¿tiene `probar` y `salud` en su perfil, el flujo principal pasó (`probar_flujo`) y la
+      prueba de seguridad no dejó nada demostrado sin arreglar (`prueba_seguridad`)?
 
 ## Señales de alarma (parar y avisar al dueño)
 

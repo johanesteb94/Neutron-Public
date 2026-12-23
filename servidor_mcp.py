@@ -450,6 +450,9 @@ def _prueba_seguridad(tarea: int, proyecto: str, completo: bool) -> str:
         if not conf:
             return f"No conozco el proyecto «{proyecto}». Pásame una tarea o un proyecto registrado."
         carpeta = conf["ruta_abs"]
+        if not Path(carpeta).is_dir():
+            return (f"El proyecto «{proyecto}» no tiene su carpeta en este equipo"
+                    + (" (no tiene ruta anotada)" if conf.get("sin_carpeta") else f" ({carpeta})") + ": no hay qué probar.")
         nombre = exigir_para_cliente(proyecto, carpeta)
         perfil, clave, arte = conf, f"proyecto-{ataque_mod._seguro(proyecto)}", []
     r = ataque_mod.atacar(carpeta, perfil=perfil, artefactos=arte, completo=completo, clave=clave,

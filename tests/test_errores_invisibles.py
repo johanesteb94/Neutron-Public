@@ -58,3 +58,20 @@ def test_nvidia_sin_ningun_modelo_dice_cuales_fallaron(monkeypatch):
     monkeypatch.setattr(modelos.httpx, "post", lambda url, **k: (_ for _ in ()).throw(httpx.ReadTimeout("mudo")))
     with pytest.raises(RuntimeError, match="solo/uno: ReadTimeout"):
         modelos.nvidia_chat("di hola")
+
+
+def test_un_proyecto_sin_carpeta_no_apunta_a_neutron(tmp_path, monkeypatch):
+    """2026-12-23: tres proyectos del dueño no tenían carpeta en este equipo y resolvían a LA
+    CARPETA DE NEUTRON (Path("") junto a RAIZ). Una tarea o una prueba de seguridad sobre ellos caía en su código."""
+    from puente import privacidad
+    archivo = tmp_path / "proyectos.yaml"
+    archivo.write_text("sin-ruta:\n  privacidad: permite_nube\nvacia:\n  ruta: ''\nbien:\n  ruta: E:/algo\n",
+                       encoding="utf-8")
+    monkeypatch.setattr(privacidad, "ARCHIVO", archivo)
+    monkeypatch.setattr(privacidad, "rutas_de_este_equipo", lambda: {})
+    p = privacidad.proyectos()
+    for nombre in ("sin-ruta", "vacia"):
+        assert p[nombre]["sin_carpeta"] is True
+        assert p[nombre]["ruta_abs"] != str(privacidad.RAIZ)
+        assert not privacidad.carpeta_existe(p[nombre]["ruta_abs"])
+    assert "sin_carpeta" not in p["bien"]

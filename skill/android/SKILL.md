@@ -60,7 +60,7 @@ ocupan el listado; se **leen** desde aquí (`<carpeta de esta skill>/../<nombre>
 | Intents y componentes expuestos | `android-intent-security` | Google |
 | Comandos de la Android CLI | `android-cli` | Google |
 
-Siempre, además: `desarrollo-seguro` (las 13 reglas) y, para la interfaz, el router `diseno`.
+Siempre, además: `desarrollo-seguro` (las 14 reglas) y, para la interfaz, el router `diseno`.
 
 Fuera a propósito: `r8-analyzer` (trae scripts que la IA correría), las de IA en el teléfono (ML Kit GenAI, LiteRT)
 y las de autos, relojes y gafas: se traen cuando un proyecto las pida (`android skills list` las muestra todas).

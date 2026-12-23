@@ -31,6 +31,8 @@ def destino(tarea: int = 0, proyecto: str = "") -> tuple[Path, dict, str, str]:
     conf = proyectos().get(proyecto)
     if not conf:
         raise ValueError(f"No conozco el proyecto «{proyecto}». Dame una tarea o un proyecto registrado.")
+    if not Path(conf["ruta_abs"]).is_dir():
+        raise ValueError(f"El proyecto «{proyecto}» no tiene su carpeta en este equipo: no hay qué probar.")
     return Path(conf["ruta_abs"]), conf, proyecto, "proyecto-" + re.sub(r"[^\w\-]", "_", proyecto)
 
 

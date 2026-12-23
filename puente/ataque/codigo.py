@@ -33,17 +33,56 @@ def _armado(n: ast.AST) -> bool:
     return isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "format"
 
 
-def _regla(n: ast.Call) -> tuple[str, str, str, str] | None:
+def _seguros_sql(arbol: ast.AST) -> set[str]:
+    """Nombres que guardan marcadores armados con join («?,?,?» para un IN): interpolarlos es el patrón CORRECTO."""
+    seguros = set()
+    for n in ast.walk(arbol):
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) \
+                and n.value.func.attr == "join" and any(isinstance(c, ast.Constant) and c.value in ("?", "%s")
+                                                         for c in ast.walk(n.value)):
+            seguros |= {o.id for o in n.targets if isinstance(o, ast.Name)}
+    return seguros
+
+
+def _sql_armado(n: ast.AST, seguros: set[str]) -> str:
+    """'' si no hay riesgo; «alta» si se pega un dato; «baja» si solo se pegan nombres de tabla o columna.
+    Medido con un proyecto real el 2026-12-23: 6 de 6 avisos eran falsas alarmas (constantes, marcadores «?» de un
+    IN y nombres de tabla leídos de la propia base). Ruido así enseña a ignorar el informe."""
+    if not isinstance(n, ast.JoinedStr):
+        return "alta" if _armado(n) else ""
+    partes = n.values
+    peor = ""
+    for i, v in enumerate(partes):
+        if not isinstance(v, ast.FormattedValue):
+            continue
+        x = v.value
+        if isinstance(x, ast.Name) and (x.id.isupper() or x.id in seguros):
+            continue   # una CONSTANTE o los marcadores «?»: no entra nada del usuario
+        antes = partes[i - 1].value if i and isinstance(partes[i - 1], ast.Constant) else ""
+        despues = partes[i + 1].value if i + 1 < len(partes) and isinstance(partes[i + 1], ast.Constant) else ""
+        if str(antes).endswith(('"', "`", "[")) and str(despues).startswith(('"', "`", "]")):
+            peor = peor or "baja"   # un nombre de tabla o columna: no se puede pasar como parámetro
+            continue
+        return "alta"
+    return peor
+
+
+def _regla(n: ast.Call, seguros: set[str] | None = None) -> tuple[str, str, str, str] | None:
     """(tipo, severidad, por qué, arreglo)"""
     f = _nombre(n.func)
     ultimo = n.func.attr if isinstance(n.func, ast.Attribute) else f
     kw = {k.arg: k.value for k in n.keywords if k.arg}
     es = lambda k, v: isinstance(kw.get(k), ast.Constant) and kw[k].value is v  # noqa: E731
     primero = n.args[0] if n.args else None
-    if ultimo in ("execute", "executemany", "executescript", "read_sql", "read_sql_query") and primero is not None \
-            and _armado(primero):
-        return ("sql", "alta", "La consulta SQL se arma pegando texto: un dato con comillas puede cambiarla.",
-                "Pasar los datos como parámetros (?, %s o :nombre), no dentro del texto.")
+    if ultimo in ("execute", "executemany", "executescript", "read_sql", "read_sql_query") and primero is not None:
+        nivel = _sql_armado(primero, seguros or set())
+        if nivel == "alta":
+            return ("sql", "alta", "La consulta SQL se arma pegando texto: un dato con comillas puede cambiarla.",
+                    "Pasar los datos como parámetros (?, %s o :nombre), no dentro del texto.")
+        if nivel == "baja":
+            return ("sql", "baja", "La consulta pega un nombre de tabla o de columna (eso no se puede pasar como "
+                    "parámetro). Es seguro si el nombre sale del propio programa, no de lo que escribe el usuario.",
+                    "Comprobar que el nombre venga de una lista fija o de la propia base, nunca del usuario.")
     if (es("shell", True) or f in ("os.system", "os.popen")) and primero is not None and _armado(primero):
         return ("comando", "alta", "El comando se arma pegando texto: un dato con & o | puede ejecutar otra cosa.",
                 "Usar una lista de argumentos y shell=False.")
@@ -81,9 +120,9 @@ def revisar(carpeta: Path, archivos: list[Path]) -> list[dict]:
             arbol = ast.parse(texto)
         except (SyntaxError, ValueError):
             continue
-        lineas = texto.splitlines()
+        lineas, seguros = texto.splitlines(), _seguros_sql(arbol)
         for n in ast.walk(arbol):
-            r = _regla(n) if isinstance(n, ast.Call) else None
+            r = _regla(n, seguros) if isinstance(n, ast.Call) else None
             if r:
                 salida.append({"tipo": r[0], "severidad": r[1], "estado": "abierta",
                                "titulo": f"Patrón peligroso en el código ({r[0]})",

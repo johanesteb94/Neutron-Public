@@ -64,6 +64,20 @@ _vivos: dict[str, dict] = {}
 # ---- La copia -------------------------------------------------------------------------------------------------
 
 def _archivos(carpeta: Path) -> list[Path]:
+    """Lo que se copia para probar. Si es un repositorio git: lo versionado más lo nuevo NO ignorado, nunca lo
+    ignorado (datos, bóvedas, modelos, secretos). Es lo mismo que recibe una tarea en su worktree. Medido con un
+    proyecto real el 2026-12-23: 36 GB en la carpeta (modelos, datos y la bóveda personal) contra 13,7 MB versionados;
+    copiar la carpeta entera llevaba los datos personales a la jaula y además se negaba por el tamaño."""
+    carpeta = Path(carpeta)
+    if (carpeta / ".git").exists():
+        r = procesos.correr(["git", "-C", str(carpeta), "ls-files", "-co", "--exclude-standard", "-z"],
+                            capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if r.returncode == 0:
+            salida = []
+            for rel in (r.stdout or b"").decode("utf-8", "replace").split("\0"):
+                if rel and not (set(Path(rel).parts[:-1]) & NO_COPIAR) and (carpeta / rel).is_file():
+                    salida.append(carpeta / rel)
+            return sorted(salida)
     salida = []
     for raiz, dirs, nombres in os.walk(carpeta):
         dirs[:] = [d for d in dirs if d not in NO_COPIAR]
