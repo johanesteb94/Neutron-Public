@@ -348,7 +348,7 @@ def rutas_estaticas(c: Cliente, paginas: list[str], canario: dict) -> list[dict]
     for carpeta in sorted(carpetas)[:6]:
         for sube in ("..", "%2e%2e", "..%2f..", "..%5c.."):
             for resto in ("/", "%2f", "/../"):
-                ruta = f"{carpeta}/{sube}{resto}{canario['nombre']}"
+                ruta = f"{carpeta}/{sube}{resto}{quote(canario['nombre'])}"
                 if canario["texto"] in c.crudo(ruta).texto:
                     return [_falla("archivos", "alta", "La carpeta de archivos deja salir a otras carpetas", None,
                                    "Pedimos un archivo señuelo que estaba fuera de esa carpeta y lo entregó.",

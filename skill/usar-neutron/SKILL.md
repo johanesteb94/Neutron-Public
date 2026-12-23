@@ -44,7 +44,7 @@ traer al proyecto, publicar, deshacer) lo aprueba la persona con un clic.
 | 3. Preparar el encargo | `armar_encargos(p, pedido)` (borrador, modelo local) o escríbelo tú con la plantilla de abajo | Que el ejecutor no tenga que explorar |
 | 4. Delegar | `encolar_tarea(ruta_repo, especificacion, titulo, paquete=...)` | Vuelve al instante; corre en el panel |
 | 5. Seguir | `esperar_tarea(n)`, `estado_tarea(n)`, `recursos()` | Si terminó, por qué falló, cuánto cupo queda |
-| 6. Ver si sirve | `probar_tarea(n)`, `revisar_pagina(p, ruta)`, `explicar_cambios(n)` | Correrlo y mirarlo antes de opinar |
+| 6. Ver si sirve | `probar_tarea(n)`, `probar_flujo(tarea=n, objetivo, criterios)`, `revisar_pagina(p, ruta)`, `explicar_cambios(n)` | Correrlo y mirarlo antes de opinar. `probar_flujo`: una IA local usa la app paso a paso y el código juzga con los criterios (también bocetos y videos con `archivo`) |
 | 7. Entregar | `entregar_a_claude(...)` | Claude revisa e integra; la persona aprueba |
 
 Si tu programa no tiene el MCP conectado pero puede correr comandos, la CLI hace lo mismo:

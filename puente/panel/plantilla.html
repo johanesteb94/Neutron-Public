@@ -158,6 +158,20 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <div id="labChecks"></div>
         <p class="sub" style="margin-top:10px">“Funciona” no es lo mismo que “sirve”. Eso lo decides tú usándolo.</p>
       </div>
+      <div class="card" style="margin-top:14px" id="labFlujoCard">
+        <div class="card-head"><h3>Probar el flujo</h3><span class="sub">Una IA pequeña la usa paso a paso; el código decide si funciona</span></div>
+        <label class="sub" for="labFlujoObjetivo">Qué debe poder hacer una persona</label>
+        <textarea class="buscar" id="labFlujoObjetivo" rows="2" style="width:100%;resize:vertical;margin:6px 0 8px" placeholder="Ejemplo: crear el cliente «Ana Prueba» en la sede Norte y verlo en la lista"></textarea>
+        <label class="sub" for="labFlujoCriterios">Cómo se sabe que funcionó (uno por línea)</label>
+        <textarea class="buscar" id="labFlujoCriterios" rows="3" style="width:100%;resize:vertical;margin:6px 0 8px" placeholder="texto: Guardado&#10;elemento: Ana Prueba&#10;sin errores"></textarea>
+        <details style="margin-bottom:8px"><summary class="sub">Más: un boceto o video, una receta, celular</summary>
+          <div class="filters" style="margin-top:8px"><input class="buscar" id="labFlujoArchivo" placeholder="archivo .html o de video (ruta dentro de la tarea)" aria-label="Archivo"><label class="sub casilla"><input type="checkbox" id="labFlujoMovil"> celular</label><label class="sub casilla" title="Exige que la página se mueva"><input type="checkbox" id="labFlujoAnimada"> animada</label></div>
+          <textarea class="buscar" id="labFlujoPasos" rows="3" style="width:100%;resize:vertical;margin-top:8px" placeholder="Receta (opcional, sin IA): clic: Nuevo&#10;escribir: Nombre = Ana&#10;clic: Guardar" aria-label="Receta"></textarea>
+        </details>
+        <div class="head-actions" style="margin-bottom:10px"><button class="btn primary" id="labFlujo">Probar</button><button class="btn" id="labFlujoParar" hidden>Detener</button></div>
+        <p class="sub">🔒 En una copia de tu app, sin internet y en este equipo. Sin criterios no hay juez: dirá «sin juez», nunca «funciona».</p>
+        <div id="labFlujoEstado"></div>
+      </div>
       <div class="card" style="margin-top:14px" id="labSeguridadCard">
         <div class="card-head"><h3>Prueba de seguridad <span class="tag warn">beta</span></h3><span class="sub">Neutron ataca una copia de tu app, antes de que la use la gente</span></div>
         <div class="notice warn" style="margin-bottom:10px">⚠ <b>En beta: aún en pruebas.</b> Puede dejar pasar fallas o marcar de más. Úsala como una ayuda, bajo tu propio riesgo, no como un certificado de que tu app es segura. Es para tu propio software, nunca para atacar sistemas de otros.</div>
@@ -975,8 +989,8 @@ async function refrescarLab(){
   if(t.corridas[0]?.estado==="corriendo")document.querySelectorAll("#labCorridas .corrida")[0].scrollTop=1e6;
   fijar("labBitacora",t.eventos.map(e=>e.hora+"  "+e.texto).join("\n")||"—");
   $("labSalaCard").hidden=info||!t.directorio;$("labComprobarCard").hidden=info||!t.directorio;$("labCambioCard").hidden=info||!codigo;$("labPedirCambio").hidden=t.estado==="en_curso";
-  $("labSeguridadCard").hidden=info||!t.directorio;
-  pintarSala();pintarChecks();if(nueva)segPrueba=null;cargarSeguridad();
+  $("labSeguridadCard").hidden=info||!t.directorio;$("labFlujoCard").hidden=info||!t.directorio;
+  pintarSala();pintarChecks();if(nueva)segPrueba=null;cargarSeguridad();cargarFlujo();
 }
 $("labTarea").onchange=()=>{labId=+$("labTarea").value;refrescarLab()};
 $("labCorrer").onsubmit=async ev=>{ev.preventDefault();try{await post(`/api/tareas/${labId}/correr`,{comando:$("labComando").value,red:$("labRed").checked});$("labRed").checked=false;toast("Corriendo: la salida aparece abajo, en vivo.");setTimeout(refrescarLab,700)}catch(e){toast("No se pudo: "+e.message)}};
@@ -1358,7 +1372,7 @@ $("docRevisar").onclick=()=>cargarDoctor();$("docLlaves").onclick=()=>cargarDoct
 $("docCopiar").onclick=async()=>{if(!DOC)await cargarDoctor();try{await navigator.clipboard.writeText(DOC.informe);toast("Diagnóstico copiado: sin llaves, contraseñas ni tu carpeta personal.")}catch{toast("No se pudo copiar")}};
 setTimeout(()=>{if(!DOC)cargarDoctor()},3000);  // para el número de errores en el menú
 // — Modo experto: sala de pruebas, comprobaciones, «¿Qué te parece?», consejo y parar todo —
-let labSala=null,labChecks=null,consejoRespuestas=[],consejoTarea=null,labProyecto=null,segPrueba=null,segReloj=null;
+let labSala=null,labChecks=null,consejoRespuestas=[],consejoTarea=null,labProyecto=null,segPrueba=null,segReloj=null,flujoReloj=null;
 $("pararTodo").onclick=async()=>{if(!confirm("¿Parar todo?\n\nSe pausa lo que corre y lo que espera en la fila. Nada se borra: queda pausado y puedes retomarlo."))return;try{const r=await post("/api/experto/parar_todo");toast(`Paradas ${r.paradas} tarea(s): quedan pausadas.`);cargar()}catch(e){toast("No se pudo: "+e.message)}};
 async function cargarHoy(){
   try{const h=await (await fetch("/api/experto/hoy")).json();
@@ -1455,6 +1469,39 @@ $("labSeguridad").onclick=async()=>{
   catch(e){toast("No se pudo: "+e.message)}
 };
 $("labSegParar").onclick=async()=>{try{await post(`/api/experto/tareas/${labId}/seguridad/parar`);cargarSeguridad()}catch(e){toast("No se pudo: "+e.message)}};
+const marcaFlujo={hecho:"✓","falló":"✗",rechazado:"⊘",fin:"■","no encontrado":"✗"};
+function vistaFlujo(e){
+  if(e.estado==="corriendo")return `<div class="donde"><span>⏳ Probando… <span class="sub">${esc((e.pasos||[]).slice(-1)[0]||"preparando la copia")}</span></span></div>`;
+  if(e.estado==="error")return `<p class="sub bad">No se pudo: ${esc(e.motivo||"")}</p>`;
+  const r=e.resultado;if(!r)return `<p class="sub">Aún no se ha probado. Escribe el objetivo y cómo se sabe que funcionó.</p>`;
+  const v=r.veredicto,cls=v==="pasó"?"ok":v==="falló"?"bad":"warn";
+  const cab={"pasó":"Funciona: se cumplió cada criterio.","falló":"No funciona como se espera.","sin juez":"Recorrido hecho, pero sin criterios no hay juez."}[v]||v;
+  const img=n=>n?`<a href="/api/experto/tareas/${labId}/flujo/captura/${encodeURIComponent(n)}" target="_blank" rel="noopener"><img src="/api/experto/tareas/${labId}/flujo/captura/${encodeURIComponent(n)}" alt="captura ${esc(n)}" style="width:120px;border:1px solid var(--borde);border-radius:6px"></a>`:"";
+  let h=`<div class="notice ${cls}" style="margin-bottom:10px"><b>${esc(cab)}</b>${r.motivo?` <span class="sub">${esc(r.motivo)}</span>`:""}</div>`;
+  if(r.criterios&&r.criterios.length)h+=`<ul class="sub" style="margin:0 0 10px 16px">${r.criterios.map(c=>`<li>${c.ok?"✓":"✗"} ${esc(c.tipo)}: ${esc(c.valor)} — ${esc(c.detalle)}</li>`).join("")}</ul>`;
+  if(r.hallazgos)h+=`<ul class="sub" style="margin:0 0 10px 16px">${r.hallazgos.map(x=>`<li>${x.nivel==="falla"?"✗":"•"} ${esc(x.texto)}</li>`).join("")||"<li>✓ Nada que reportar</li>"}</ul>`;
+  const pasos=(r.pasos||[]).filter(p=>p.accion!=="final");
+  if(pasos.length)h+=pasos.map(p=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${img(p.captura)}<span class="sub">${marcaFlujo[p.estado]||"•"} ${p.n}. ${esc(p.accion)} ${esc(p.nombre||p.ref||"")}${p.texto&&p.accion!=="clic"?" = "+esc(p.texto):""}${p.detalle||p.motivo?` <i>(${esc(p.detalle||p.motivo)})</i>`:""}</span></div>`).join("");
+  const capturas=[...(r.capturas||[]),...((r.cuadros||[]).map(c=>c.captura).filter(Boolean))];
+  if(capturas.length)h+=`<div style="display:flex;gap:8px;flex-wrap:wrap">${capturas.map(img).join("")}</div>`;
+  const fin=(r.pasos||[]).find(p=>p.accion==="final");if(fin)h+=`<p class="sub" style="margin-top:8px">Pantalla final:</p>${img(fin.captura)}`;
+  return h;
+}
+async function cargarFlujo(){
+  if($("labFlujoCard").hidden){clearInterval(flujoReloj);flujoReloj=null;return}
+  let e;try{e=await (await fetch(`/api/experto/tareas/${labId}/flujo`)).json()}catch(_){return}
+  fijar("labFlujoEstado",vistaFlujo(e),true);
+  const corre=e.estado==="corriendo";$("labFlujo").disabled=corre;$("labFlujoParar").hidden=!corre;
+  if(corre&&!flujoReloj)flujoReloj=setInterval(cargarFlujo,1500);
+  if(!corre&&flujoReloj){clearInterval(flujoReloj);flujoReloj=null}
+}
+$("labFlujo").onclick=async()=>{
+  const cuerpo={objetivo:$("labFlujoObjetivo").value,criterios:$("labFlujoCriterios").value,pasos:$("labFlujoPasos").value,
+    archivo:$("labFlujoArchivo").value,movil:$("labFlujoMovil").checked,animada:$("labFlujoAnimada").checked};
+  try{await post(`/api/experto/tareas/${labId}/flujo`,cuerpo);toast("Probando el flujo…");cargarFlujo()}catch(e){toast("No se pudo: "+e.message)}
+};
+$("labFlujoParar").onclick=async()=>{try{await post(`/api/experto/tareas/${labId}/flujo/parar`);cargarFlujo()}catch(e){toast("No se pudo: "+e.message)}};
+
 $("labPedirCambio").onclick=async()=>{const texto=$("labCambio").value.trim();if(!texto)return toast("Escribe el cambio en palabras normales.");try{const r=await post(`/api/experto/tareas/${labId}/cambio`,{texto});toast(`Pedido el cambio como tarea #${r.tarea_id}.`);$("labCambio").value="";await cargar()}catch(e){toast("No se pudo: "+e.message)}};
 $("labEnviarRevision").onclick=async()=>{const texto=$("labCambio").value.trim();try{await post(`/api/experto/tareas/${labId}/revision`,{texto});toast("Enviado a revisión: Claude lo verá en sus pendientes.");$("labCambio").value=""}catch(e){toast("No se pudo: "+e.message)}};
 function pintarConsejo(){

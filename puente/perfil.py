@@ -24,7 +24,7 @@ CORTO = (
     "esperar_tarea", "estado_tarea", "recursos",
     # 6. Ver si sirve
     "probar_tarea", "explicar_cambios", "revisar_pagina", "comparar_propuestas", "veredicto", "diagnosticar",
-    "prueba_seguridad", "linea_tiempo",
+    "prueba_seguridad", "probar_flujo", "linea_tiempo",
     # 7. Entregar y dejar visible
     "entregar_a_claude", "artefacto_registrar", "artefactos_listar", "deshacer_tarea",
     # Lo pequeño, local y gratis

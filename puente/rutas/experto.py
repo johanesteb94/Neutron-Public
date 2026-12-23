@@ -162,6 +162,65 @@ def tarea_seguridad_parar(tid: int, request: Request):
     return {"parada": ataque.parar(f"tarea-{tid}")}
 
 
+# ---- Prueba de flujo ---------------------------------------------------------
+
+@router.post("/api/experto/tareas/{tid}/flujo")
+async def tarea_flujo(tid: int, request: Request):
+    from .. import flujo
+    from ..flujo import correr
+    from ..panel import _origen_local
+    _origen_local(request)
+    if not registro.tarea(registro.conectar(), tid):
+        raise HTTPException(404)
+    d = await request.json() if await request.body() else {}
+    pedido = {k: str(d.get(k) or "") for k in ("objetivo", "criterios", "pasos", "archivo")}
+    if not (pedido["objetivo"].strip() or pedido["pasos"].strip() or pedido["archivo"].strip()):
+        raise HTTPException(400, "Escribe el objetivo en palabras, los pasos, o el archivo (boceto o video).")
+
+    def trabajo(avisar, detener):
+        return correr.probar(tarea=tid, movil=bool(d.get("movil")), animada=bool(d.get("animada")),
+                             nivel=int(d.get("nivel") or 1), avisar=avisar, detener=detener, **pedido)["resultado"]
+
+    def guardar(r):
+        texto = (flujo.carpeta_de(f"tarea-{tid}") / "informe.md")
+        if texto.is_file():
+            artefactos.guardar_de_neutron(tid, "prueba_flujo.md", texto.read_text(encoding="utf-8"))
+        registro.evento(registro.conectar(), tid, f"▶ Prueba de flujo: {r.get('veredicto', '?')}")
+
+    try:
+        return flujo.lanzar(f"tarea-{tid}", trabajo, al_terminar=guardar)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+@router.get("/api/experto/tareas/{tid}/flujo")
+def tarea_flujo_estado(tid: int):
+    from .. import flujo
+    return flujo.estado(f"tarea-{tid}")
+
+
+@router.post("/api/experto/tareas/{tid}/flujo/parar")
+def tarea_flujo_parar(tid: int, request: Request):
+    from .. import flujo
+    from ..panel import _origen_local
+    _origen_local(request)
+    return {"parada": flujo.parar(f"tarea-{tid}")}
+
+
+@router.get("/api/experto/tareas/{tid}/flujo/captura/{nombre}")
+def tarea_flujo_captura(tid: int, nombre: str):
+    """Una captura de la última prueba de flujo de la tarea (solo los PNG que deja la prueba)."""
+    import re as _re
+    from fastapi.responses import FileResponse
+    from .. import flujo
+    if not _re.fullmatch(r"(paso-\d{2}|cuadro-\d{2}|escritorio|celular)\.png", nombre):
+        raise HTTPException(404)
+    archivo = flujo.carpeta_de(f"tarea-{tid}") / nombre
+    if not archivo.is_file():
+        raise HTTPException(404)
+    return FileResponse(archivo, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
 # ---- Comprobaciones ----------------------------------------------------------
 
 @router.post("/api/experto/tareas/{tid}/comprobar")

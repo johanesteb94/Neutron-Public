@@ -15,6 +15,7 @@ le sirve y sabe cómo volver atrás**. Quien no programa no va a buscar en `work
 - **Una sola voz**: `veredicto(tarea=n)` o `veredicto(proyecto=p)` junta impacto, contrato, dependencias, secretos,
   la prueba de seguridad y las pruebas. «No lo traigas» se explica en palabras sencillas y **no** se trae; «Revisa esto
   antes» se le cuenta.
+- **Que funcione el flujo principal**: `probar_flujo(tarea=n, objetivo, criterios)` antes de decir que quedó listo (y `probar_flujo(tarea=n, archivo=…)` para un boceto o un video). «Pasó» lo decide el código con los criterios; guarda la receta para repetirla en el próximo cambio.
 - **Seguridad, si es una app para otras personas**: `prueba_seguridad(tarea=n)` ANTES de entregar una web o un
   servicio. Levanta una copia, le manda datos de prueba y DEMUESTRA fallas de software (inyección, XSS, archivos que se
   filtran). Lo demostrado grave bloquea el veredicto; se arregla con un encargo que lo tenga como criterio (reusa la

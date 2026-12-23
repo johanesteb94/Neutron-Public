@@ -202,6 +202,12 @@ ollama:
   paquete_semantico: true
   peso_palabras: 0.03       # se suma al coseno por cada palabra del pedido presente en el texto
 
+# Pruebas de flujo (puente/flujo, 2026-12-22): una IA LOCAL pequeña propone un paso a la vez y el código juzga.
+# Medido en la RTX 3050 sobre un formulario (5 corridas cada uno): bonsai-2:4b 5/5 en 8-19 s (tras limpiar los
+# nombres de las listas; antes 3/5), gemma4:e4b 5/5 en ~11 s. Ninguno dio un falso «pasó»: lo decide el código.
+flujo:
+  modelo: bonsai-2:4b
+
 # Auditoría de seguridad local (puente/auditoria.py, MCP ollama_auditar). Nada sale de la máquina.
 # Medido 2026-10-26 (3 fallos plantados, 3 semillas): qwen2.5-coder encuentra más y califica mejor;
 # el modelo sin restricciones (abliterate) no se niega a temas ofensivos, pero detecta menos. Van los dos,

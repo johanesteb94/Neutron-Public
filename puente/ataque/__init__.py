@@ -36,6 +36,26 @@ PESADAS = (".venv", "venv", "node_modules")   # se enlazan, no se copian
 NO_COPIAR = {".git", ".neutron", "__pycache__", ".pytest_cache", "worktrees", "cache-uv", *PESADAS}
 MAX_COPIA = 1_500_000_000
 ORDEN = {"alta": 0, "media": 1, "baja": 2}
+SENUELO_EXT = ".txt"
+AVISO_SENUELO = ("Archivo señuelo de la prueba de seguridad de Neutron. Si lo estás viendo abierto, la app que se está "
+                 "probando lo abrió por su cuenta: es una señal de que ejecuta comandos con lo que le escriben. Puedes "
+                 "cerrarlo; se borra solo al terminar la prueba.\n")
+
+
+def senuelo(base: Path) -> dict:
+    """El archivo señuelo: si su texto aparece en una respuesta, la app leyó un archivo que no debía.
+
+    Cuidado medido el 2026-12-22 (al dueño se le llenó el Bloc de notas de pestañas): una app que pasa lo que le
+    escriben a `cmd` (p. ej. `echo <dato>`) con un dato `../../X` hace que cmd EJECUTE el archivo `echo/../X`
+    (quita los puntos de «echo..»): abre `X` una carpeta más arriba de lo pedido, y como es .txt Windows lo abre con
+    el Bloc de notas, que sale de la jaula. Dos defensas: el nombre lleva «^», que cmd consume como escape (lo que
+    intenta abrir nunca existe; Python sí lo lee tal cual, así la detección sigue igual), y NO hay copia dentro de la
+    carpeta de la app (donde caía `../../X`). Medido: 0 aperturas en 18 (seis valores por tres formas de llamar a cmd).
+    """
+    canario = {"nombre": f"senuelo^{secrets.token_hex(3)}{SENUELO_EXT}", "texto": f"NEUTRON-{secrets.token_hex(12)}"}
+    canario["ruta"] = str(base / canario["nombre"])
+    (base / canario["nombre"]).write_text(AVISO_SENUELO + canario["texto"] + "\n", encoding="utf-8")
+    return canario
 
 _candado = threading.Lock()
 _vivos: dict[str, dict] = {}
@@ -198,10 +218,7 @@ def atacar(carpeta, perfil: dict | None = None, artefactos: list[dict] | None = 
         else:
             app = base / "app"
             _copiar(carpeta, app)
-            canario = {"nombre": f"senuelo-{secrets.token_hex(3)}.txt", "texto": f"NEUTRON-{secrets.token_hex(12)}"}
-            canario["ruta"] = str(base / canario["nombre"])
-            for sitio in (base, base / "app"):
-                (sitio / canario["nombre"]).write_text(canario["texto"], encoding="utf-8")
+            canario = senuelo(base)
             htmls = []
             for a in artefactos or []:
                 p = Path(a.get("archivo") or "")

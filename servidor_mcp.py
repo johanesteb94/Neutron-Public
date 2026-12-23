@@ -481,6 +481,56 @@ async def prueba_seguridad(tarea: int = 0, proyecto: str = "", completo: bool = 
         return str(e)
 
 
+def _probar_flujo(tarea: int, proyecto: str, archivo: str, objetivo: str, criterios: str, pasos: str,
+                  movil: bool, animada: bool, nivel: int, max_pasos: int) -> str:
+    from puente.flujo import correr
+    if tarea:
+        t = registro.tarea(registro.conectar(), tarea)
+        exigir_para_cliente((t or {}).get("proyecto") or "", (t or {}).get("repo") or "")
+    else:
+        exigir_para_cliente(proyecto)
+    with llamados.llamado("Probador de flujo", f"probar_flujo: {archivo or objetivo or 'receta'}"[:120],
+                          modelo="" if pasos else (CONFIG.get("flujo") or {}).get("modelo", "bonsai-2:4b"),
+                          proyecto=proyecto) as nota:
+        out = correr.probar(tarea=tarea, proyecto=proyecto, archivo=archivo, objetivo=objetivo, criterios=criterios,
+                            pasos=pasos, movil=movil, animada=animada, nivel=nivel, max_pasos=max_pasos)
+        nota["resultado"] = out["resultado"].get("veredicto", "")
+    if tarea:
+        artefactos.guardar_de_neutron(tarea, "prueba_flujo.md", out["texto"])
+    return out["texto"][:12_000] + f"\n\nCapturas y detalle: {out['carpeta']}"
+
+
+@herramienta
+async def probar_flujo(tarea: int = 0, proyecto: str = "", archivo: str = "", objetivo: str = "", criterios: str = "",
+                       pasos: str = "", movil: bool = False, animada: bool = False, nivel: int = 1,
+                       max_pasos: int = 12) -> str:
+    """¿FUNCIONA como lo usaría una persona? Local y gratis: una IA pequeña (bonsai, sin «pensar») propone UNA acción
+    a la vez (clic, escribir, elegir, marcar, tecla, esperar) sobre los botones y campos que ve el código; un
+    validador rechaza lo inventado y lo peligroso; y JUZGA EL CÓDIGO: «pasó» solo si cada criterio se comprobó en la
+    pantalla final. Lo que salió bien queda como RECETA para repetir sin modelo.
+    Qué prueba, según lo que le des (de una 'tarea' o un 'proyecto' registrado):
+    - sin 'archivo': la app, encendida sobre una COPIA en la jaula, sin red (Edge solo ve 127.0.0.1).
+      'objetivo' en palabras («crear un cliente y verlo en la lista») o 'pasos' (receta: «clic: Nuevo»,
+      «escribir: Nombre = Ana», «elegir: Sede = Norte», «tecla: Enter», «esperar: Guardado»).
+    - 'archivo' .html: un boceto en escritorio y celular (errores de consola, imágenes rotas, enlaces rotos, lo que se
+      sale en el celular, viewport; 'animada'=True exige que algo se mueva). Con objetivo/pasos, además lo recorre.
+    - 'archivo' de video (mp4, webm, mov): que se reproduzca en el navegador, tamaño y color (ffprobe) y cuadros
+      negros, vacíos o congelados (FFmpeg).
+    'criterios', uno por línea: «texto: Guardado», «no texto: Error», «url: /lista», «elemento: Ana», «sin errores».
+    Sin criterios no hay juez: el resultado dice «sin juez», nunca «pasó». 'movil'=True: pantalla de celular.
+    'nivel'=2: pantalla virtual aparte (teclado y ratón que no son los del equipo); solo si se preparó.
+    Medido (2026-12-22): bonsai 5/5 en un flujo de formulario, 8-19 s; nunca un falso «pasó»."""
+    if not tarea and not proyecto.strip():
+        return "Dime la tarea o el proyecto registrado (y, si es un boceto o un video, el archivo)."
+    try:
+        return await anyio.to_thread.run_sync(_probar_flujo, tarea, proyecto.strip(), archivo, objetivo, criterios,
+                                              pasos, movil, animada, int(nivel or 1), max(1, min(int(max_pasos), 30)))
+    except (ValueError, ErrorPrivacidad) as e:
+        return str(e)
+    except httpx.HTTPError as e:
+        return f"No respondió el modelo local (Ollama): {e}. Ábrelo, o da los 'pasos' para correr sin modelo."
+
+
 @herramienta
 async def artefactos_listar(tarea_id: int = 0) -> str:
     """Los artefactos de una tarea (lo que se puede abrir y probar a mano: HTML, app Python con ventana,

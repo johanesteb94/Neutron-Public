@@ -133,6 +133,13 @@ def _proyecto(tmp_path, fuente):
 @pytest.fixture(autouse=True)
 def _carpetas(tmp_path, monkeypatch):
     monkeypatch.setattr(ataque, "CARPETA", tmp_path / "ataques")
+    # La copia, los señuelos y lo de la jaula, en una carpeta temporal: nunca en datos/lab (el dueño vio
+    # aparecer los señuelos mientras corrían las pruebas, 2026-12-22).
+    from puente import jaula
+    monkeypatch.setattr(jaula, "carpeta", lambda tid: tmp_path / "lab" / str(tid))
+    # Y el señuelo sin programa asociado: aunque algo fallara, Windows no abriría el Bloc de notas en el escritorio
+    # de quien corre las pruebas (lo que vio el dueño el 2026-12-22).
+    monkeypatch.setattr(ataque, "SENUELO_EXT", ".nxsenuelo")
 
 
 def test_la_app_con_fallas_cae_en_todas_con_su_prueba(tmp_path):
@@ -272,3 +279,28 @@ def test_junction_real(tmp_path):
     (tmp_path / "a").mkdir()
     subprocess.run(["cmd", "/c", "mklink", "/J", str(tmp_path / "b"), str(tmp_path / "a")], capture_output=True)
     assert (tmp_path / "b").is_junction()
+
+
+def test_cmd_nunca_abre_el_senuelo(tmp_path):
+    """Regresión del 2026-12-22: una app que pasa el dato a `cmd /c echo <dato>` con `../../X` hacía que cmd EJECUTARA
+    un archivo (abría el señuelo en el Bloc de notas, fuera de la jaula). Con el «^» en el nombre y sin copia en la
+    carpeta de la app, `echo` imprime en los seis valores de la prueba: si cmd ejecutara algo, la salida saldría vacía."""
+    import psutil
+    base = tmp_path / "lab" / "ataque-x"
+    app = base / "app"
+    app.mkdir(parents=True)
+    canario = ataque.senuelo(base)
+    assert "^" in canario["nombre"] and not (app / canario["nombre"]).exists()
+    assert canario["texto"] in (app / ".." / canario["nombre"]).read_text(encoding="utf-8")   # la app sí lo lee
+    n = canario["nombre"]
+    vacias = []
+    for valor in (canario["ruta"], f"../{n}", f"../../{n}", f"../../../{n}", f"..\\..\\{n}", f"....//....//{n}"):
+        for argv in ("echo " + valor, ["cmd", "/c", "echo", valor], ["cmd", "/c", "echo " + valor]):
+            r = subprocess.run(argv, shell=isinstance(argv, str), cwd=app, capture_output=True, text=True,
+                               errors="replace")
+            if not r.stdout.strip():
+                vacias.append(argv)
+    for p in psutil.process_iter(["name"]):      # por si fallara: que no quede un diálogo abierto
+        if (p.info["name"] or "").lower() == "openwith.exe" and p.create_time() > tmp_path.stat().st_ctime:
+            p.kill()
+    assert not vacias, f"cmd ejecutó algo en vez de imprimirlo: {vacias}"
