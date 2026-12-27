@@ -84,7 +84,8 @@ def ollama_vectores(textos: list[str], modelo: str = "", tiempo_max: float = 300
     return vectores
 
 
-def nvidia_chat(prompt: str, modelo: str = "", sistema: str = "", tiempo_max: float = 300) -> str:
+def nvidia_chat(prompt: str, modelo: str = "", sistema: str = "", tiempo_max: float = 300,
+                pensar: bool | None = None) -> str:
     """Una respuesta vacía nunca se devuelve como si fuera buena: medido el
     2026-10-21, gpt-oss-20b devolvió una vez content vacío tras 99 s. Se
     reintenta una vez con el modelo de consulta y, si sigue vacío, falla."""
@@ -101,6 +102,8 @@ def nvidia_chat(prompt: str, modelo: str = "", sistema: str = "", tiempo_max: fl
         cuerpo = {"model": m, "messages": mensajes, "temperature": 0.2, "max_tokens": 6000}
         if m.startswith("openai/gpt-oss"):
             cuerpo["reasoning_effort"] = "low"  # medido: la mitad de tiempo, mismo resumen
+        if pensar is not None:  # 2026-12-23: con un pedido largo, lightning gastó los 6000 tokens pensando y contestó vacío
+            cuerpo["chat_template_kwargs"] = {"enable_thinking": pensar}
         try:
             r = httpx.post(f"{c['url']}/chat/completions", timeout=tiempo_max,
                            headers={"Authorization": f"Bearer {llave}"}, json=cuerpo)

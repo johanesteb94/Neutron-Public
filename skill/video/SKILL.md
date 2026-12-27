@@ -5,7 +5,7 @@ description: Videos, animaciones, GIF y presentaciones hechas POR CÓDIGO, en lo
 
 # Video por código: el router
 
-Cinco skills especializadas hacen el trabajo; esta solo dice cuál leer. Para no ocupar el listado de skills en cada
+Seis skills especializadas hacen el trabajo; esta solo dice cuál leer. Para no ocupar el listado de skills en cada
 conversación, las especializadas llevan `disable-model-invocation: true`: no se cargan solas, se **leen** desde aquí
 (o se llaman a mano con `/nombre`).
 
@@ -20,6 +20,7 @@ relativas a su carpeta, resuélvelas desde la suya, no desde esta.
 | 2 | `direccion-de-arte` | Concepto, plan plano por plano, composición | Nunca en un video nuevo |
 | 3 | `estilos-visuales` | UN estilo con sus tokens del kit `plantillas/estilos` | Si el proyecto ya tiene estilo propio (igual se lee la parte «estilo propio») |
 | 4 | `video-por-codigo` | El HTML con el contrato (`neutronSeek`), HVE, voz, música y cómo sacarlo (video, GIF, foto) | Nunca |
+| 4b | `cine-3d` | En vez del HTML: calidad de cine en 3D, con volumen, luz real y acabado de película | Si es un explicador, trae muchos datos o texto, o el equipo no tiene tarjeta de video |
 | 5 | `control-visual` | Revisar antes de renderizar y después: límites, cortes, contraste, aspecto de diapositiva | Nunca |
 
 ## Atajos
@@ -28,8 +29,9 @@ relativas a su carpeta, resuélvelas desde la suya, no desde esta.
 - «Se sale de la pantalla / se ve cortado / revisa el video» → solo `control-visual`.
 - «Hazlo en estilo X» o «que se vea como…» → `estilos-visuales` (y su ficha en `estilos/<estilo>.md`).
 - «Cuenta la historia de mi app / que no parezca un tutorial» → empieza por `contar-historias`.
+- «Alta calidad / de cine / 3D / que no se vea plano / como el de Navidad» → `cine-3d` (y la ficha `talla-madera`).
 
 ## Al delegar a OpenCode
 
 No hace falta copiar nada: un encargo de video (o `paquete="video"` en encolar_tarea / opencode_ejecutar) recibe el
-**paquete video** completo en `.neutron/skills/`: este router, sus cinco especializadas y `diseno`, nada más.
+**paquete video** completo en `.neutron/skills/`: este router, sus seis especializadas y `diseno`, nada más.

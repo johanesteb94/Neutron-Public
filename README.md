@@ -81,6 +81,32 @@ Lo que puedes pedirle: crear algo nuevo (una página, un juego para el navegador
 archivos), arreglar lo que falla, preguntar sobre tu proyecto sin cambiar nada («¿dónde se calcula el precio?»),
 hacer videos y presentaciones, comparar lo que proponen varias IAs y volver a la versión anterior si algo se dañó.
 
+## Prueba tu app antes de entregarla
+
+Que el código compile no quiere decir que la app sirva ni que sea segura. Neutron la enciende en una **copia
+desechable, encerrada y sin internet**, y la prueba como la usaría la gente:
+
+| Prueba | Qué responde | Cómo |
+|---|---|---|
+| **🧭 Prueba de flujo** (`probar_flujo`) | ¿Funciona? Llena el formulario, pulsa los botones y comprueba el resultado | Una IA pequeña de tu equipo propone cada paso y **el código decide** si pasó. Lo que funcionó queda como receta que se repite sin IA. Sirve también para bocetos HTML (escritorio y celular) y videos |
+| **🛡 Prueba de seguridad** (`prueba_seguridad`, **BETA**) | ¿Se puede romper? Inyección SQL, XSS, comandos, lectura de archivos, `.env` expuesto, cabeceras y cookies | Manda datos de prueba **inofensivos** y solo da una falla por **confirmada** si el resultado la demuestra, con los pasos para repetirla. Lo que no puede demostrar lo marca «por revisar». Sin IA y sin gastar cupo |
+
+**Antes de la primera vez (una sola vez por proyecto):** en el panel, **Proyectos → tu proyecto → Perfil**, escribe
+**`probar`** (el comando que enciende tu app, por ejemplo `python app.py`) y **`salud`** (la dirección que responde
+cuando ya encendió, por ejemplo `http://127.0.0.1:8000/`). Sin eso Neutron no puede encender tu app, y lo dice. Lo
+escribes tú a propósito: una IA no puede cambiar qué comando se ejecuta en tu equipo.
+
+**Qué le dices a tu IA:** «Neutron, prueba el flujo de registro de mi app» o «Neutron, haz la prueba de seguridad de
+mi proyecto». También están en la ventana de cada tarea: **Probar el flujo** y **🛡 Prueba de seguridad**. Por omisión
+solo visita páginas; si quieres que también llene formularios, pídelo («prueba completa»). Luego: «Neutron, arregla
+lo confirmado» y la vuelves a correr.
+
+> ⚠ **La prueba de seguridad está en beta y en pruebas: úsala bajo tu propio riesgo.** Es una ayuda para dar más
+> rigor a lo que construyes, no un certificado de que tu app es segura: puede dejar pasar fallas o marcar de más, y
+> no reemplaza una revisión profesional ni juzga la lógica de tu negocio. **Es solo para tu propio software**, en tu
+> equipo: solo habla con `127.0.0.1` y rechaza cualquier otra dirección. Nunca la uses con sistemas de otras
+> personas. Detalles en [SEGURIDAD.md](SEGURIDAD.md#la-prueba-de-seguridad-de-tu-app-beta).
+
 ## Quién hace el trabajo
 
 Neutron empieza siempre por lo gratis y sube un escalón solo si hace falta:
@@ -146,14 +172,8 @@ Sirve para cualquier IA o programa que corra comandos.
 - **Lo privado no sale.** En **Proyectos**, marca un proyecto «solo en este equipo» y nada de él va a internet.
 - **Antes de traer algo**, un solo veredicto: «Puedes traerlo», «Revisa esto antes» o «No lo traigas».
 - **Si algo se dañó**, en **Proyectos** está «Volver a la versión anterior»: lo deshace y recuerda qué falló.
-- **🛡 Prueba de seguridad de tu app (BETA).** Antes de que la use la gente, Neutron enciende una copia de tu app,
-  encerrada y sin internet, y le manda datos de prueba para encontrar fallas comunes (inyección SQL, XSS, archivos
-  que se filtran). Cada hallazgo dice cómo repetirlo y cómo arreglarlo.
-
-> ⚠ **La prueba de seguridad está en beta y en pruebas: úsala bajo tu propio riesgo.** Es una ayuda para dar más
-> rigor a lo que construyes, no un certificado de que tu app es segura: puede dejar pasar fallas o marcar de más, y
-> no reemplaza una revisión profesional. **Es solo para tu propio software**, corriendo en tu equipo: nunca para
-> probar sistemas de otras personas.
+- **🛡 Antes de entregar, prueba tu app** (flujo y seguridad, esta última en **BETA**): ver
+  [Prueba tu app antes de entregarla](#prueba-tu-app-antes-de-entregarla).
 
 ![La oficinita de Neutron: los ayudantes trabajando](medios/oficinita.gif)
 
@@ -197,6 +217,10 @@ plain words; it splits the work across several AIs (free ones first), builds it 
 tests it in a sandbox and shows it to you. Nothing reaches your project until you approve it. After installing, open
 your AI and say «Neutron, what can you do?». Windows 10/11. Download the installer from
 [Releases](https://github.com/johanesteb94/Neutron-Public/releases/latest).
+
+**Test your app before you hand it over:** `probar_flujo` uses it the way a person would (a small local AI proposes
+each step, code decides whether it passed) and `prueba_seguridad` looks for common flaws. First set the project's
+`probar` (start command) and `salud` (health URL) in **Projects → Profile**.
 
 > ⚠ **The app security test (`prueba_seguridad`) is in BETA and still being tested: use it at your own risk.** It
 > runs a disposable, offline copy of *your own* app and sends harmless test inputs to find common flaws (SQL

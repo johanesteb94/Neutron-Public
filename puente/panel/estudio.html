@@ -36,7 +36,12 @@ button{font:inherit;cursor:pointer;min-height:44px;padding:10px 16px;border-radi
 button:hover{border-color:var(--acento)}
 button:focus-visible,textarea:focus-visible,input[type="text"]:focus-visible,summary:focus-visible{
   outline:3px solid var(--acento);outline-offset:2px}
-#musica,#voz{margin-bottom:18px}
+#musica,#voz,#cine{margin-bottom:18px}
+#cine .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#cine .pelicula{border-top:1px solid var(--borde);padding-top:14px;margin-top:14px;display:grid;gap:8px}
+#cine .pelicula h3{margin:0;overflow-wrap:anywhere}
+#cine .pelicula img{width:100%;max-width:760px;border-radius:10px;background:#0d0d10;display:block}
+#cine progress{width:100%;max-width:760px;height:10px;accent-color:var(--acento)}
 #musica .fila,#voz .fila,#sonidos .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #musica input[type="text"],#voz input[type="text"]{flex:1;min-width:220px;min-height:44px;padding:10px;border-radius:10px;
   border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit}
@@ -127,6 +132,10 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
     </div>
     <button id="actualizar" type="button">Actualizar</button>
   </header>
+  <section id="cine" class="tarjeta">
+    <h2>Cine 3D</h2>
+    <div id="cine-cuerpo"><p class="estado">Cargando…</p></div>
+  </section>
   <section id="musica" class="tarjeta" aria-live="polite">
     <h2>Música para tus videos</h2>
     <div id="musica-cuerpo"><p class="estado">Cargando…</p></div>
@@ -1252,6 +1261,107 @@ code{font:13px "Cascadia Mono",Consolas,monospace}
     boton.addEventListener("click", buscar);
     consulta.addEventListener("keydown", function(ev){ if (ev.key === "Enter") buscar(); });
   }
+
+  /* Cine 3D (2026-12-23): la idea en palabras → una prueba → el video. El trabajo lo hace puente/cine3d.py. */
+  var cineLista = null, cineReloj = null, cineListos = {}, cineAntes = "";
+  function boton3d(texto, clase, alPulsar){
+    var b = nodo("button", clase, texto); b.type = "button"; b.addEventListener("click", function(){ alPulsar(b); }); return b;
+  }
+  function cargarCine(){
+    clearTimeout(cineReloj);
+    return fetch("/api/estudio/cine", {headers: {"X-Orq": "1"}}).then(function(r){ if (!r.ok) throw new Error("No se pudo leer Cine 3D."); return r.json(); }).then(function(d){
+      if (!cineLista) armarCine(d);
+      if (!cineLista) return;
+      pintarPeliculas(d.peliculas);
+      if (d.peliculas.some(function(p){ return p.corriendo; })) cineReloj = setTimeout(cargarCine, 5000);
+    }).catch(function(e){
+      if (!cineLista) document.getElementById("cine-cuerpo").replaceChildren(nodo("p", "estado fallo", e.message));
+      else cineReloj = setTimeout(cargarCine, 15000);
+    });
+  }
+  function armarCine(d){
+    var cuerpo = document.getElementById("cine-cuerpo");
+    cuerpo.textContent = "";
+    cuerpo.appendChild(nodo("p", "descripcion", "Videos cortos con figuras talladas, luz de verdad y acabado de película. Cuenta la idea y una IA la arma; ves unos cuadros de prueba y, si te gustan, se hace el video en este equipo."));
+    if (d.faltan.length){ cuerpo.appendChild(nodo("p", "estado fallo", "En este equipo falta: " + d.faltan.join(", ") + ".")); return; }
+    var etiqueta = nodo("label", "", "Tu idea"); etiqueta.htmlFor = "cine-idea";
+    var idea = nodo("textarea"); idea.id = "cine-idea"; idea.maxLength = 2000;
+    idea.placeholder = "Ejemplo: en una noche oscura alguien deja una luz encendida en su taller y el pueblo se acerca. Mensaje: una luz encendida reúne a todos.";
+    var fila = nodo("div", "fila"), motor = nodo("select");
+    motor.setAttribute("aria-label", "Qué IA arma la historia");
+    (d.nube ? [["nvidia", "IA en internet, gratis (segundos)"]] : []).concat([["ollama", "IA de este equipo, sin internet (minutos)"]]).forEach(function(o){
+      var x = nodo("option", "", o[1]); x.value = o[0]; motor.appendChild(x); });
+    var estado = nodo("p", "estado", d.nube ? "Con la IA en internet, no escribas datos personales en la idea." : ""); estado.setAttribute("aria-live", "polite");
+    fila.appendChild(boton3d("Armar la película", "principal", function(b){
+      b.disabled = true; estado.className = "estado"; estado.textContent = "Armando la historia…";
+      pedirJson("/api/estudio/cine/planear", {idea: idea.value, motor: motor.value}).then(function(){
+        estado.className = "estado ok"; estado.textContent = "Lista. Mírala abajo y pide una prueba."; idea.value = ""; return cargarCine();
+      }).catch(function(e){ estado.className = "estado fallo"; estado.textContent = e.message; }).then(function(){ b.disabled = false; });
+    }));
+    fila.appendChild(motor);
+    cineLista = nodo("div");
+    [etiqueta, idea, fila, estado, cineLista].forEach(function(x){ cuerpo.appendChild(x); });
+  }
+  function pintarPeliculas(lista){
+    var huella = JSON.stringify(lista);
+    if (huella === cineAntes) return;
+    var activo = document.activeElement;     /* no borrar lo que la persona está escribiendo */
+    if (activo && activo.tagName === "TEXTAREA" && cineLista.contains(activo)) return;
+    cineAntes = huella;
+    cineLista.textContent = "";
+    var ocupado = lista.some(function(p){ return p.corriendo; });
+    lista.slice().sort(function(a, b){ return (b.corriendo ? 1 : 0) - (a.corriendo ? 1 : 0); }).forEach(function(p){
+      var art = nodo("article", "pelicula"), nota = nodo("p", "estado" + (p.listo ? " ok" : p.fallo ? " fallo" : ""));
+      nota.setAttribute("aria-live", "polite");
+      art.appendChild(nodo("h3", "", p.titulo));
+      if (p.frases.length) art.appendChild(nodo("p", "descripcion", "Frases: " + p.frases.join(" · ")));
+      nota.textContent = p.corriendo === "todo" ? "Haciendo el video: " + p.hechos + " de " + p.total + " cuadros. Puedes cerrar Neutron; sigue solo."
+        : p.corriendo ? "Haciendo la prueba (unos minutos)…"
+        : p.listo ? "Video listo: está abajo, en «Tus medios»."
+        : p.fallo ? "Se detuvo antes de terminar. Vuelve a pedirlo: sigue donde iba."
+        : p.lamina ? "¿Te gusta la prueba? El video completo tarda unos " + p.minutos + " minutos." : "Pide una prueba para verla antes de hacer el video.";
+      art.appendChild(nota);
+      if (p.corriendo === "todo"){ var barra = nodo("progress"); barra.max = p.total; barra.value = p.hechos; barra.setAttribute("aria-label", "Avance del video"); art.appendChild(barra); }
+      if (p.lamina){ var img = nodo("img"); img.alt = "Cuadros de prueba de «" + p.titulo + "»"; img.src = "/estudio/cine/" + encodeURIComponent(p.nombre) + "/lamina?v=" + p.lamina; art.appendChild(img); }
+      var pedir = function(accion, b, extra){
+        b.disabled = true;
+        return pedirJson("/api/estudio/cine/" + accion, Object.assign({nombre: p.nombre}, extra || {})).then(cargarCine).catch(function(e){
+          b.disabled = false;
+          if (/tarjeta de video/.test(e.message) && !(extra && extra.liberar_gpu)){
+            if (confirm(e.message + ". ¿La descargo para hacer el video? Vuelve a cargarse sola cuando se use.")) return pedir(accion, b, {liberar_gpu: true});
+            return;
+          }
+          nota.className = "estado fallo"; nota.textContent = e.message;
+        });
+      };
+      var fila = nodo("div", "fila");
+      if (p.corriendo) fila.appendChild(boton3d("Detener", "", function(b){ pedir("detener", b); }));
+      else {
+        if (!p.listo){
+          var hacer = boton3d("Hacer el video", p.lamina ? "principal" : "", function(b){ pedir("hacer", b); }), probar = boton3d(p.lamina ? "Otra prueba" : "Ver una prueba", p.lamina ? "" : "principal", function(b){ pedir("probar", b); });
+          (p.lamina ? [hacer, probar] : [probar]).forEach(function(b){ b.disabled = ocupado; if (ocupado) b.title = "Espera a que termine el que se está haciendo"; fila.appendChild(b); });
+        }
+        if (p.listo && p.ocupa_gb >= .1) fila.appendChild(boton3d("Liberar " + String(p.ocupa_gb).replace(".", ",") + " GB", "", function(b){
+          if (confirm("Se borran los cuadros intermedios de «" + p.titulo + "». El video y la película quedan. ¿Los borro?")) pedir("limpiar", b); }));
+      }
+      if (fila.childNodes.length) art.appendChild(fila);
+      if (!p.corriendo){
+        var det = nodo("details"), texto = nodo("textarea"); det.appendChild(nodo("summary", "", "Cambiarle algo"));
+        texto.setAttribute("aria-label", "Qué le cambiarías a «" + p.titulo + "»"); texto.placeholder = "Ejemplo: que la última frase diga «Nadie camina solo» y que haya un niño junto a la luz.";
+        det.appendChild(texto);
+        det.appendChild(boton3d("Aplicar el cambio", "", function(b){
+          b.disabled = true; nota.className = "estado"; nota.textContent = "Aplicando el cambio…";
+          pedirJson("/api/estudio/cine/planear", {nombre: p.nombre, cambio: texto.value, motor: document.querySelector("#cine select").value}).then(function(){ cineAntes = ""; return cargarCine(); })
+            .catch(function(e){ b.disabled = false; nota.className = "estado fallo"; nota.textContent = e.message; });
+        }));
+        art.appendChild(det);
+      }
+      cineLista.appendChild(art);
+      if (p.listo && cineListos[p.nombre] === false) cargar();
+      cineListos[p.nombre] = p.listo;
+    });
+  }
+  cargarCine();
 })();
 </script>
 </body>

@@ -1,0 +1,225 @@
+{
+ "fps": 24,
+ "ancho": 1080,
+ "alto": 1920,
+ "planos": {
+  "farol": {
+   "desde": 0,
+   "hasta": 5.6,
+   "entra": 1.2,
+   "sale": 1.4,
+   "exposicion": 1.75,
+   "spp": 8,
+   "escena": {
+    "decorado": "taller",
+    "quitar": [
+     "farol"
+    ],
+    "piezas": [
+     {
+      "pieza": "farol",
+      "en": [
+       -0.13,
+       0.755,
+       -0.02
+      ],
+      "giro": [
+       0,
+       24,
+       0
+      ],
+      "luz": {
+       "en": [
+        0,
+        0.13,
+        0
+       ],
+       "radio": 0.016,
+       "fuerza": {
+        "de": 0,
+        "a": 150,
+        "entre": [
+         0.21,
+         0.64
+        ]
+       },
+       "llama": true,
+       "nucleo": 13,
+       "halo": 75,
+       "brillo": 0.055,
+       "fuga": 0.04
+      }
+     },
+     {
+      "pieza": "libro",
+      "en": [
+       0.17,
+       0.755,
+       -0.14
+      ],
+      "giro": [
+       0,
+       -28,
+       0
+      ]
+     },
+     {
+      "pieza": "libro",
+      "en": [
+       0.16,
+       0.825,
+       -0.13
+      ],
+      "giro": [
+       0,
+       12,
+       0
+      ],
+      "escala": 0.86
+     }
+    ],
+    "camara": {
+     "en": {
+      "de": [
+       0.42,
+       1.14,
+       1.55
+      ],
+      "a": [
+       0.2,
+       1.02,
+       1.12
+      ]
+     },
+     "mira": {
+      "de": [
+       0,
+       1.0,
+       0
+      ],
+      "a": [
+       -0.04,
+       0.97,
+       0
+      ]
+     },
+     "foco": [
+      -0.13,
+      0.9,
+      0.05
+     ],
+     "apertura": 0.009
+    }
+   }
+  },
+  "app": {
+   "desde": 4.2,
+   "hasta": 10,
+   "entra": 1.4,
+   "sale": 0.8,
+   "exposicion": 1.6,
+   "spp": 8,
+   "escena": {
+    "decorado": "taller",
+    "piezas": [
+     {
+      "pieza": "libro",
+      "en": [
+       0.17,
+       0.755,
+       -0.14
+      ],
+      "giro": [
+       0,
+       -28,
+       0
+      ]
+     },
+     {
+      "pieza": "libro",
+      "en": [
+       0.16,
+       0.825,
+       -0.13
+      ],
+      "giro": [
+       0,
+       12,
+       0
+      ],
+      "escala": 0.86
+     },
+     {
+      "pieza": "celular",
+      "en": [
+       0.075,
+       0.755,
+       0.2
+      ],
+      "giro": {
+       "de": [
+        0,
+        -34,
+        0
+       ],
+       "a": [
+        0,
+        -8,
+        0
+       ]
+      },
+      "imagen": "app.png",
+      "brillo": {
+       "de": 0,
+       "a": 1,
+       "entre": [
+        0.07,
+        0.38
+       ]
+      }
+     }
+    ],
+    "camara": {
+     "foco": [
+      0.075,
+      0.92,
+      0.2
+     ]
+    }
+   }
+  }
+ },
+ "textos": [
+  {
+   "lineas": [
+    "TODO EMPIEZA",
+    "CON UNA LUZ"
+   ],
+   "tipo": "titulo",
+   "tono": "claro",
+   "y": 0.14,
+   "desde": 1.0,
+   "hasta": 4.6
+  },
+  {
+   "lineas": [
+    "TU IDEA"
+   ],
+   "tipo": "nombre",
+   "tono": "oro",
+   "y": 0.1,
+   "desde": 5.8,
+   "hasta": 10
+  },
+  {
+   "lineas": [
+    "ya funciona"
+   ],
+   "tipo": "frase",
+   "tono": "oro",
+   "y": 0.215,
+   "desde": 6.8,
+   "hasta": 10
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 Leer es del CÓDIGO, por capas (consenso de los asesores, 2026-11-19), siempre con procedencia (página y caja):
 1. Texto nativo: PDF con capa de texto (pypdfium2, Apache/BSD: PyMuPDF es AGPL), Word/Excel/PowerPoint/OpenDocument
-   (son ZIP con XML: biblioteca estándar), HTML (Playwright con Edge, ya instalado; o el lector de la biblioteca
+   (son ZIP con XML: biblioteca estándar; Word y PowerPoint conservan títulos, viñetas, tablas y notas), HTML (Playwright con Edge, ya instalado; o el lector de la biblioteca
    estándar), texto plano. Exacto e instantáneo.
 2. OCR clásico SOLO donde no hay texto (páginas escaneadas, imágenes): el OCR de Windows (Windows.Media.Ocr, sin
    instalar nada, con los idiomas del equipo) por PowerShell. Puede confundir O con 0: se marca como «ocr».
@@ -128,18 +128,210 @@ def _xml_textos(datos: bytes, etiqueta_parrafo: str, etiqueta_texto: str) -> lis
     return parrafos
 
 
+def _local(e) -> str:
+    return e.tag.rsplit("}", 1)[-1]
+
+
+def _hijo(e, nombre: str):
+    return next((h for h in e if _local(h) == nombre), None)
+
+
+def _atributo(e, nombre: str) -> str:
+    """Un atributo sin importar su espacio de nombres (w:val, val…)."""
+    if e is None:
+        return ""
+    return next((v for k, v in e.attrib.items() if k.rsplit("}", 1)[-1] == nombre), "")
+
+
+def _tabla_markdown(filas: list[list[str]]) -> str:
+    """Filas de celdas → tabla Markdown (la primera fila es el encabezado). Así una cifra no pierde su fila: leída
+    celda por renglón, «987» ya no dice de qué ciudad es (medido con MarkItDown, 2026-12-26)."""
+    filas = [f for f in filas if any(c.strip() for c in f)]
+    if not filas:
+        return ""
+    ancho = max(len(f) for f in filas)
+
+    def renglon(f):
+        celdas = [c.replace("|", "\\|").replace("\n", " ").strip() for c in f] + [""] * (ancho - len(f))
+        return "| " + " | ".join(celdas) + " |"
+
+    return "\n".join([renglon(filas[0]), "| " + " | ".join(["---"] * ancho) + " |"] + [renglon(f) for f in filas[1:]])
+
+
+def _texto_corrido(e, etiqueta_texto: str = "t") -> str:
+    """El texto de un párrafo de Office: <t> (no <delText>: lo borrado en control de cambios no cuenta), con
+    tabuladores y saltos."""
+    partes = []
+
+    def recorrer(nodo):
+        for x in nodo:
+            nombre = _local(x)
+            if nombre in ("pPr", "rPr", "tcPr"):   # propiedades: ahí <tab> define tabulaciones, no las escribe
+                continue
+            if nombre == etiqueta_texto:
+                partes.append(x.text or "")
+            elif nombre == "tab":
+                partes.append("\t")
+            elif nombre in ("br", "cr"):
+                partes.append("\n")
+            else:
+                recorrer(x)
+
+    recorrer(e)
+    return "".join(partes)
+
+
+def _estilos_word(z: zipfile.ZipFile) -> dict:
+    """styleId → (nivel de título o 0, es_lista). Los nombres internos son en inglés («heading 1», «Title», «List
+    Bullet») aunque Word esté en español; además se mira outlineLvl, que es lo que usa el índice."""
+    try:
+        arbol = ElementTree.fromstring(z.read("word/styles.xml"))
+    except (KeyError, ElementTree.ParseError):
+        return {}
+    estilos = {}
+    for s in arbol.iter():
+        if _local(s) != "style":
+            continue
+        nombre = _atributo(_hijo(s, "name"), "val").lower()
+        ppr = _hijo(s, "pPr")
+        nivel = 0
+        if nombre == "title":
+            nivel = 1
+        elif m := re.fullmatch(r"heading (\d)", nombre):
+            nivel = int(m.group(1))
+        elif ppr is not None and (o := _hijo(ppr, "outlineLvl")) is not None and _atributo(o, "val").isdigit():
+            nivel = int(_atributo(o, "val")) + 1
+        lista = nombre.startswith("list") or (ppr is not None and _hijo(ppr, "numPr") is not None)
+        estilos[_atributo(s, "styleId")] = (min(nivel, 6), lista)
+    return estilos
+
+
+def _docx(z: zipfile.ZipFile) -> str:
+    """Word en orden, con su estructura: títulos «#», viñetas «-» y tablas Markdown."""
+    estilos = _estilos_word(z)
+    cuerpo = ElementTree.fromstring(z.read("word/document.xml"))
+    cuerpo = next((e for e in cuerpo.iter() if _local(e) == "body"), cuerpo)
+
+    def parrafo(p) -> str:
+        texto = _texto_corrido(p).strip()
+        if not texto:
+            return ""
+        ppr = _hijo(p, "pPr")
+        nivel, lista = estilos.get(_atributo(_hijo(ppr, "pStyle"), "val") if ppr is not None else "", (0, False))
+        if ppr is not None:
+            if (o := _hijo(ppr, "outlineLvl")) is not None and _atributo(o, "val").isdigit():
+                nivel = min(int(_atributo(o, "val")) + 1, 6)
+            num = _hijo(ppr, "numPr")
+            if num is not None:
+                lista = True
+                sangria = _atributo(_hijo(num, "ilvl"), "val")
+                if sangria.isdigit() and not nivel:
+                    return "  " * int(sangria) + "- " + texto
+        if nivel:
+            return "#" * nivel + " " + texto
+        return "- " + texto if lista else texto
+
+    def tabla(t) -> str:
+        filas = []
+        for tr in (h for h in t if _local(h) == "tr"):
+            celdas = []
+            for tc in (h for h in tr if _local(h) == "tc"):
+                # Una tabla dentro de la celda se aplana: sus párrafos van seguidos.
+                celdas.append(" ".join(x for x in (_texto_corrido(p).strip() for p in tc.iter()
+                                                   if _local(p) == "p") if x))
+                tcpr = _hijo(tc, "tcPr")
+                span = _atributo(_hijo(tcpr, "gridSpan"), "val") if tcpr is not None else ""
+                celdas += [""] * (int(span) - 1 if span.isdigit() else 0)  # celdas combinadas: columnas alineadas
+            filas.append(celdas)
+        return _tabla_markdown(filas)
+
+    bloques = []
+
+    def recorrer(contenedor):
+        for e in contenedor:
+            nombre = _local(e)
+            if nombre == "p":
+                bloques.append(parrafo(e))
+            elif nombre == "tbl":
+                bloques.append(tabla(e))
+            elif nombre in ("sdt", "sdtContent", "customXml", "ins"):  # controles de contenido y cambios aceptables
+                recorrer(e)
+
+    recorrer(cuerpo)
+    return "\n".join(b for b in bloques if b)
+
+
+def _pptx_formas(arbol, notas: bool = False) -> str:
+    """Las formas de una diapositiva en orden: títulos «##», párrafos y tablas Markdown (se recorren los grupos).
+    En las notas solo cuenta el cuerpo (no el número de diapositiva ni la miniatura)."""
+    lineas = []
+
+    def forma(sp):
+        nv = next((x for x in sp.iter() if _local(x) == "ph"), None)
+        tipo = _atributo(nv, "type")
+        if notas and (nv is None or tipo not in ("body", "")):
+            return
+        if notas and nv is not None and tipo == "" and not _atributo(nv, "idx"):
+            return
+        cuerpo = _hijo(sp, "txBody")
+        if cuerpo is None:
+            return
+        for p in (h for h in cuerpo if _local(h) == "p"):
+            texto = _texto_corrido(p).strip()
+            if texto:
+                lineas.append(("## " + texto) if tipo in ("title", "ctrTitle") and not notas else texto)
+
+    def recorrer(contenedor):
+        for e in contenedor:
+            nombre = _local(e)
+            if nombre == "sp":
+                forma(e)
+            elif nombre == "grpSp":
+                recorrer(e)
+            elif nombre == "graphicFrame" and not notas:
+                t = next((x for x in e.iter() if _local(x) == "tbl"), None)
+                if t is not None:
+                    filas = [[" ".join(x for x in (_texto_corrido(p).strip() for p in tc.iter() if _local(p) == "p")
+                                       if x) for tc in tr if _local(tc) == "tc"]
+                             for tr in t if _local(tr) == "tr"]
+                    lineas.append(_tabla_markdown(filas))
+
+    arbol_formas = next((x for x in arbol.iter() if _local(x) == "spTree"), None)
+    if arbol_formas is None:   # un archivo armado a mano, sin formas: los párrafos sueltos, como antes
+        return "" if notas else "\n".join(_texto_corrido(p).strip() for p in arbol.iter()
+                                          if _local(p) == "p" and _texto_corrido(p).strip())
+    recorrer(arbol_formas)
+    return "\n".join(l for l in lineas if l)
+
+
+def _pptx(z: zipfile.ZipFile, nombres: list[str]) -> list[dict]:
+    diapos = sorted((n for n in nombres if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+                    key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[-1]).group(1)))
+    paginas = []
+    for i, n in enumerate(diapos):
+        texto = _pptx_formas(ElementTree.fromstring(z.read(n)))
+        # Las notas del orador: suelen traer lo que se dice y no se escribe en la diapositiva (fuentes, cifras).
+        rels = n.replace("slides/", "slides/_rels/") + ".rels"
+        if rels in nombres:
+            for r in ElementTree.fromstring(z.read(rels)):
+                if _atributo(r, "Type").endswith("/notesSlide"):
+                    destino = "ppt/notesSlides/" + _atributo(r, "Target").rsplit("/", 1)[-1]
+                    if destino in nombres:
+                        notas = _pptx_formas(ElementTree.fromstring(z.read(destino)), notas=True)
+                        if notas:
+                            texto += "\n\nNotas del orador:\n" + notas
+        paginas.append({"numero": i + 1, "origen": "texto", "texto": texto.strip()})
+    return paginas
+
+
 def _office(ruta: Path) -> list[dict]:
     sufijo = ruta.suffix.lower()
     with zipfile.ZipFile(ruta) as z:
         nombres = z.namelist()
         if sufijo == ".docx":
-            return [{"numero": 1, "origen": "texto",
-                     "texto": "\n".join(_xml_textos(z.read("word/document.xml"), "p", "t"))}]
+            return [{"numero": 1, "origen": "texto", "texto": _docx(z)}]
         if sufijo == ".pptx":
-            diapos = sorted((n for n in nombres if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
-                            key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[-1]).group(1)))
-            return [{"numero": i + 1, "origen": "texto", "texto": "\n".join(_xml_textos(z.read(n), "p", "t"))}
-                    for i, n in enumerate(diapos)]
+            return _pptx(z, nombres)
         if sufijo == ".xlsx":
             compartidos = []
             if "xl/sharedStrings.xml" in nombres:

@@ -28,6 +28,7 @@ formas, movimiento y prohibiciones, más el **kit** de piezas probadas (`plantil
 | `dibujo-a-mano` | Explicadores de pizarra; ideas que se dibujan mientras se cuentan |
 | `pixel-8bit` | Cartas, saludos, logros y juegos: píxel grande, 8 colores, letra 5×7 propia, movimiento a saltos |
 | `risografia` | Afiches de cultura, eventos y comunidad: dos tintas que se montan, semitono y desregistro |
+| `talla-madera` | **3D** (skill `cine-3d`, no el kit HTML): emoción y solemnidad; madera tallada, casi a oscuras, una luz cálida |
 | `collage-recortes` | Historias con fotos libres (`imagen_libre`): recortes rasgados, cinta y stop-motion a 12 cuadros |
 
 ## Reglas comunes a todos

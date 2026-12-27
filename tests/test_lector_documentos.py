@@ -40,6 +40,54 @@ def test_word_powerpoint_y_excel(tmp_path):
     assert ld.leer(xlsx)["texto"] == "Producto\tPrecio\nCafé\t4500"
 
 
+def _p(texto, estilo="", extra=""):
+    ppr = f'<w:pPr>{f"<w:pStyle w:val=\"{estilo}\"/>" if estilo else ""}{extra}</w:pPr>'
+    return f'<w:p>{ppr}<w:r><w:t>{texto}</w:t></w:r></w:p>'
+
+
+def test_word_con_titulos_vinetas_y_tablas(tmp_path):
+    """Medido contra MarkItDown (2026-12-26): celda por renglón se perdía qué cifra iba con qué fila."""
+    estilos = (f'<w:styles {W}><w:style w:styleId="Ttulo1"><w:name w:val="heading 1"/></w:style>'
+               f'<w:style w:styleId="Vieta"><w:name w:val="List Bullet"/></w:style></w:styles>')
+    celda = lambda t, span="": (f'<w:tc>{f"<w:tcPr><w:gridSpan w:val=\"{span}\"/></w:tcPr>" if span else ""}'
+                                f'<w:p><w:r><w:t>{t}</w:t></w:r></w:p></w:tc>')
+    tabla = (f'<w:tbl><w:tr>{celda("Ciudad")}{celda("Total")}{celda("Var|%")}</w:tr>'
+             f'<w:tr>{celda("Cali")}{celda("654")}{celda("5%")}</w:tr><w:tr>{celda("Nota", "3")}</w:tr></w:tbl>')
+    cuerpo = (_p("Informe", "Ttulo1") + _p("Resumen", extra='<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>')
+              + tabla + _p("Primera", "Vieta")
+              + _p("Segunda", extra='<w:numPr><w:ilvl w:val="1"/><w:numId w:val="3"/></w:numPr>')
+              + '<w:p><w:r><w:t>Queda</w:t></w:r><w:del><w:r><w:delText>borrado</w:delText></w:r></w:del></w:p>')
+    docx = _zip(tmp_path / "t.docx", {"word/styles.xml": estilos,
+                                      "word/document.xml": f'<w:document {W}><w:body>{cuerpo}</w:body></w:document>'})
+    assert ld.leer(docx)["texto"] == (
+        "# Informe\nResumen\n| Ciudad | Total | Var\\|% |\n| --- | --- | --- |\n| Cali | 654 | 5% |\n"
+        "| Nota |  |  |\n- Primera\n  - Segunda\nQueda")
+
+
+def test_powerpoint_titulo_tabla_y_notas_del_orador(tmp_path):
+    P = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+
+    def forma(texto, tipo="", idx=""):
+        ph = f'<p:ph{f" type=\"{tipo}\"" if tipo else ""}{f" idx=\"{idx}\"" if idx else ""}/>' if tipo or idx else ""
+        return (f'<p:sp><p:nvSpPr><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>{texto}</a:t></a:r>'
+                f'</a:p></p:txBody></p:sp>')
+
+    tc = lambda t: f'<a:tc><a:txBody><a:p><a:r><a:t>{t}</a:t></a:r></a:p></a:txBody></a:tc>'
+    tabla = (f'<p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tr>{tc("Sede")}{tc("N")}</a:tr>'
+             f'<a:tr>{tc("Norte")}{tc("12")}</a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>')
+    diapo = (f'<p:sld {P} {A}><p:cSld><p:spTree>{forma("Resultados", "title")}{forma("Creció")}'
+             f'<p:grpSp>{tabla}</p:grpSp></p:spTree></p:cSld></p:sld>')
+    notas = (f'<p:notes {P} {A}><p:cSld><p:spTree>{forma("7", "sldNum")}{forma("Citar la fuente", "body", "1")}'
+             f'</p:spTree></p:cSld></p:notes>')
+    rels = ('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId2" Type="http://x/relationships/notesSlide" Target="../notesSlides/notesSlide1.xml"/>'
+            '</Relationships>')
+    pptx = _zip(tmp_path / "d.pptx", {"ppt/slides/slide1.xml": diapo, "ppt/slides/_rels/slide1.xml.rels": rels,
+                                      "ppt/notesSlides/notesSlide1.xml": notas})
+    assert ld.leer(pptx)["paginas"][0]["texto"] == (
+        "## Resultados\nCreció\n| Sede | N |\n| --- | --- |\n| Norte | 12 |\n\nNotas del orador:\nCitar la fuente")
+
+
 def test_texto_html_y_lo_que_no_se_lee(tmp_path):
     (tmp_path / "n.txt").write_text("Hola, Marta", encoding="utf-8")
     assert ld.leer(tmp_path / "n.txt")["texto"] == "Hola, Marta"

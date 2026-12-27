@@ -9,6 +9,9 @@ disable-model-invocation: true
 Cada cuadro es una **escena JSON** que se calcula con código (la cámara, las piezas y las luces en el instante t).
 HVE la renderiza en la tarjeta de video de este equipo y FFmpeg une los cuadros en un MP4. Nada sale a internet.
 
+**¿Calidad de cine, figuras, ambiente?** No se arma a mano con esferas y cajas: skill `cine-3d` y su kit
+`plantillas/cine3d/` (mallas talladas, acumulación entre cuadros, acabado). Lo de abajo es para escenas sencillas.
+
 ## Flujo (siempre en este orden)
 
 1. **`video_local(accion="estado")`**: que HVE, Node y FFmpeg estén listos; dice dónde está la guía completa de HVE

@@ -2125,6 +2125,85 @@ async def video_local(accion: str = "estado", escena: str = "", salida: str = ""
 
 
 @herramienta
+async def cine_3d(accion: str = "estado", nombre: str = "", idea: str = "", ficha: str = "", archivo: str = "",
+                  instantes: str = "", proyecto: str = "", motor: str = "", modelo: str = "",
+                  liberar_gpu: bool = False) -> str:
+    """Videos cortos en 3D con calidad de cine, hechos en este equipo, SIN escribir código: una ficha JSON dice qué
+    figuras, luces, cámara y textos, y Neutron la revisa y la renderiza (RTX 3050: 10 s de video ≈ 20-25 min). Orden:
+    «planear»: un modelo llena la ficha a partir de 'idea' ('nombre' nuevo; 'proyecto' obligatorio si la idea es de uno:
+    si es solo_local se usa Ollama; 'motor' nvidia|ollama y 'modelo' opcionales). O la llenas tú: «guia» trae el formato y
+    «guardar» recibe 'ficha' y devuelve los errores. «medio»: agrega una captura o un audio ('archivo'). «probar»: unos
+    cuadros terminados en una lámina ('instantes' en segundos, como 1,4,8); MÍRALA o muéstrasela al dueño antes de
+    «hacer», que renderiza todo en segundo plano. «estado»: cómo va (sin 'nombre', la lista). «entregar»: lo pone en el
+    Estudio. «detener» y luego «hacer» sigue donde iba. «limpiar»: borra los cuadros intermedios de una ya terminada."""
+    from puente import cine3d as c
+    from puente import video_local as v
+    en_hilo = anyio.to_thread.run_sync
+    try:
+        if accion == "guia":
+            return await en_hilo(c.guia)
+        if accion == "estado" and not nombre:
+            corre = await en_hilo(c.en_curso)
+            return (f"Películas: {', '.join(c.listar()) or 'ninguna todavía'}."
+                    + (f" Ahora se hace «{corre['nombre']}» ({corre['orden']})." if corre else " No hay nada renderizando."))
+        if accion == "estado":
+            e = await en_hilo(c.estado, nombre, 20)
+            return "\n".join(x for x in (
+                f"«{nombre}»: {('haciendo «' + e['corriendo'] + '»') if e['corriendo'] else 'quieta'} · {e['cuadros']} cuadros "
+                f"(~{e['minutos']} min y {e['gb']} GB en total) · renderizados {e['hechos']}",
+                ("Sigue solo aunque cierres esto. NO preguntes sin parar: dile al dueño cómo va y termina, o vuelve más tarde."
+                 if e["corriendo"] else ""),
+                ("Lámina de prueba: " + e["lamina"] + " (si no puedes ver imágenes, no insistas: dale la ruta al dueño)")
+                if e["lamina"] else "",
+                "Videos: " + ", ".join(e["videos"]) if e["videos"] else "",
+                "Últimas líneas:\n" + "\n".join(e["ultimas"]) if e["ultimas"] else "") if x)
+        if accion == "planear":
+            nube = motor != "ollama"
+            if nube and motor == "nvidia":
+                exigir_nube(proyecto)
+            elif nube:
+                try:
+                    exigir_nube(proyecto)
+                except ErrorPrivacidad:
+                    nube = False
+            cual = motor or c.motor_para(nube)
+            usado = modelo or (CONFIG["nvidia"]["modelo_consulta"] if cual == "nvidia" else CONFIG["ollama"]["modelo_resumen"])
+            r = await en_hilo(lambda: c.planear(nombre, idea, cual, usado, preguntar=lambda p: _consulta(
+                cual, usado, proyecto, p, lambda: modelos.nvidia_chat(p, usado, pensar=False) if cual == "nvidia"
+                else modelos.ollama_chat(p, usado, formato_json=True, tiempo_max=900))))
+            if not r["ok"]:
+                return f"{usado} no logró una ficha válida en {r['intentos']} intentos:\n- " + "\n- ".join(r["errores"][:12])
+            return (f"Ficha lista en {r['carpeta']} ({usado}, {r['intentos']} intento(s)): {r['cuadros']} cuadros, ~{r['minutos']} min "
+                    "de render. Sigue con «probar».")
+        if accion == "guardar":
+            r = await en_hilo(c.guardar, nombre, ficha)
+            return (f"Guardada: {r['cuadros']} cuadros, ~{r['minutos']} min de render y {r['gb']} GB. Sigue con «probar»."
+                    + ("\nOjo, se vería mal:\n- " + "\n- ".join(r["avisos"]) if r["avisos"] else "") if r["ok"]
+                    else "RECHAZADO, corrige esto:\n- " + "\n- ".join(r["errores"][:20]))
+        if accion == "medio":
+            return f"Listo. En la ficha se nombra «{await en_hilo(c.agregar_medio, nombre, archivo)}»."
+        if accion in ("probar", "hacer"):
+            aviso = ""
+            if ocupan := await en_hilo(v.ollama_en_gpu):
+                if not liberar_gpu:
+                    return ("Ollama está usando la tarjeta de video: " + ", ".join(f"{o['nombre']} ({o['vram_gb']} GB)" for o in ocupan)
+                            + ". Espera o repítelo con liberar_gpu=true.")
+                aviso = f"Liberé la GPU: {', '.join(await en_hilo(v.liberar_gpu)) or 'nada'}. "
+            r = await en_hilo(lambda: c.lanzar(nombre, "todo" if accion == "hacer" else "probar", instantes))
+            return aviso + f"En marcha «{accion}» de «{nombre}», ~{r['minutos']} min. Pregunta con «estado»; no hace falta esperar."
+        if accion == "entregar":
+            return f"En el Estudio: {await en_hilo(c.al_estudio, nombre)}"
+        if accion == "detener":
+            d = await en_hilo(c.detener)
+            return f"Detenida «{d}». Con «hacer» sigue donde iba." if d else "No había nada renderizando."
+        if accion == "limpiar":
+            return f"Liberados {await en_hilo(c.limpiar, nombre)} GB; quedan la ficha y los videos."
+    except ValueError as err:
+        return f"RECHAZADO: {err}"
+    return "accion: guia, planear, guardar, medio, probar, hacer, estado, entregar, detener o limpiar."
+
+
+@herramienta
 async def audio_local(accion: str = "estado", destino: str = "", descripcion: str = "", salida: str = "",
                       duracion: int = 30, letra: str = "", semilla: int = -1, bpm: int = 0, video: str = "",
                       audio: str = "", volumen: float = 1.0, fundido_s: float = 2.0, duracion_video: float = 0,

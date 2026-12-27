@@ -29,12 +29,12 @@ CACHE = DATOS / "vectores" / "skills.json"
 # Las que sirven a quien ESCRIBE código. Las demás usan herramientas MCP que dentro de una tarea no existen
 # (neutron, leer-repos, ias-web) o son de Claude (preparar-encargo, codex).
 CANDIDATAS = ("diseno", "frontend-design", "ui-ux-pro-max", "video-por-codigo", "desarrollo-seguro",
-              "direccion-de-arte", "estilos-visuales", "control-visual", "video", "contar-historias",
+              "direccion-de-arte", "estilos-visuales", "control-visual", "cine-3d", "video", "contar-historias",
               "documentar-para-usuarios")
 # Paquetes por tipo de trabajo: (skills que viajan juntas, palabras que lo reconocen en el encargo).
 PAQUETES = {
     "video": (("video", "contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo",
-               "control-visual", "diseno"),
+               "cine-3d", "control-visual", "diseno"),
               r"\bvideos?\b|animaci[oó]n|animad[oa]|\bgif\b|\bloop\b|neutronseek|\bhve\b"),
     "interfaz": (("diseno", "frontend-design", "ui-ux-pro-max", "densidad-y-profundidad", "desarrollo-seguro"),
                  r"\binterfaz|\bp[aá]gina|\bpantalla|\bboceto|\bpanel\b|\bhtml\b|\bcss\b|\bbot[oó]n|"

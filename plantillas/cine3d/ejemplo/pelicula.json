@@ -1,0 +1,12 @@
+{
+  "fps": 24, "ancho": 1080, "alto": 1920,
+  "planos": {
+    "farol": {"desde": 0, "hasta": 5.6, "entra": 1.2, "sale": 1.4, "exposicion": 1.75, "spp": 8},
+    "app": {"desde": 4.2, "hasta": 10, "entra": 1.4, "sale": 0.8, "exposicion": 1.6, "spp": 8}
+  },
+  "textos": [
+    {"lineas": ["TODO EMPIEZA", "CON UNA LUZ"], "tipo": "titulo", "tono": "claro", "y": 0.14, "desde": 1.0, "hasta": 4.6},
+    {"lineas": ["TU IDEA"], "tipo": "nombre", "tono": "oro", "y": 0.10, "desde": 5.8, "hasta": 10},
+    {"lineas": ["ya funciona"], "tipo": "frase", "tono": "oro", "y": 0.215, "desde": 6.8, "hasta": 10}
+  ]
+}

@@ -6,7 +6,8 @@ from puente import skills_tarea
 
 SKILL = Path(__file__).resolve().parent.parent / "skill"
 ROUTERS = {
-    "video": ("contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo", "control-visual"),
+    "video": ("contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo", "cine-3d",
+              "control-visual"),
     "diseno": ("frontend-design", "ui-ux-pro-max", "densidad-y-profundidad"),
     "android": ("android-dev", "compose", "mobile-android-design", "android-ux", "edge-to-edge", "adaptive",
                 "navigation-3", "kotlin-coroutines", "kotlin-flows", "testing-setup", "android-testing",

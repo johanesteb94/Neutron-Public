@@ -68,7 +68,9 @@ que no quieras compartir.
 
 `prueba_seguridad` (o «🛡 Prueba de seguridad» en la ventana de una tarea) busca fallas comunes en **tu propia app**
 antes de que la use la gente: inyección SQL, XSS, ejecución de comandos, lectura de archivos, archivos expuestos
-(`.env`), cabeceras y cookies. Cómo se cuida:
+(`.env`), cabeceras y cookies. **Antes de la primera vez**, en **Proyectos → tu proyecto → Perfil**, escribe
+`probar` (el comando que enciende tu app) y `salud` (la dirección que responde cuando ya encendió): lo escribes tú,
+porque una IA no debe poder cambiar qué comando se ejecuta en tu equipo. Cómo se cuida:
 
 - **Trabaja sobre una copia desechable**, dentro de la jaula y sin internet. Tu proyecto no cambia y la copia se borra
   al terminar.

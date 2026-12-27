@@ -29,6 +29,8 @@ CORTO = (
     "entregar_a_claude", "artefacto_registrar", "artefactos_listar", "deshacer_tarea",
     # Lo pequeño, local y gratis
     "ollama_resumir", "ollama_consultar",
+    # Video con calidad de cine sin Claude (2026-12-23, lo pidió el dueño): fichas de datos, nunca código
+    "cine_3d",
     # El tablero: OpenCode de escritorio empieza y termina por él (AGENTS.md)
     "tablero_listar", "tablero_ver", "tablero_buscar", "tablero_nota",
 )
