@@ -75,7 +75,8 @@ falla si una página trae colores fuera de estos, un título o botón empieza co
   Animación con CSS o canvas 2D, como el personaje de un proyecto.
 - **Iconos de controles en SVG en línea** (un trazo, mismo grosor). Los emojis valen como personalidad en textos y
   personajes (el directorio de agentes, la oficinita), no como el único rótulo de un botón.
-- **Nada de datos reales en bocetos**: textos y números de ejemplo verosímiles.
+- **Nada de datos reales en bocetos**: textos y números de ejemplo verosímiles, rotulados como ejemplo. Y nada
+  inventado que parezca real en lo que se entrega: ni testimonios, ni logos de clientes, ni «300 % más rápido».
 
 ## 5. Cómo se comprueba (no basta con que compile)
 
@@ -95,4 +96,4 @@ falla si una página trae colores fuera de estos, un título o botón empieza co
 
 ## 7. Criterio visual medible
 
-**Antes de diseñar**, lee [criterio-visual.md](criterio-visual.md) y aplica sus reglas concretas de composición, tipografía, espaciado, movimiento y formato. **Al revisar**, puntúa sus 10 criterios de 0 a 4 con evidencia renderizada y recorre su lista de 12 comprobaciones; corrige y vuelve a puntuar lo que no alcance el umbral de entrega. La atribución de las fuentes está en [NOTICE.md](NOTICE.md).
+**Antes de diseñar**, lee [criterio-visual.md](criterio-visual.md) y aplica sus reglas concretas de composición, tipografía, espaciado, movimiento y formato. **Al revisar**, puntúa sus 10 criterios de 0 a 4 con evidencia renderizada y recorre su lista de 14 comprobaciones; corrige y vuelve a puntuar lo que no alcance el umbral de entrega. La atribución de las fuentes está en [NOTICE.md](NOTICE.md).

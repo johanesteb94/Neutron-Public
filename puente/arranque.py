@@ -6,6 +6,7 @@ una ventana nativa en vez de en el navegador."""
 
 import logging
 import threading
+import time
 import webbrowser
 
 import uvicorn
@@ -56,10 +57,13 @@ def apagar_servicios() -> list[str]:
     return [f"apagados: {', '.join(hecho)}"] if hecho else []
 
 
-def preparar() -> int:
+def preparar(avance=None) -> int:
     """Deja todo listo antes de servir el panel: git, Claude Code, memorias, OpenCode y
-    su vigilante. Devuelve el puerto del panel."""
+    su vigilante. Devuelve el puerto del panel. `avance(clave)` se llama al empezar cada paso (la pantalla de carga
+    de la app mueve su barra con eso, puente/carga.py) y cada paso deja en el registro cuánto tardó."""
     puerto = CONFIG["panel"]["puerto"]
+    paso = _medidor(avance)
+    paso("version")
     try:  # anota con qué commit arranca la app para avisar si se queda corriendo código viejo (2026-11-06)
         from puente import version as version_mod
         version_mod.anotar_app()
@@ -68,6 +72,7 @@ def preparar() -> int:
         print("  No se pudo anotar la versión de la app:", e)
     # Nada de esto puede tumbar el arranque (2026-11-05: un worktree de la copia de otro equipo hizo fallar
     # git y la app se cerraba sin abrir): lo que falle se dice y se sigue.
+    paso("onedrive")
     try:  # 2026-11-07: memorias, tablero, llaves e historial desde OneDrive (antes que todo lo que los usa)
         from puente import nube
         for linea in nube.sincronizar():
@@ -75,12 +80,14 @@ def preparar() -> int:
     except Exception as e:
         logging.exception("memorias en OneDrive")
         print("  No se pudieron traer las memorias de OneDrive:", e)
+    paso("proyectos")
     try:  # la carpeta llegó de otro equipo o con otra letra: cada proyecto a su carpeta de aquí
         for linea in catalogo.reconectar():
             print("  Proyectos:", linea)
     except Exception as e:
         logging.exception("reconectar proyectos")
         print("  No se pudieron reconectar los proyectos:", e)
+    paso("git")
     try:  # carpeta que llegó de otro equipo: su dueño es otro usuario y git se niega a trabajar
         for carpeta in doctor.confiar_carpetas():
             print(f"  Git: la carpeta venía de otro equipo; ahora confía en {carpeta}")
@@ -90,14 +97,17 @@ def preparar() -> int:
     except Exception as e:
         logging.exception("revisar git al arrancar")
         print("  No se pudo revisar git al arrancar:", e)
+    paso("conectar")
     print("  Conectando con Claude Code…")
     for linea in instalar.todo():  # en este proceso: también en el .exe, que no trae intérprete
         print(" ", linea)
+    paso("memorias")
     try:  # las memorias de Claude que vienen del otro equipo (y las de aquí, a la copia que viaja)
         for linea in memoria.sincronizar():
             print("  Memorias:", linea)
     except OSError as e:
         print("  No se pudieron sincronizar las memorias:", e)
+    paso("opencode")
     if not opencode.ejecutable():
         print("  OpenCode no está instalado: corre scripts\\setup.ps1 (necesita Node.js).")
     else:
@@ -105,7 +115,26 @@ def preparar() -> int:
         print("  OpenCode serve:", f"responde en {opencode.url()}" if opencode.iniciar_servidor() else
               f"NO responde ({opencode.diagnostico()['motivo']}); lo reintento solo")
     threading.Thread(target=vigilar_opencode, daemon=True).start()
+    paso("")
     return puerto
+
+
+def _medidor(avance=None):
+    """Una función paso(clave): anota cuánto tardó el paso anterior y avisa del nuevo. Un aviso que falla (la ventana
+    se cerró) nunca tumba el arranque."""
+    estado = {"clave": "", "desde": time.monotonic()}
+
+    def paso(clave: str) -> None:
+        ahora = time.monotonic()
+        if estado["clave"]:
+            print(f"  Arranque: «{estado['clave']}» tardó {ahora - estado['desde']:.1f} s")
+        estado.update(clave=clave, desde=ahora)
+        if clave and avance:
+            try:
+                avance(clave)
+            except Exception:  # noqa: BLE001
+                logging.exception("avisar el avance del arranque")
+    return paso
 
 
 def servir(puerto: int) -> None:

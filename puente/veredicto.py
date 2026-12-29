@@ -6,7 +6,8 @@ pide o en el momento de integrar o traer. Sin modelo: cada pieza da hallazgos co
 Solo corre lo que aplica: sin dependencias nuevas no se consulta OSV; sin copia de trabajo no hay contrato.
 
 Piezas: impacto (firmas que rompen a otros), contrato (lo que el ejecutor debía cumplir), dependencias (OSV, nombres
-parecidos, lockfile), secretos en lo agregado y la última verificación.
+parecidos, lockfile), secretos en lo agregado, calidad (archivos que cruzan las 1000 líneas, funciones copiadas; como
+nota, funciones muy largas y comentarios con adornos de IA) y la última verificación.
 """
 
 from __future__ import annotations
@@ -76,6 +77,15 @@ def _de_seguridad(directorio: str, clave: str) -> list[dict]:
     return salida
 
 
+def _de_calidad(repo, base: str) -> list[dict]:
+    """Lo que vuelve el código más difícil de mantener (puente/calidad.py). Si no se puede medir, no estorba."""
+    from . import calidad
+    try:
+        return [_h("calidad", h["nivel"], h["texto"]) for h in calidad.revisar(repo, base)["hallazgos"]]
+    except Exception:  # noqa: BLE001 — una señal de calidad nunca tumba el veredicto
+        return []
+
+
 def _de_verificacion(v: dict | None) -> list[dict]:
     if not v or not v.get("estado"):
         return [_h("pruebas", "revisar", "Nadie corrió sus pruebas todavía.")]
@@ -126,6 +136,8 @@ def de_tarea(tid: int) -> dict:
     hallazgos += _de_dependencias(nuevas, laboratorio.alertas_dependencias(t, nuevas) if nuevas else [])
     hallazgos += _de_secretos(laboratorio._secretos_de_la_tarea(t["directorio"], t.get("base") or ""))
     hallazgos += _de_seguridad(t["directorio"], f"tarea-{tid}")
+    if t.get("base"):
+        hallazgos += _de_calidad(t["directorio"], t["base"])
     corridas = registro.corridas(con, tid)  # la más reciente primero
     ultima = corridas[0] if corridas else None
     hallazgos += _de_verificacion({"estado": ultima.get("estado"), "comando": ultima.get("comando")}
@@ -172,5 +184,6 @@ def de_proyecto(proyecto: str) -> dict:
             alertas = ["no se pudieron revisar: revísalas a mano"]
         hallazgos += _de_dependencias(nuevas, alertas)
     hallazgos += _de_secretos(laboratorio._secretos_de_la_tarea(str(dev), base))
+    hallazgos += _de_calidad(dev, base)
     n = len(pendiente["archivos"])
     return juntar(hallazgos, f"{n} archivo(s) listos y nada de lo que se puede comprobar se rompe.")

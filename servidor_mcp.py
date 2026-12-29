@@ -1072,7 +1072,8 @@ async def veredicto(tarea: int = 0, proyecto: str = "") -> str:
     """Una sola voz antes de integrar o traer (tablero #137): «Puedes traerlo», «Revisa esto antes» o «No lo
     traigas», con el detalle plegado. Junta, sin modelo, el impacto (funciones quitadas o con otra firma que el resto
     todavía usa), el contrato del ejecutor, las dependencias nuevas (OSV, nombres parecidos, lockfile), los posibles
-    secretos y las pruebas. Con 'tarea': su copia de trabajo antes de integrarla. Con 'proyecto': lo que está en la
+    secretos, la calidad (archivo que cruza las 1000 líneas, función copiada; como nota, funciones muy largas y
+    comentarios con adornos de IA) y las pruebas. Con 'tarea': su copia de trabajo antes de integrarla. Con 'proyecto': lo que está en la
     zona de pruebas y todavía no en el proyecto, antes de «Traer a mi proyecto». Solo corre lo que aplica."""
     from puente import veredicto as vd
     if not tarea and not proyecto.strip():

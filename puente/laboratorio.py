@@ -906,39 +906,9 @@ def _secretos_de_la_tarea(directorio: str, base: str) -> list[dict]:
     nuevos sin commit. Cada hallazgo trae el número de línea en el archivo final."""
     if not base or not directorio:
         return []
-
-    def git(*args) -> str:
-        return procesos.correr(["git", "-C", directorio, *args], capture_output=True, text=True,
-                               encoding="utf-8", errors="replace").stdout
-
-    por_archivo: dict[str, list[tuple[int, str]]] = {}
-    # 1. Cambios rastreados (modificados o ya commiteados): diff unificado sin contexto, donde cada
-    #    hunk dice el número de línea del archivo nuevo y las líneas agregadas van con «+».
-    archivo, nuevo = "", 0
-    for linea in git("diff", "--unified=0", base, "--").splitlines():
-        if linea.startswith("+++ b/"):
-            archivo = linea[len("+++ b/"):].strip('"')
-            nuevo = 0
-        elif linea.startswith("@@"):
-            m = re.search(r"\+(\d+)", linea)
-            nuevo = int(m.group(1)) if m else 0
-        elif linea.startswith("+") and archivo and nuevo:
-            por_archivo.setdefault(archivo, []).append((nuevo, linea[1:]))
-            nuevo += 1
-    # 2. Archivos nuevos sin commit (untracked): enteros son líneas nuevas.
-    for rel in git("ls-files", "--others", "--exclude-standard").splitlines():
-        p = Path(directorio) / rel
-        if not p.is_file():
-            continue
-        try:
-            datos = p.read_bytes()
-        except OSError:
-            continue
-        if b"\x00" in datos[:8192]:  # binario
-            continue
-        por_archivo[rel] = list(enumerate(datos.decode("utf-8", errors="replace").splitlines(), 1))
+    from . import impacto
     hallazgos = []
-    for archivo, lineas in por_archivo.items():
+    for archivo, lineas in impacto.lineas_agregadas(directorio, base).items():
         hallazgos += auditoria.buscar_secretos_en_lineas(lineas, archivo)
     return hallazgos
 

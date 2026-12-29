@@ -88,6 +88,10 @@ Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
 - [ ] ¿Las pruebas pasan y alguien distinto revisó el diff real?
 - [ ] Si es una app: ¿tiene `probar` y `salud` en su perfil, el flujo principal pasó (`probar_flujo`) y la
       prueba de seguridad no dejó nada demostrado sin arreglar (`prueba_seguridad`)?
+- [ ] ¿El código queda fácil de mantener? Ningún archivo pasa de 1000 líneas por este cambio, no se copió una
+      función que ya existía (se reutiliza) y los comentarios dicen **por qué**, no qué: sin emojis, sin «Paso 1:»,
+      sin «Añadido…» (eso va en el commit) y sin «en una app real esto…» (si falta algo, un `TODO:` que diga qué).
+      El veredicto lo mide (`calidad`); lo que no se mide, lo mira quien revisa.
 
 ## Señales de alarma (parar y avisar al dueño)
 

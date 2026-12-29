@@ -132,8 +132,11 @@ def webview2() -> bool:
     return False
 
 
-def abrir_ventana(direccion: str) -> bool:
-    """Ventana nativa con el panel. False si no se pudo (sin pywebview o sin WebView2)."""
+def abrir_ventana(direccion: str, al_iniciar=None) -> bool:
+    """Ventana nativa con el panel. False si no se pudo (sin pywebview o sin WebView2).
+
+    Con `al_iniciar(ventana)` la ventana nace con la pantalla de carga (puente/carga.py) y esa función, que corre en
+    otro hilo apenas la ventana existe, arranca Neutron y la lleva al panel con `ventana.load_url`."""
     try:
         import webview
     except ImportError:
@@ -141,8 +144,13 @@ def abrir_ventana(direccion: str) -> bool:
         registrar_navegador_asesores(None)
         return False
     try:
-        principal = webview.create_window(TITULO, direccion, width=ANCHO, height=ALTO, min_size=(980, 620),
-                                          background_color="#0d1117")
+        if al_iniciar:
+            from . import carga
+            principal = webview.create_window(TITULO, html=carga.pagina(), width=ANCHO, height=ALTO,
+                                              min_size=(980, 620), background_color="#13151a")
+        else:
+            principal = webview.create_window(TITULO, direccion, width=ANCHO, height=ALTO, min_size=(980, 620),
+                                              background_color="#0d1117")
         # El Navegador de asesores: una ventana con pestañas, hija de la principal (puente/pestanas.py).
         from .pestanas import PestanasAsesores
         registrar_navegador_asesores(NavegadorAsesores(PestanasAsesores(
@@ -150,7 +158,8 @@ def abrir_ventana(direccion: str) -> bool:
             cerrar_tras_min=(CONFIG.get("asesores_web") or {}).get("cerrar_tras_min"))))
         # Perfil persistente (no private_mode): así la sesión de cada asesor web sobrevive
         # entre arranques, en %LOCALAPPDATA%\\Neutron\\navegador.
-        webview.start(private_mode=False, storage_path=str(perfil_navegador()))
+        webview.start(al_iniciar, (principal,) if al_iniciar else None,
+                      private_mode=False, storage_path=str(perfil_navegador()))
         return True
     except Exception as e:  # WebView2 ausente, driver raro: mejor el navegador que nada
         print(f"  No se pudo abrir la ventana nativa ({e}). Se abre en el navegador.")
@@ -224,15 +233,49 @@ def main(argv: list[str] | None = None) -> None:
             webbrowser.open(direccion)
         return
 
-    puerto = arranque.preparar()
-    servidor = crear_servidor(puerto)
-    hilo = arrancar_servidor(servidor)
-    print(f"\n  NEUTRON (app) en {direccion}\n  Cierra la ventana para apagarlo.\n")
+    estado: dict = {"terminado": threading.Event()}
+
+    def arrancar() -> threading.Thread:
+        """Lo de siempre: preparar (OneDrive, skills, memorias, OpenCode) y el panel en su hilo."""
+        puerto_listo = arranque.preparar(avance=estado.get("avance"))
+        estado["servidor"] = crear_servidor(puerto_listo)
+        estado["hilo"] = arrancar_servidor(estado["servidor"])
+        print(f"\n  NEUTRON (app) en {direccion}\n  Cierra la ventana para apagarlo.\n")
+        return estado["hilo"]
+
+    def con_pantalla_de_carga(ventana) -> None:
+        """Corre en otro hilo mientras la ventana muestra la carga; al final la lleva al panel."""
+        from . import carga
+        eventos = getattr(ventana, "events", None)
+        if eventos is not None:
+            eventos.loaded.wait(10)  # que la página de carga exista antes de mover su barra
+
+        def avance(clave: str) -> None:
+            texto, pct = carga.PASOS.get(clave, (clave, 50))
+            ventana.evaluate_js(carga.js_avance(texto + "…", pct))
+        estado["avance"] = avance
+        try:
+            arrancar()
+            avance("panel")
+            ventana.load_url(direccion)
+        except Exception as e:  # noqa: BLE001 — que se vea en la ventana, no una ventana muda
+            print("  Neutron no pudo arrancar:", e)
+            try:
+                ventana.evaluate_js(carga.js_error(f"Neutron no pudo arrancar: {e}. Mira datos\\app.log."))
+            except Exception:  # noqa: BLE001 — la ventana ya se cerró
+                pass
+        finally:
+            estado["terminado"].set()
+
     try:
-        if not abrir_ventana(direccion):
-            en_navegador(direccion, hilo)
+        if not abrir_ventana(direccion, con_pantalla_de_carga):
+            # Sin ventana nativa: la pantalla de carga no se pudo mostrar; el arranque de siempre y el navegador.
+            en_navegador(direccion, estado.get("hilo") or arrancar())
     finally:
-        detener_servidor(servidor, hilo)
+        if "avance" in estado:  # se cerró la ventana mientras cargaba: que termine lo que estaba encendiendo
+            estado["terminado"].wait(120)
+        if estado.get("servidor"):
+            detener_servidor(estado["servidor"], estado["hilo"])
         try:  # 2026-11-18: que cerrar la ventana no deje OpenCode y el broker corriendo por debajo
             for linea in arranque.apagar_servicios():
                 print("  Al cerrar:", linea)

@@ -17,6 +17,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 
 from .. import llamados
+from . import pedido_local
 from ..config import RAIZ
 
 router = APIRouter()
@@ -39,16 +40,6 @@ def _estudio() -> Path:
     ruta = RAIZ / "datos" / "estudio"
     ruta.mkdir(parents=True, exist_ok=True)
     return ruta
-
-
-async def _datos(request: Request) -> dict:
-    from ..panel import _origen_local
-    _origen_local(request)
-    try:
-        datos = await request.json()
-    except ValueError:
-        datos = {}
-    return datos if isinstance(datos, dict) else {}
 
 
 def _sugerencia() -> str:
@@ -81,7 +72,7 @@ def sonidos(request: Request):
 @router.post("/api/estudio/sonidos/instalar")
 async def instalar(request: Request):
     """Arranca la instalación de Earshot en un hilo aparte (con la confirmación de la persona)."""
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     destino = str(datos.get("destino") or "")
     if datos.get("confirmo") is not True:
         raise HTTPException(400, "Confirma la instalación")
@@ -120,7 +111,7 @@ def _nombre_libre(carpeta: Path, base: str) -> str:
 async def efecto(request: Request):
     """Hace un efecto con Earshot y lo deja en el Estudio. {"nombres", "texto"}."""
     import anyio
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     descripcion = " ".join(str(datos.get("descripcion") or "").split())[:300]
     if not descripcion:
         raise HTTPException(400, "Describe el sonido")
@@ -163,7 +154,7 @@ async def efecto(request: Request):
 async def buscar(request: Request):
     """Busca música o sonidos con licencia abierta en Openverse."""
     import anyio
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     consulta = " ".join(str(datos.get("consulta") or "").split())[:200]
     tipo = str(datos.get("tipo") or "")
     largo = str(datos.get("largo") or "")
@@ -186,7 +177,7 @@ async def buscar(request: Request):
 async def descargar(request: Request):
     """Baja el audio elegido al Estudio, con su ficha y su crédito en CREDITOS.md."""
     import anyio
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     al = _al()
     carpeta = _estudio() / "audio_libre"
     try:
@@ -206,7 +197,7 @@ def _il():
 async def buscar_imagenes(request: Request):
     """Busca fotos, ilustraciones y SVG con licencia abierta en Openverse."""
     import anyio
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     consulta = " ".join(str(datos.get("consulta") or "").split())[:200]
     tipo = str(datos.get("tipo") or "")
     forma = str(datos.get("forma") or "")
@@ -229,7 +220,7 @@ async def buscar_imagenes(request: Request):
 async def descargar_imagen(request: Request):
     """Baja la imagen elegida al Estudio, con su ficha y su crédito en CREDITOS.md."""
     import anyio
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     il = _il()
     carpeta = _estudio() / "imagen_libre"
     try:

@@ -198,3 +198,84 @@ def test_si_el_panel_viejo_avisa(monkeypatch, capsys):
     salida = capsys.readouterr().out
     assert "copia vieja" in salida
     assert "Neutron-app.bat" in salida
+
+
+# ── La pantalla de carga (2026-12-28): la ventana aparece primero y el arranque va por detrás ──
+
+class _VentanaFalsa:
+    def __init__(self):
+        self.js, self.urls = [], []
+
+    def evaluate_js(self, codigo):
+        self.js.append(codigo)
+
+    def load_url(self, direccion):
+        self.urls.append(direccion)
+
+
+def _arranque_falso(monkeypatch, preparar):
+    detenidos = []
+    monkeypatch.setattr(escritorio, "panel_arriba", lambda puerto: False)
+    monkeypatch.setattr(escritorio.arranque, "preparar", preparar)
+    monkeypatch.setattr(escritorio, "crear_servidor", lambda puerto: "servidor")
+    monkeypatch.setattr(escritorio, "arrancar_servidor", lambda servidor: "hilo")
+    monkeypatch.setattr(escritorio, "detener_servidor", lambda s, h: detenidos.append(s))
+    monkeypatch.setattr(escritorio.arranque, "apagar_servicios", lambda: [])
+    from puente import nube
+    monkeypatch.setattr(nube, "sincronizar", lambda **k: [])
+    ventana = _VentanaFalsa()
+    monkeypatch.setattr(escritorio, "abrir_ventana", lambda direccion, al_iniciar=None: al_iniciar(ventana) or True)
+    return ventana, detenidos
+
+
+def test_la_ventana_carga_avanza_y_lleva_al_panel(monkeypatch):
+    def preparar(avance=None):
+        avance("onedrive")
+        avance("opencode")
+        return 8757
+    ventana, detenidos = _arranque_falso(monkeypatch, preparar)
+
+    escritorio.main([])
+
+    assert any("Trayendo tus memorias" in j for j in ventana.js)
+    assert any("Encendiendo OpenCode" in j for j in ventana.js)
+    assert "Abriendo tu panel" in ventana.js[-1]
+    assert ventana.urls == [escritorio.url(escritorio.CONFIG["panel"]["puerto"])]
+    assert detenidos == ["servidor"]  # al cerrar la ventana se apaga lo que arrancó
+
+
+def test_si_el_arranque_falla_se_ve_en_la_ventana(monkeypatch):
+    def preparar(avance=None):
+        raise RuntimeError("se cayó OneDrive")
+    ventana, detenidos = _arranque_falso(monkeypatch, preparar)
+
+    escritorio.main([])
+
+    assert ventana.urls == [] and detenidos == []
+    assert "window.fallo" in ventana.js[-1] and "OneDrive" in ventana.js[-1]
+
+
+def test_pagina_de_carga_con_autor_y_version(tmp_path, monkeypatch):
+    from puente import carga
+    (tmp_path / "LICENSE").write_text("MIT License\n\nCopyright (c) 2026 Ana <Pruebas>\n", encoding="utf-8")
+    (tmp_path / "VERSION.txt").write_text("2026.12.28 abc1234\n", encoding="utf-8")
+    monkeypatch.setattr(carga, "RAIZ", tmp_path)
+    html = carga.pagina()
+    assert "Creado por Ana &lt;Pruebas&gt; · Versión 2026.12.28" in html
+    assert "prefers-reduced-motion" in html and "http" not in html.split("<svg")[0].lower().replace("http-equiv", "")
+    assert carga.js_avance("x", 150).endswith(", 100)")
+    monkeypatch.setattr(carga, "RAIZ", tmp_path / "no-existe")
+    assert "Tus ayudantes de IA</footer>" in carga.pagina()  # sin licencia ni versión: el lema
+
+
+def test_cada_paso_del_arranque_anota_su_tiempo(capsys):
+    vistos = []
+    paso = escritorio.arranque._medidor(vistos.append)
+    paso("onedrive")
+    paso("git")
+    paso("")
+    assert vistos == ["onedrive", "git"]
+    salida = capsys.readouterr().out
+    assert "«onedrive» tardó" in salida and "«git» tardó" in salida
+    roto = escritorio.arranque._medidor(lambda c: 1 / 0)
+    roto("onedrive")  # un aviso que falla no tumba el arranque

@@ -575,6 +575,36 @@ def _cambiados(repo: Path, base: str) -> list[tuple[str, str]]:
     return salida
 
 
+def lineas_agregadas(repo, base: str) -> dict[str, list[tuple[int, str]]]:
+    """{archivo: [(número de línea en el archivo final, texto)]} de lo que agrega el diff de `base` a la copia de
+    trabajo, incluidos los archivos nuevos sin seguimiento (enteros). Los binarios se saltan. Lo usan los secretos y la
+    calidad: solo cuenta lo que el cambio trae, no lo que ya estaba."""
+    repo = Path(repo)
+    por_archivo: dict[str, list[tuple[int, str]]] = {}
+    if not base:
+        return por_archivo
+    archivo, nuevo = "", 0
+    # Diff sin contexto: cada hunk dice dónde empieza en el archivo nuevo y lo agregado va con «+».
+    for linea in (_git(repo, "diff", "--unified=0", base, "--") or "").splitlines():
+        if linea.startswith("+++ b/"):
+            archivo, nuevo = linea[len("+++ b/"):].strip('"'), 0
+        elif linea.startswith("@@"):
+            m = re.search(r"\+(\d+)", linea)
+            nuevo = int(m.group(1)) if m else 0
+        elif linea.startswith("+") and archivo and nuevo:
+            por_archivo.setdefault(archivo, []).append((nuevo, linea[1:]))
+            nuevo += 1
+    for rel in (_git(repo, "ls-files", "--others", "--exclude-standard") or "").splitlines():
+        p = repo / rel
+        try:
+            datos = p.read_bytes() if p.is_file() else b""
+        except OSError:
+            continue
+        if datos and b"\x00" not in datos[:8192]:
+            por_archivo[rel] = list(enumerate(datos.decode("utf-8", errors="replace").splitlines(), 1))
+    return por_archivo
+
+
 def de_cambio(repo, base: str = "HEAD", lecciones_por_proyecto: dict | None = None) -> dict:
     """Lo que un diff (de `base` a la copia de trabajo de `repo`) le puede romper al resto del proyecto, sin modelo.
 

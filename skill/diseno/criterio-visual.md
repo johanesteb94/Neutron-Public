@@ -15,9 +15,13 @@ Una pieza no mejora por añadir efectos: mejora cuando cada decisión nace del m
 - **Una sola imagen repetida:** el mismo objeto, captura o composición sostiene todas las secciones. Cambiar el punto de vista o el tipo de evidencia; no repetir una foto ni una promesa salvo que ayude a comparar.
 - **Sistema incoherente:** varios estilos de botón, enlace, radio, sombra o tarjeta sin diferencia de función; todos los elementos compiten con el mismo peso. Una pantalla necesita una acción principal y una idea memorable, no diez acentos.
 - **Movimiento de plantilla:** todas las secciones aparecen con el mismo desvanecimiento al hacer scroll, tarjetas que se inclinan, parallax en texto, carruseles automáticos, partículas o cursores magnéticos. Son señales de efecto buscado antes que propósito.
+- **Prueba social inventada:** testimonios, nombres, cargos, avatares o logos de clientes que no existen, y afirmaciones de seguridad, cumplimiento o rendimiento sin evidencia («cumple SOC 2», «300 % más rápido»). Si no hay dato real, la sección no va o queda con un marcador que se nota (`[DATO REAL]`, «Próximamente»), nunca disfrazado de final: una sección vacía es mejor que una inventada.
+- **El clon:** que el conjunto imite a un producto famoso (Linear, Vercel, Stripe, Notion, Apple) sin que lo hayan pedido. Es lo que más abunda en lo que aprendieron los modelos; una referencia inspira, no es la plantilla.
 - **Lenguaje intercambiable:** «solución innovadora», «eleva tu experiencia» y titulares que podrían pertenecer a cualquier producto. Nombrar qué hace, para quién y qué resultado obtiene; los botones usan verbo + objeto.
 
 **Corrección:** escribe la tesis visual («qué se muestra, qué lidera y por qué»), elige material real y una composición. Originalidad no es variar por variar.
+
+**Un porqué por decisión.** Antes de entregar, escribe una línea por cada decisión grande: por qué este color, esta distribución, esta tipografía, este espaciado, tarjetas o no, esta ilustración o icono. Si el porqué no cabe en una línea, la decisión no está tomada: revísala. Es lo que separa un recurso con propósito de un adorno.
 
 ## 2. Composición, jerarquía, tipografía y espaciado
 
@@ -151,7 +155,7 @@ Puntuar con capturas, recorridos o fotogramas identificados. **0** = roto o ause
 
 Registrar cada puntaje como `criterio | 0–4 | evidencia (archivo/captura, ancho o tiempo) | corrección pendiente`. Una puntuación sin evidencia no cuenta.
 
-## 6. Lista de comprobación antes de entregar: 12 puntos
+## 6. Lista de comprobación antes de entregar: 14 puntos
 
 1. **Mensaje y tarea:** en cinco segundos se distingue qué es, para quién, la idea principal y una acción con verbo + objeto.
 2. **Dirección propia:** se eliminaron las señales genéricas de IA y existe una tesis visual coherente con el proyecto y material real.
@@ -165,3 +169,5 @@ Registrar cada puntaje como `criterio | 0–4 | evidencia (archivo/captura, anch
 10. **Formato de salida:** en vertical y diapositivas se respetan zona segura, tamaños mínimos, una idea por pantalla y tiempo de lectura.
 11. **Evidencia visual:** se miraron capturas día/noche cuando aplica y fotogramas inicio/mitad/fin; no hay imágenes vacías, deformadas, texto cortado ni diferencias sin explicar.
 12. **Rúbrica y restos:** los 10 criterios tienen nota 0–4 y evidencia, se alcanza el umbral de entrega y toda excepción o fallo restante queda escrito con su siguiente acción.
+13. **Recorrido control por control:** se pulsó cada botón, enlace, menú, pestaña, formulario y ventana, uno por uno, en cada tema y en celular, y se anotó qué hizo («Registrarme → abre el formulario, sin errores en la consola»; «formulario vacío → avisa qué falta»). Un control que parece activo y no hace nada es un fallo. La receta de `probar_flujo` sirve de evidencia; si la pieza no se puede abrir (boceto estático), se dice y se revisa el código.
+14. **Nada inventado y un porqué por decisión:** sin testimonios, logos ni afirmaciones sin respaldo, sin clonar un producto famoso, y una línea de porqué por cada decisión grande.

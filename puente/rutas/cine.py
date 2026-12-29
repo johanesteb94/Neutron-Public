@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
 from .. import llamados
+from . import pedido_local
 from ..config import CONFIG
 
 router = APIRouter()
@@ -20,16 +21,6 @@ router = APIRouter()
 def _cine():
     from .. import cine3d
     return cine3d
-
-
-async def _datos(request: Request) -> dict:
-    from ..panel import _origen_local
-    _origen_local(request)
-    try:
-        datos = await request.json()
-    except ValueError:
-        datos = {}
-    return datos if isinstance(datos, dict) else {}
 
 
 def _nombre(titulo: str) -> str:
@@ -86,7 +77,7 @@ def lamina(nombre: str):
 @router.post("/api/estudio/cine/planear")
 async def planear(request: Request):
     """Una IA arma la película. {"idea", "motor": nvidia|ollama} o, para cambiarla, {"nombre", "cambio", "motor"}."""
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     c = _cine()
     idea = " ".join(str(datos.get("idea") or datos.get("cambio") or "").split())[:2000]
     if len(idea) < 8:
@@ -111,7 +102,7 @@ async def planear(request: Request):
 @router.post("/api/estudio/cine/{accion}")
 async def accion(accion: str, request: Request):
     """probar, hacer, detener o limpiar. {"nombre", "liberar_gpu"}."""
-    datos = await _datos(request)
+    datos = await pedido_local(request)
     c, nombre = _cine(), str(datos.get("nombre") or "")
     try:
         if accion in ("probar", "hacer"):

@@ -17,4 +17,13 @@
 - **Licencia:** **Apache License 2.0 (Apache-2.0)**; [texto de la licencia en esa versión](https://github.com/pbakaus/impeccable/blob/b49177d/LICENSE).
 - **Material consultado:** `critique-rubric.md`, `craft-floor.md`, `animate.md`, `layout.md`, `typeset.md` y `foundations.md`.
 
+## anti-slop
+
+- **Proyecto:** [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop).
+- **Versión de referencia:** [commit `52d3fb0`](https://github.com/miqdadbadjuber/anti-slop/commit/52d3fb0).
+- **Licencia:** **MIT**; [texto de la licencia en esa versión](https://github.com/miqdadbadjuber/anti-slop/blob/52d3fb0/LICENSE).
+- **Copyright:** 2026 Miqdad Badjuber (antislop).
+- **Material consultado:** `antislop.md` (reglas R-17, R-18, R-30, R-31, R-35, R-36 y R-38) y `skills/antislop-code/SKILL.md`
+  (comentarios en el código: lo usa `puente/calidad.py` y la skill `desarrollo-seguro`). No se usa su instalador.
+
 Las adaptaciones específicas de Neutron —paleta, público, umbrales de entrega, zonas seguras conservadoras y contrato determinista de video— no deben atribuirse a los autores de esos proyectos.
