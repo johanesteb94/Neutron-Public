@@ -38,11 +38,33 @@ CONOCIDAS = {
                     "nemotron-3-ultra-550b-a55b-free", "xiaomi-mimo-v2.6-pro-free", "coding-glm-5.3-free"],
         "gratis": True,
         "conseguir": "https://aihubmix.com/models",
-        # 2026-11-24, página de cada modelo gratis: «each account is limited to 5 requests per minute, 100 requests per
-        # day, and 1 million tokens per day».
-        "limite": "por modelo: 5 peticiones por minuto, 100 por día y 1 millón de tokens por día",
+        # 2026-12-29, aihubmix.com/models/free y su FAQ: sin recarga, 10 llamadas de prueba EN TOTAL; con una recarga
+        # única desde 1 USD la cuenta pasa para siempre a cuota diaria: 100 peticiones, 10 por minuto y 1 M de tokens
+        # al día COMPARTIDOS entre todos sus modelos gratis (los GLM: 50 al día y 5 por minuto).
+        "limite": "100 peticiones al día compartidas entre sus modelos gratis (los GLM, 50) y 1 millón de tokens",
+        "mejora": "Sin recarga solo da 10 llamadas de prueba en total. Una recarga única desde 1 USD la deja "
+                  "para siempre en 100 peticiones al día. No es mensual.",
         "diario_tokens": 1_000_000,
         "rpm": 5,
+        "escalera": True,
+    },
+    "openrouter": {
+        "nombre": "OpenRouter · modelos gratis",
+        "base": "https://openrouter.ai/api/v1",
+        # 2026-12-29, /api/v1/models: 14 gratis («:free»), todos con herramientas. GLM 5.3 primero (la familia que
+        # mejor acertó en AIHubMix); se cambia a mano. Los «~» son alias que mueven de modelo: fuera.
+        "modelos": ["z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-31b-it:free",
+                    "prime-intellect/intellect-4:free"],
+        "gratis": True,
+        "conseguir": "https://openrouter.ai/settings/keys",
+        # 2026-12-29, openrouter.ai/docs/api-reference/limits: 20 por minuto; 50 al día con menos de 10 créditos
+        # comprados EN TOTAL y 1000 al día desde 10. Saldo negativo: también bloquea los gratis (402).
+        "limite": "20 peticiones por minuto y 50 al día (1000 al día si alguna vez compraste 10 USD de créditos)",
+        "mejora": "Comprar 10 USD de créditos una sola vez (unos 10,80 con la comisión) sube los modelos gratis de "
+                  "50 a 1000 peticiones al día para siempre. En tu cuenta, Privacidad: deja apagado el entrenamiento "
+                  "con tus datos.",
+        "diario_tokens": 0,
+        "rpm": 20,
         "escalera": True,
     },
 }
@@ -56,8 +78,13 @@ def _leer(archivo: Path | None = None) -> list[dict]:
         datos = json.loads((archivo or ARCHIVO).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
-    return [a for a in datos if isinstance(a, dict) and _ID.fullmatch(str(a.get("id", "")))] \
-        if isinstance(datos, list) else []
+    if not isinstance(datos, list):
+        return []
+    # Una conocida toma siempre sus datos al día del código (límites, ritmo, dirección): si el proveedor cambió sus
+    # reglas, basta con actualizar Neutron. Los modelos y si va en la escalera siguen siendo los que eligió la persona.
+    al_dia = ("base", "limite", "rpm", "diario_tokens", "conseguir", "nombre")
+    return [a | {k: CONOCIDAS[a["id"]][k] for k in al_dia if k in CONOCIDAS[a["id"]]} if a["id"] in CONOCIDAS else a
+            for a in datos if isinstance(a, dict) and _ID.fullmatch(str(a.get("id", "")))]
 
 
 def _escribir(apis: list[dict], archivo: Path | None = None) -> None:
@@ -92,7 +119,10 @@ def validar_base(base: str) -> str:
 
 
 def listar(archivo: Path | None = None) -> list[dict]:
-    return [a | {"variable": variable(a["id"])} for a in _leer(archivo)]
+    """Las agregadas, con su variable, si ya tiene llave (nunca la llave) y la mejora opcional de las conocidas."""
+    import os
+    return [a | {"variable": variable(a["id"]), "configurada": bool(os.environ.get(variable(a["id"]), "").strip()),
+                 "mejora": CONOCIDAS.get(a["id"], {}).get("mejora", "")} for a in _leer(archivo)]
 
 
 def agregar(id_: str, nombre: str, base: str, modelos, gratis: bool = False, conseguir: str = "",
@@ -124,7 +154,19 @@ def agregar(id_: str, nombre: str, base: str, modelos, gratis: bool = False, con
 def agregar_conocida(clave: str, archivo: Path | None = None) -> dict:
     if clave not in CONOCIDAS:
         raise ValueError(f"No conozco «{clave}».")
-    return agregar(clave, archivo=archivo, **CONOCIDAS[clave])
+    datos = {k: v for k, v in CONOCIDAS[clave].items() if k != "mejora"}  # la mejora es solo para mostrar
+    return agregar(clave, archivo=archivo, **datos)
+
+
+def id_desde_nombre(nombre: str) -> str:
+    """El nombre corto a partir del que escribió la persona («Mi IA Gratis» → «mi-ia-gratis»), para que el formulario
+    no lo pida aparte."""
+    import unicodedata
+    base = unicodedata.normalize("NFKD", nombre or "").encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", base).strip("-")[:30].strip("-")
+    if base and not base[0].isalpha():
+        base = "api-" + base
+    return base[:30].strip("-")
 
 
 def quitar(id_: str, archivo: Path | None = None) -> bool:

@@ -371,25 +371,38 @@ def apis_listar():
     """Las APIs que la persona agregó y las conocidas para agregar con un clic (sin llaves: esas van en «Tus llaves»)."""
     from . import apis_extra
     return {"agregadas": apis_extra.listar(),
-            "conocidas": [{"clave": k, "nombre": v["nombre"], "limite": v.get("limite", "")}
+            "conocidas": [{"clave": k, "nombre": v["nombre"], "limite": v.get("limite", ""),
+                           "mejora": v.get("mejora", ""), "conseguir": v.get("conseguir", ""),
+                           "gratis": bool(v.get("gratis"))}
                           for k, v in apis_extra.CONOCIDAS.items()]}
 
 
 @app.post("/api/apis")
 async def apis_cambiar(request: Request):
-    """{"conocida": clave} | {"agregar": {...}} | {"quitar": id}. OpenCode se relanza solo con la config nueva."""
+    """{"conocida": clave, "llave"?} | {"agregar": {...}, "llave"?} | {"llave_de": id, "llave": …} | {"quitar": id}.
+    La llave, si viene, se guarda en el mismo paso (llaves.guardar la valida; nunca se devuelve). OpenCode se relanza
+    solo con la config nueva."""
     _origen_local(request)
     from . import apis_extra
     d = await request.json()
+    llave = str(d.get("llave") or "").strip()
     try:
         if d.get("conocida"):
             api = apis_extra.agregar_conocida(str(d["conocida"]))
         elif isinstance(d.get("agregar"), dict):
             a = d["agregar"]
-            api = apis_extra.agregar(str(a.get("id", "")), str(a.get("nombre", "")), str(a.get("base", "")),
-                                     str(a.get("modelos", "")), bool(a.get("gratis")), str(a.get("conseguir", "")),
+            id_ = str(a.get("id", "")).strip() or apis_extra.id_desde_nombre(str(a.get("nombre", "")))
+            gratis = bool(a.get("gratis"))
+            api = apis_extra.agregar(id_, str(a.get("nombre", "")), str(a.get("base", "")),
+                                     str(a.get("modelos", "")), gratis, str(a.get("conseguir", "")),
                                      str(a.get("limite", "")), int(a.get("diario_tokens") or 0),
-                                     bool(a.get("escalera")), int(a.get("rpm") or 0))
+                                     bool(a.get("escalera", gratis)), int(a.get("rpm") or 0))
+        elif d.get("llave_de"):
+            api = next((x for x in apis_extra.listar() if x["id"] == str(d["llave_de"])), None)
+            if not api:
+                raise ValueError("Esa API no está agregada.")
+            if not llave:
+                raise ValueError("Pega la llave.")
         elif d.get("quitar"):
             if not apis_extra.quitar(str(d["quitar"])):
                 raise ValueError("No está agregada.")
@@ -398,8 +411,14 @@ async def apis_cambiar(request: Request):
             raise ValueError("Falta qué hacer.")
     except (ValueError, TypeError) as e:
         raise HTTPException(400, str(e))
+    llave_guardada = False
+    if api and llave:
+        try:
+            llave_guardada = bool(llaves.guardar({apis_extra.variable(api["id"]): llave}))
+        except ValueError as e:  # la API ya quedó; la llave se puede pegar después en su propia fila
+            raise HTTPException(400, f"«{api['nombre']}» quedó agregada, pero la llave no sirve: {e}")
     _servicios_cache["hora"] = 0
-    return {"ok": True, "api": api}
+    return {"ok": True, "api": api, "llave_guardada": llave_guardada}
 
 
 @app.get("/api/doctor")

@@ -583,22 +583,23 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
         <form id="llavesForm" autocomplete="off"><div class="agent-list" id="llavesLista"></div>
           <div class="head-actions" style="margin-top:10px"><button class="btn primary" type="submit">Guardar llaves</button></div></form>
       </div>
-      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Otras APIs (opcional)</h3><span class="sub">cualquier IA compatible con OpenAI</span></div>
-        <p class="sub">Agrega otra IA por su API (por ejemplo una gratuita con límite) y luego pega su llave arriba, en «Tus llaves». OpenCode la usa a través de Neutron, sin ver la llave. Si es gratis, puede entrar en la escalera: Neutron la prueba antes que las de pago y la pausa sola cuando avisa que llegó a su límite.</p>
-        <div id="apisConocidas" class="head-actions" style="margin-top:8px"></div>
+      <div class="card" style="margin-top:14px"><div class="card-head"><h3>Otras APIs (opcional)</h3><span class="sub">más IAs gratis para tu escalera</span></div>
+        <p class="sub">Elige una, pega su llave y listo. Si es gratis, Neutron la usa antes que Go y que lo de pago, y la pausa sola cuando llega a su límite. La llave queda en el <code>.env</code> de esta carpeta: OpenCode nunca la ve.</p>
+        <div class="agent-list" id="apisConocidas" style="margin-top:8px"></div>
         <div class="agent-list" id="apisLista" style="margin-top:10px"></div>
         <details style="margin-top:10px"><summary>Agregar otra API a mano</summary>
           <form id="apisForm" autocomplete="off" style="display:grid;gap:8px;margin-top:8px">
-            <input class="buscar" name="nombre" placeholder="Nombre para verla (p. ej. Mi IA gratis)" aria-label="Nombre">
-            <input class="buscar" name="id" placeholder="Nombre corto, sin espacios (p. ej. miia)" aria-label="Nombre corto" spellcheck="false">
-            <input class="buscar" name="base" placeholder="Dirección de la API (p. ej. https://aihubmix.com/v1)" aria-label="Dirección" spellcheck="false">
-            <input class="buscar" name="modelos" placeholder="Modelo o modelos, separados por coma" aria-label="Modelos" spellcheck="false">
-            <input class="buscar" name="conseguir" placeholder="Dónde se consigue la llave (opcional, https://…)" aria-label="Dónde conseguir la llave" spellcheck="false">
-            <input class="buscar" name="limite" placeholder="Su límite en palabras (opcional, p. ej. 100 peticiones por día)" aria-label="Límite">
-            <input class="buscar" name="diario_tokens" type="number" min="0" placeholder="Tokens por día que permite (opcional)" aria-label="Tokens por día">
-            <input class="buscar" name="rpm" type="number" min="0" max="600" placeholder="Peticiones por minuto que permite (opcional: Neutron las espacia)" aria-label="Peticiones por minuto">
-            <label><input type="checkbox" name="gratis"> Es gratis</label>
-            <label><input type="checkbox" name="escalera"> Usarla en la escalera (solo si es gratis)</label>
+            <input class="buscar" name="nombre" required placeholder="Nombre (p. ej. Mi IA gratis)" aria-label="Nombre">
+            <input class="buscar" name="base" required placeholder="Dirección de la API (p. ej. https://openrouter.ai/api/v1)" aria-label="Dirección" spellcheck="false">
+            <input class="buscar" name="modelos" required placeholder="Modelo, tal como lo nombra el proveedor (varios: separados por coma)" aria-label="Modelos" spellcheck="false">
+            <input class="buscar" name="llave" type="password" placeholder="Su llave (opcional: también puedes pegarla después)" aria-label="Llave" autocomplete="new-password" spellcheck="false">
+            <label><input type="checkbox" name="gratis" checked> Es gratis: usarla antes que Go y lo de pago</label>
+            <details><summary>Más opciones</summary><div style="display:grid;gap:8px;margin-top:8px">
+              <input class="buscar" name="conseguir" placeholder="Dónde se consigue la llave (https://…)" aria-label="Dónde conseguir la llave" spellcheck="false">
+              <input class="buscar" name="limite" placeholder="Su límite en palabras (p. ej. 100 peticiones por día)" aria-label="Límite">
+              <input class="buscar" name="diario_tokens" type="number" min="0" placeholder="Tokens por día que permite" aria-label="Tokens por día">
+              <input class="buscar" name="rpm" type="number" min="0" max="600" placeholder="Peticiones por minuto que permite (Neutron las espacia)" aria-label="Peticiones por minuto">
+            </div></details>
             <div class="head-actions"><button class="btn primary" type="submit">Agregar API</button></div>
           </form></details>
       </div>
@@ -681,7 +682,7 @@ try{const temaGuardado=localStorage.getItem("neutron.tema");if(["auto","dia","no
             <li><b>Límite</b><span>Cuántos pedidos permite gratis. Neutron se detiene solo antes de pasarse.</span></li>
           </ul>
           <ol class="pasos-lista" style="margin-top:12px">
-            <li class="paso"><div><h4>Agrégala</h4><p>En Doctor, la parte «Otras APIs»: elige una de las conocidas con un clic, o «Agregar otra API a mano» y llena esos datos. Si es gratis, marca «Es gratis» para que la use antes que las de pago.</p><button class="btn" type="button" data-ir-a="doctor" data-ir-ancla="apisForm">Ir a Otras APIs</button></div></li>
+            <li class="paso"><div><h4>Agrégala</h4><p>En Doctor, la parte «Otras APIs»: elige una de las conocidas, pega su llave y pulsa «Agregar»; o «Agregar otra API a mano» con su nombre, dirección, modelo y llave. Si es gratis, Neutron la usa antes que las de pago.</p><button class="btn" type="button" data-ir-a="doctor" data-ir-ancla="apisForm">Ir a Otras APIs</button></div></li>
             <li class="paso"><div><h4>Pega su llave</h4><p>Aparece en «Tus llaves» con el nombre que le pusiste. Pégala y guarda, igual que las demás.</p></div></li>
           </ol>
         </div>
@@ -1344,16 +1345,20 @@ $("llavesForm").onsubmit=async ev=>{ev.preventDefault();const valores=Object.fro
   if(!Object.keys(valores).length)return toast("Pega al menos una llave.");
   try{const r=await post("/api/llaves",{valores});toast(`Guardadas: ${r.cambiadas.join(", ")}. Pruébalas con «Probar llaves». OpenCode las usa al instante, sin verlas (a través del broker).`);cargarLlaves();cargarDoctor()}catch(e){toast("No se pudo: "+e.message)}
   document.querySelectorAll("input.llave").forEach(i=>i.value="")};
-// Otras APIs: se agregan aquí; su llave va en «Tus llaves»
+// Otras APIs: se agregan con su llave en el mismo paso; la llave se puede pegar después en su fila
+function campoLlave(attr,id,nombre){return `<input class="buscar" style="width:100%;max-width:460px;margin-top:6px" type="password" ${attr}="${esc(id)}" placeholder="Pega aquí la llave de ${esc(nombre)}" aria-label="Llave de ${esc(nombre)}" autocomplete="new-password" spellcheck="false">`}
 async function cargarApis(){
   const A=await (await fetch("/api/apis")).json(),ya=new Set(A.agregadas.map(a=>a.id));
-  $("apisConocidas").innerHTML=A.conocidas.filter(c=>!ya.has(c.clave)).map(c=>`<button class="btn" type="button" data-api-conocida="${esc(c.clave)}" title="${esc(c.limite)}">${esc(c.nombre)}</button>`).join("");
-  $("apisLista").innerHTML=A.agregadas.map(a=>`<div class="agent"><div class="agent-info"><strong>${esc(a.nombre)}</strong><small>${esc(a.base)} · ${a.modelos.map(esc).join(", ")}${a.limite?" · límite: "+esc(a.limite):""}${a.escalera?" · en la escalera":""}</small></div><button class="btn" type="button" data-quitar-api="${esc(a.id)}">Quitar</button><span class="tag ${a.gratis?"ok":""}">${a.gratis?"gratis":"de pago"}</span></div>`).join("")||'<p class="sub">Todavía no agregaste ninguna.</p>';
-  document.querySelectorAll("[data-api-conocida]").forEach(b=>b.onclick=async()=>{try{await post("/api/apis",{conocida:b.dataset.apiConocida});toast("Agregada. Ahora pega su llave en «Tus llaves».");cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}});
-  document.querySelectorAll("[data-quitar-api]").forEach(b=>b.onclick=async()=>{if(!confirm(`¿Quitar la API ${b.dataset.quitarApi}? Su llave queda en el .env hasta que la quites.`))return;try{await post("/api/apis",{quitar:b.dataset.quitarApi});toast("API quitada.");cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}});
+  $("apisConocidas").innerHTML=A.conocidas.filter(c=>!ya.has(c.clave)).map(c=>`<div class="agent"><div class="agent-info"><strong>${esc(c.nombre)}</strong><small>${esc(c.limite)}${c.conseguir?` · <a href="${esc(c.conseguir)}" target="_blank" rel="noopener noreferrer">conseguir la llave</a>`:""}</small>${c.mejora?`<small>Opcional: ${esc(c.mejora)}</small>`:""}${campoLlave("data-llave-conocida",c.clave,c.nombre)}</div><button class="btn primary" type="button" data-api-conocida="${esc(c.clave)}">Agregar</button><span class="tag ${c.gratis?"ok":""}">${c.gratis?"gratis":"de pago"}</span></div>`).join("");
+  $("apisLista").innerHTML=A.agregadas.map(a=>`<div class="agent"><div class="agent-info"><strong>${esc(a.nombre)}</strong><small>${a.modelos.map(esc).join(", ")}${a.limite?" · límite: "+esc(a.limite):""}${a.escalera?" · en la escalera":""}</small>${a.mejora?`<small>Opcional: ${esc(a.mejora)}</small>`:""}${a.configurada?"":campoLlave("data-llave-de",a.id,a.nombre)+`<button class="btn" type="button" data-guardar-llave="${esc(a.id)}" style="margin-top:6px">Guardar llave</button>`}</div><button class="btn" type="button" data-quitar-api="${esc(a.id)}">Quitar</button><span class="tag ${a.configurada?"ok":"warn"}">${a.configurada?"con llave":"falta la llave"}</span></div>`).join("")||'<p class="sub">Todavía no agregaste ninguna.</p>';
+  document.querySelectorAll("[data-api-conocida]").forEach(b=>b.onclick=async()=>{const c=b.dataset.apiConocida,i=document.querySelector(`[data-llave-conocida="${c}"]`),llave=i?i.value.trim():"";
+    try{await post("/api/apis",{conocida:c,llave});toast(llave?"Agregada con su llave: ya está en tu escalera.":"Agregada. Pega su llave cuando la tengas, en su fila.")}catch(e){toast("No se pudo: "+e.message)}if(i)i.value="";cargarLlaves()});
+  document.querySelectorAll("[data-guardar-llave]").forEach(b=>b.onclick=async()=>{const id=b.dataset.guardarLlave,i=document.querySelector(`[data-llave-de="${id}"]`),llave=i?i.value.trim():"";
+    if(!llave)return toast("Pega la llave primero.");try{await post("/api/apis",{llave_de:id,llave});toast("Llave guardada: ya está en tu escalera.")}catch(e){toast("No se pudo: "+e.message)}if(i)i.value="";cargarLlaves()});
+  document.querySelectorAll("[data-quitar-api]").forEach(b=>b.onclick=async()=>{if(!confirm(`¿Quitar la API ${b.dataset.quitarApi}? Su llave queda en el .env hasta que la quites en «Tus llaves».`))return;try{await post("/api/apis",{quitar:b.dataset.quitarApi});toast("API quitada.");cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}});
 }
-$("apisForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),a=Object.fromEntries(f.entries());a.gratis=f.has("gratis");a.escalera=f.has("escalera");
-  try{await post("/api/apis",{agregar:a});toast("Agregada. Ahora pega su llave en «Tus llaves».");ev.target.reset();cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}};
+$("apisForm").onsubmit=async ev=>{ev.preventDefault();const f=new FormData(ev.target),a=Object.fromEntries(f.entries()),llave=(a.llave||"").trim();delete a.llave;a.gratis=f.has("gratis");a.escalera=a.gratis;
+  try{await post("/api/apis",{agregar:a,llave});toast(llave?"Agregada con su llave.":"Agregada. Pega su llave cuando la tengas, en su fila.");ev.target.reset();cargarLlaves()}catch(e){toast("No se pudo: "+e.message)}};
 // Doctor
 let DOC=null;
 async function cargarDoctor(llaves){

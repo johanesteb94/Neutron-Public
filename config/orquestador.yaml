@@ -30,16 +30,18 @@ opencode:
     # verdad; ⚠ puede usar los datos). 3.5-flash: 3 s por respuesta (3.8-flash tardó 94). Se salta sin su llave.
     # OmniRoute se probó y se quitó: complicado y no era seguro (sesiones web y proveedores «avoid»).
     - gemini/gemini-3.5-flash
-    - go/deepseek-v4-pro                  # plan OpenCode Go, si tienes su llave
-    - go/kimi-k3.1-pro                    # plan OpenCode Go, si tienes su llave
+    # 2026-12-29 (decisión del dueño): orden OpenCode gratis → APIs gratis (las de «Otras APIs» entran solas después
+    # del primer escalón: AIHubMix, OpenRouter) → asesores → Go → pago. Go se paga: va después de todo lo gratis.
     # 2026-12-05 (el dueño: «no solo para bocetos, también front end final o código: es rápido y bueno»):
     # Antigravity CLI con la cuenta del dueño (puente/ejecutor_agy.py). Cupo SEMANAL: se salta si queda poco.
     - agy/gemini-4-hydrogen-high
-    # 2026-10-30 (decisión del dueño): NVIDIA sale de la escalera de código (acertó 2 de 21 tareas en 7 días);
-    # sus modelos quedan para resúmenes y consultas, y se pueden elegir a mano.
     # 2026-11-10 (el dueño: «si se acaba cupo ellos siguen»): una IA web con la sesión del dueño, de un solo disparo
     # (puente/ejecutor_web.py). Gratis; solo dentro de la app y con asesores_web.activo; si el encargo no cabe, sigue.
     - web/chatgpt
+    - go/deepseek-v4-pro                  # plan OpenCode Go, si tienes su llave
+    - go/kimi-k3.1-pro                    # plan OpenCode Go, si tienes su llave
+    # 2026-10-30 (decisión del dueño): NVIDIA sale de la escalera de código (acertó 2 de 21 tareas en 7 días);
+    # sus modelos quedan para resúmenes y consultas, y se pueden elegir a mano.
     - deepseek/deepseek-v4-pro                  # de pago (con tope de gasto)
   escalar_a: openai/gpt-5.3-codex   # el que propone el botón Reintentar
   modelos:              # todos los que se pueden elegir a mano (probados el 2026-10-24)
