@@ -13,7 +13,7 @@ import os
 
 CORTO = (
     # 1. Ubicarse
-    "proyectos_listar", "proyecto_resumen", "memoria_contexto", "skill_leer",
+    "continuar", "proyectos_listar", "proyecto_resumen", "memoria_contexto", "skill_leer",
     # 2. Encontrar
     "guia_buscar", "buscar_codigo", "directorio_buscar",
     # 3. Preparar el encargo

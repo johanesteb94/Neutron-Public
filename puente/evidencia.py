@@ -179,8 +179,20 @@ def conclusiones(lista: list[dict], minimo: int = 4) -> list[dict]:
             "tareas": _ids(grupo_mejor + grupo_peor),
         })
 
-    # (d) ¿Cuál es el fallo que más se repite? Solo si explica una parte importante de los fallos.
     fallos = [f for f in lista if not f["sirvio"]]
+    # (e) ¿De quién son los fallos? Los del proveedor (cupo, modelo mudo) no dicen nada del encargo; los del encargo
+    # (pruebas, nada cambiado) son los que la escalera ya no repite tras dos (tablero #4).
+    if len(fallos) >= minimo:
+        from .salud import DEL_ENCARGO
+        del_encargo = [f for f in fallos if f["motivo"] in DEL_ENCARGO]
+        x, n = len(del_encargo), len(fallos)
+        salida.append({
+            "texto": (f"De {n} intentos fallidos, {n - x} fueron del proveedor o del equipo (cupo, modelo que no "
+                      f"responde, llave, Windows) y {x} del encargo (pruebas, nada cambiado, tiempo)."),
+            "tareas": _ids(fallos),
+        })
+
+    # (d) ¿Cuál es el fallo que más se repite? Solo si explica una parte importante de los fallos.
     if fallos:
         motivo, cuantos = Counter(f["motivo"] for f in fallos).most_common(1)[0]
         if cuantos >= minimo and cuantos >= 0.3 * len(fallos):

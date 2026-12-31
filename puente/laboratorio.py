@@ -18,7 +18,7 @@ from . import aislamiento, apis_extra, artefactos, auditoria, broker, cupos, dir
 from .config import CONFIG, DATOS
 from .privacidad import exigir_nube, privacidad, proyecto_de_ruta, proyectos
 from .paquete import para_tarea
-from . import clientes, procesos
+from . import clientes, procesos, salud
 
 SALIDA_MAX = 30_000
 MARCA_INTENTO = "\n\n## Intento anterior"
@@ -667,19 +667,54 @@ def elegir_respaldo(actual: str, motivo: str, probados: frozenset[str] | set[str
     return candidato
 
 
-def _modelos_probados(tid: int) -> set[str]:
-    """Los modelos de toda la cadena de reintentos de esta tarea (ella y las que la precedieron)."""
-    con = registro.conectar()
-    probados, actual, vistos = set(), tid, set()
-    while actual and actual not in vistos:
-        vistos.add(actual)
-        t = registro.tarea(con, actual)
-        if t and t.get("modelo"):
-            probados.add(t["modelo"])
+def _cadena(tid: int, con=None) -> list[int]:
+    """Los ids de la cadena de reintentos de esta tarea, del primer intento a ella."""
+    con = con or registro.conectar()
+    ids, actual = [], tid
+    while actual and actual not in ids:
+        ids.append(actual)
         fila = con.execute("SELECT tarea_id FROM eventos WHERE texto LIKE ? LIMIT 1",
                            (f"reintentada en la tarea {actual} con%",)).fetchone()
         actual = fila["tarea_id"] if fila else None
-    return probados
+    return ids[::-1]
+
+
+def _modelos_probados(tid: int) -> set[str]:
+    """Los modelos de toda la cadena de reintentos de esta tarea (ella y las que la precedieron)."""
+    con = registro.conectar()
+    return {t["modelo"] for t in (registro.tarea(con, i) for i in _cadena(tid, con)) if t and t.get("modelo")}
+
+
+def detener_por_fallos(tid: int, motivo: str) -> list[str]:
+    """Tablero #4: si este fallo y los anteriores de la cadena suman `opencode.parar_tras_fallos` (2) fallos DEL
+    ENCARGO, la escalera no sigue: otro modelo no arregla un encargo que no se entiende o pide algo imposible. Los
+    fallos del proveedor (cupo, mudo, llave) no cuentan. Devuelve la evidencia de cada intento ([] = seguir)."""
+    limite = int(CONFIG["opencode"].get("parar_tras_fallos", 2) or 0)
+    if limite <= 0 or not salud.del_encargo(motivo):
+        return []
+    con = registro.conectar()
+    ids = _cadena(tid, con)
+    motivos = {}
+    for i in ids[:-1]:
+        fila = con.execute("SELECT texto FROM eventos WHERE tarea_id=? AND texto LIKE '↪ paso automático%' "
+                           "ORDER BY id DESC LIMIT 1", (i,)).fetchone()
+        if fila:
+            motivos[i] = fila["texto"].split(": ", 1)[-1]
+    motivos[tid] = motivo
+    if sum(salud.del_encargo(m) for m in motivos.values()) < limite:
+        return []
+    evidencia = []
+    for i in ids:
+        t = registro.tarea(con, i) or {}
+        try:
+            n = len(json.loads(t.get("archivos") or "[]"))
+        except ValueError:
+            n = 0
+        ultima = next(iter(registro.corridas(con, i)), None)
+        pruebas = f" · pruebas «{ultima['estado']}» (`{str(ultima['comando'])[:60]}`)" if ultima else ""
+        evidencia.append(f"#{i} {t.get('modelo') or '?'}: {motivos.get(i) or t.get('estado') or '?'} · "
+                         f"{n} archivo(s){pruebas}")
+    return evidencia
 
 
 def _con_respaldo(t: dict) -> bool:
@@ -707,6 +742,17 @@ def _pasar_a_respaldo(tid: int, motivo: str, tiempo_max_s: int) -> dict | None:
         registro.evento(registro.conectar(), tid, f"no se reintenta ({motivo}): ya está «{t['estado']}»")
         return None
     actual = t["modelo"]
+    try:
+        evidencia = detener_por_fallos(tid, motivo)
+    except Exception:  # noqa: BLE001 — sin registro, la escalera de siempre: medir nunca frena
+        evidencia = []
+    if evidencia:
+        texto = ("⏹ La escalera se detuvo: el encargo falló dos veces por sí mismo (no por cupo ni por el proveedor), "
+                 "y otro modelo no lo arregla. Revisa el encargo (criterios, archivos permitidos, si pide algo "
+                 "posible) antes de reintentar. Evidencia de cada intento: " + " | ".join(evidencia))
+        registro.evento(registro.conectar(), tid, texto[:2000])
+        registro.actualizar_tarea(registro.conectar(), tid, notas=texto[:500])
+        return None
     if "señal" in motivo and not actual.startswith("go/"):  # mudo: casi siempre es la cuota del gratis agotada
         marcar_mudo(actual)  # los del plan no: su cupo agotado responde 429, y su silencio es que están pensando
     if actual.startswith("go/") and es_limite_del_plan(motivo):

@@ -376,6 +376,7 @@ def test_el_modelo_gratis_pasa_solo_al_respaldo(primero, base_temporal, tmp_path
     from puente import config
     _git(tmp_path, "init", "-q")
     monkeypatch.setitem(config.CONFIG["opencode"], "aislar", False)
+    monkeypatch.setitem(config.CONFIG["opencode"], "parar_tras_fallos", 0)  # aquí se prueba la mecánica de bajar (#4 aparte)
     monkeypatch.setitem(config.CONFIG["opencode"], "escalera",
                         ["opencode/a-free", "opencode/b-free", "nvidia/nemotron", "deepseek/pago"])
     monkeypatch.setattr(opencode, "iniciar_servidor", lambda: True)
@@ -641,6 +642,7 @@ def test_con_el_tope_alcanzado_el_gratis_no_pasa_al_de_pago(base_temporal, tmp_p
     _git(tmp_path, "init", "-q")
     monkeypatch.setattr(gasto, "TOPES", tmp_path / "topes.json")
     gasto.guardar_topes(0, 0)
+    monkeypatch.setitem(config.CONFIG["opencode"], "parar_tras_fallos", 0)  # aquí se prueba el tope de gasto
     monkeypatch.setitem(config.CONFIG["opencode"], "aislar", False)
     monkeypatch.setitem(config.CONFIG["opencode"], "escalera", ["opencode/a-free", "nvidia/nemotron", "deepseek/pago"])
     monkeypatch.setattr(opencode, "iniciar_servidor", lambda: True)

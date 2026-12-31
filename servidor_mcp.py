@@ -31,6 +31,8 @@ log = logging.getLogger("orq-puente")
 servidor = MCPServer(
     "orq-puente",
     instructions=(
+        "Para seguir donde otra IA o sesión lo dejó sin releer todo, empieza por continuar(proyecto, tema): un solo "
+        "paquete con dónde quedó, las memorias y el código conectado. "
         "Herramientas de Neutron, el orquestador del dueño. Delegar lo barato: resúmenes a Ollama/NVIDIA, "
         "código con criterios verificables a OpenCode (DeepSeek; si falla, GPT Codex). Lo que devuelven es "
         "una propuesta: verla correr (probar_tarea) y leer el diff antes de integrar. Los proyectos "
@@ -1393,6 +1395,19 @@ async def entregar_a_claude(proyecto: str, resumen: str, pendiente: str = "", ru
     return (f"Entregado a Claude como tarea {tid} ({len(p['archivos'])} archivo(s) con cambios"
             f"{', ' + str(len(p['artefactos'])) + ' artefacto(s)' if p['artefactos'] else ''}). "
             "Claude lo verá con pendientes(); nada se integra sin su revisión.")
+
+
+@herramienta
+async def continuar(proyecto: str, tema: str = "", max_caracteres: int = 6000) -> str:
+    """EMPIEZA AQUÍ para seguir donde otra IA o sesión lo dejó, sin releer todo. Un solo paquete por niveles:
+    qué es el proyecto, dónde quedó (tareas que esperan, detenidas y el último relevo), el tablero, el índice de
+    memorias y, con 'tema', lo que lo toca: memorias, decisiones, lecciones y el CÓDIGO conectado (archivo:línea,
+    quién lo llama, a quién llama y sus pruebas). Al final, dónde profundizar. Lee completo solo si hace falta, y
+    al terminar deja tu relevo (entregar_a_claude o memoria_guardar)."""
+    from puente import continuar as cont
+    repo = _repo_de(proyecto)
+    tope = max(1500, min(int(max_caracteres or 6000), 20000))
+    return await anyio.to_thread.run_sync(lambda: cont.paquete(proyecto, repo, tema, tope))
 
 
 @herramienta

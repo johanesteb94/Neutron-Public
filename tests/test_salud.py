@@ -63,3 +63,17 @@ def test_los_motivos_que_se_escondian_en_otro():
     }
     for esperado, eventos in casos.items():
         assert _motivo(eventos) == esperado, eventos
+
+
+def test_motivos_nuevos_que_salian_otro():
+    """2026-12-30: con los datos reales, el 46 % de los fallos del mes salía «otro». Textos copiados del registro."""
+    from puente.salud import _motivo
+    casos = {
+        "cupo agotado": ["paquete de contexto: 1738 caracteres", "⏳ deepseek: no tiene saldo; no se vuelve a intentar hasta 02/12"],
+        "no pasó las pruebas": ["✗ falló en 5.0 s: .venv\\Scripts\\python.exe -m pytest -q tests/test_lat"],
+        "la rechazó el dueño": ["✓ pasó en 4.7 s: pytest", "El dueño la marcó fallida desde el panel"],
+        "el encargo no cabe en la IA web": ["↪ paso automático a go/x: el modelo gratis falló: el encargo con sus archivos ocupa 31.204 caracteres"],
+        "se descartó a mano": ["pedido a chatgpt (web): 22.613 caracteres", "🗑 descartada: se borraron su worktree y su rama"],
+    }
+    for esperado, eventos in casos.items():
+        assert _motivo(eventos) == esperado, eventos

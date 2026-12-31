@@ -39,9 +39,9 @@ PAQUETES = {
     "interfaz": (("diseno", "frontend-design", "ui-ux-pro-max", "densidad-y-profundidad", "desarrollo-seguro"),
                  r"\binterfaz|\bp[aá]gina|\bpantalla|\bboceto|\bpanel\b|\bhtml\b|\bcss\b|\bbot[oó]n|"
                  r"\bformulario|\bdise[nñ]o\b|\bmockup"),
-    "documentos": (("documentar-para-usuarios",),
+    "documentos": (("documentar-para-usuarios", "diagramas"),
                    r"\bmanual\b|\btutorial|gu[ií]a (de|para) (usuario|uso|primeros)|preguntas frecuentes|"
-                   r"notas de (la )?versi[oó]n|\bleeme\b|\breadme\b"),
+                   r"notas de (la )?versi[oó]n|\bleeme\b|\breadme\b|\bdiagrama|\besquema de (la )?arquitectura"),
     # Android (2026-12-08): el router y lo de casi siempre; las demás especializadas las nombra el router.
     "android": (("android", "android-dev", "compose", "mobile-android-design", "edge-to-edge", "testing-setup",
                  "desarrollo-seguro"),

@@ -18,10 +18,14 @@ MOTIVOS = (  # en este orden: el primero que coincide
     ("la IA web no terminó a tiempo", re.compile(r"no terminó en \d+ s", re.I)),
     ("la IA web no devolvió archivos", re.compile(r"no devolvió ningún archivo", re.I)),
     ("error de Windows con rutas", re.compile(r"WinError", re.I)),
-    ("cupo agotado", re.compile(r"limit|quota|balance|ración|cupo", re.I)),
+    # 2026-12-30 (evidencia con los datos reales: 46 % de los fallos del mes salía «otro»; eran estos).
+    ("el encargo no cabe en la IA web", re.compile(r"ocupa [\d.,]+ caracteres", re.I)),
+    ("la rechazó el dueño", re.compile(r"marcó fallida desde el panel", re.I)),
+    ("se descartó a mano", re.compile(r"🗑 descartada", re.I)),
+    ("cupo agotado", re.compile(r"limit|quota|balance|ración|cupo|saldo", re.I)),
     ("el modelo no respondió", re.compile(r"señal|no respondió", re.I)),
     ("cortada por leer sin avanzar", re.compile(r"turnos seguidos|presupuesto agotado|tope de", re.I)),
-    ("no pasó las pruebas", re.compile(r"verificación terminó", re.I)),
+    ("no pasó las pruebas", re.compile(r"verificación terminó|✗ falló en", re.I)),
     ("no cambió nada", re.compile(r"no cambió ningún archivo", re.I)),
     ("se pasó del tiempo", re.compile(r"tiempo máximo", re.I)),
 )
@@ -29,15 +33,37 @@ MOTIVOS = (  # en este orden: el primero que coincide
 
 _SE_PARO = re.compile(r"terminó en \d(?:\.\d+)? s · 0 archivo")
 
+# Los motivos que dicen algo del ENCARGO (o de cómo lo entendió el ejecutor). Los demás son del proveedor o del equipo
+# (cupo, modelo mudo, llave, Windows, un encargo que no cabe en una IA web): no cuentan contra el encargo.
+# Medido el 2026-12-30 con los 210 pedidos reales: contando los del proveedor, parar tras dos fallos habría perdido 10
+# pedidos que al final salieron bien; contando solo estos, ninguno.
+DEL_ENCARGO = ("no pasó las pruebas", "no cambió nada", "se pasó del tiempo", "cortada por leer sin avanzar",
+               "la IA web no devolvió archivos", "la rechazó el dueño")
+_AVISO_PROVEEDOR = re.compile(r"el proveedor dijo|prevent abuse|reached its|free usage", re.I)
+
+
+def categoria(motivo: str) -> str:
+    """El nombre del motivo de fallo (los de MOTIVOS), u «otro»."""
+    return next((nombre for nombre, patron in MOTIVOS if patron.search(motivo or "")), "otro")
+
+
+def del_encargo(motivo: str) -> bool:
+    """¿Este fallo habla del encargo? (pruebas que fallan, nada cambiado, tiempo o lectura sin avanzar). Un aviso del
+    proveedor dentro del motivo («no cambió ningún archivo (el proveedor dijo: …)») lo vuelve del proveedor."""
+    return bool(motivo) and not _AVISO_PROVEEDOR.search(motivo) and categoria(motivo) in DEL_ENCARGO
+
 
 def _motivo(eventos: list[str]) -> str:
     for texto in reversed(eventos):
-        if "paso automático" in texto or "abortada" in texto or "presupuesto agotado" in texto or "falló" in texto:
-            return next((nombre for nombre, patron in MOTIVOS if patron.search(texto)), "otro")
+        if any(s in texto for s in ("paso automático", "abortada", "presupuesto agotado", "falló", "no tiene saldo",
+                                     "marcó fallida")):
+            return categoria(texto)
     # Sin un evento de fallo: el ejecutor arrancó y se detuvo en segundos sin cambiar nada (medido 2026-12-04: la API
     # de DeepSeek, 0 de 9 en el mes, «terminó en 4 s · 0 archivo(s)»).
     if any(_SE_PARO.search(t) for t in eventos):
         return "se detuvo en segundos sin cambiar nada"
+    if any("🗑 descartada" in t for t in eventos):  # solo si no hay otra causa: se descartó sin un fallo registrado
+        return "se descartó a mano"
     return "otro"
 
 

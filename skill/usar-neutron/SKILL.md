@@ -39,7 +39,7 @@ traer al proyecto, publicar, deshacer) lo aprueba la persona con un clic.
 
 | Paso | Herramienta | Para qué |
 |---|---|---|
-| 1. Ubicarte | `proyectos_listar`, `proyecto_resumen(p)`, `memoria_contexto(p)` | Qué proyectos hay, qué es cada uno, lo que ya se sabe |
+| 1. Ubicarte | **`continuar(p, tema)` primero**; luego, si hace falta, `proyectos_listar`, `proyecto_resumen(p)`, `memoria_contexto(p)` | En un solo paquete: qué es, dónde quedó (tareas, relevo, tablero), las memorias y el código conectado al tema (archivo:línea, quién llama a quién, sus pruebas). Lee completo solo lo que te señale |
 | 2. Encontrar | `guia_buscar(p, "qué hace")`, `buscar_codigo(p, "texto")`, `directorio_buscar` | Archivo y línea exactos. **No leas archivos enteros** |
 | 3. Preparar el encargo | `armar_encargos(p, pedido)` (borrador, modelo local) o escríbelo tú con la plantilla de abajo | Que el ejecutor no tenga que explorar |
 | 4. Delegar | `encolar_tarea(ruta_repo, especificacion, titulo, paquete=...)` | Vuelve al instante; corre en el panel |

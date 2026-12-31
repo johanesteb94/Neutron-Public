@@ -12,13 +12,14 @@ Tres skills trabajan juntas; esta es la que manda dentro de Neutron:
 | `frontend-design` | La **dirección**: de qué trata, para quién, una idea fuerte, evitar el aspecto «hecho por IA» | Se lee y se sigue su plan en dos pasadas |
 | `ui-ux-pro-max` | Los **datos**: estilos, paletas, tipografías, guías de UX y accesibilidad por tipo de producto | `python "$HOME/.claude/skills/ui-ux-pro-max/scripts/search.py" "<qué es>" --design-system` (y `--domain ux`, `--domain color`…). Sin red |
 | `densidad-y-profundidad` | Que **quepa en un portátil y no se vea plano**: letra fluida, escalera de superficies, bordes del acento | Al rediseñar un panel o cuando digan «se ve muy grande» o «se ve plano» |
+| `diagramas` | **Diagramas claros** (arquitectura, flujo, estados, dependencias) en HTML con SVG: presupuesto de 9 cajas, flechas en ángulo recto, 1-2 acentos | Al pedir «un diagrama», «un esquema», «dibuja la arquitectura»; ejemplo en `plantillas/diagramas/arquitectura-neutron.html` |
 | `diseno` (esta) | Las **reglas de Neutron**: quién lo usa, qué no puede cargar, cómo se comprueba | Siempre, encima de las otras |
 
 **Apps de Android:** el diseño Material 3 y Compose está en el router `android` (`mobile-android-design`,
 `android-ux`); estas reglas de Neutron (para quién, contraste, textos sencillos) siguen valiendo.
 
 **Esta es la única de la familia en el listado de skills** (2026-12-02, idea de OmniSkill): `frontend-design`,
-`ui-ux-pro-max` y `densidad-y-profundidad` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas
+`ui-ux-pro-max`, `densidad-y-profundidad` y `diagramas` llevan `disable-model-invocation: true`, así que no se cargan solas: léelas
 tú en `<carpeta de esta skill>/../<nombre>/SKILL.md` cuando llegues a su paso (o se llaman a mano con `/nombre`).
 `densidad-y-profundidad` (2026-12-04) recoge lo que hizo pulido a otro proyecto del dueño y al boceto de densidad de Neutron.
 

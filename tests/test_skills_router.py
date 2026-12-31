@@ -8,7 +8,7 @@ SKILL = Path(__file__).resolve().parent.parent / "skill"
 ROUTERS = {
     "video": ("contar-historias", "direccion-de-arte", "estilos-visuales", "video-por-codigo", "cine-3d",
               "control-visual"),
-    "diseno": ("frontend-design", "ui-ux-pro-max", "densidad-y-profundidad"),
+    "diseno": ("frontend-design", "ui-ux-pro-max", "densidad-y-profundidad", "diagramas"),
     "android": ("android-dev", "compose", "mobile-android-design", "android-ux", "edge-to-edge", "adaptive",
                 "navigation-3", "kotlin-coroutines", "kotlin-flows", "testing-setup", "android-testing",
                 "android-debugging", "anr-audit-and-fix", "jetpack-compose-performance", "agp-9-upgrade",

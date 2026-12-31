@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona Neutron</title>
+<style>
+  :root { --fondo:#13151a; --caja:#1c2028; --borde:#363d4d; --texto:#f2efe9; --suave:#a9a49b; --acento:#f08a4b; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+  main { max-width:1240px; margin:0 auto; padding:48px 24px; }
+  h1 { font-size:28px; font-weight:600; margin:0 0 8px; }
+  p { color:var(--suave); font-size:16px; line-height:1.6; max-width:70ch; margin:0 0 24px; }
+  .lienzo { overflow-x:auto; border:1px solid var(--borde); border-radius:12px; background:#16191f; }
+  svg { display:block; min-width:1200px; }
+  .nombre { font-size:15px; font-weight:600; fill:var(--texto); }
+  .sub { font-size:12px; fill:var(--suave); }
+  .etq { font-family:"Cascadia Mono",Consolas,monospace; font-size:10px; letter-spacing:.06em; fill:var(--suave); }
+  .linea { fill:none; stroke:var(--suave); stroke-width:1.5; }
+</style></head>
+<body><main>
+<h1>Cómo funciona Neutron</h1>
+<p>Tu IA le pide a Neutron; Neutron reparte el código entre IAs, lo prueba en una copia aislada y te da un solo
+veredicto. Nada llega a tu proyecto sin tu aprobación.</p>
+<div class="lienzo">
+<svg viewBox="0 0 1200 480" role="img" aria-labelledby="t d">
+  <title id="t">Arquitectura de Neutron</title>
+  <desc id="d">Tu IA pide a Neutron por MCP o CLI. Neutron toma el contexto de la memoria del proyecto, reparte el
+  código en la escalera de IAs y lo prueba en el Laboratorio. El veredicto te avisa y, si apruebas, el cambio se trae
+  a tu proyecto.</desc>
+  <defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#a9a49b"/></marker></defs>
+
+  <!-- Fila principal: el camino de un pedido -->
+  <rect x="40" y="208" width="160" height="64" rx="8" fill="#1c2028" stroke="#363d4d"/>
+  <text class="nombre" x="120" y="236" text-anchor="middle">Tu IA</text>
+  <text class="sub" x="120" y="256" text-anchor="middle">Claude, Codex, OpenCode</text>
+
+  <rect x="280" y="208" width="160" height="64" rx="8" fill="#2a2019" stroke="#f08a4b" stroke-width="1.5"/>
+  <text class="nombre" x="360" y="236" text-anchor="middle">Neutron</text>
+  <text class="sub" x="360" y="256" text-anchor="middle">MCP y CLI</text>
+
+  <rect x="520" y="208" width="160" height="64" rx="8" fill="#1c2028" stroke="#363d4d"/>
+  <text class="nombre" x="600" y="236" text-anchor="middle">Laboratorio</text>
+  <text class="sub" x="600" y="256" text-anchor="middle">copia aislada y jaula</text>
+
+  <rect x="760" y="208" width="160" height="64" rx="8" fill="#2a2019" stroke="#f08a4b" stroke-width="1.5"/>
+  <text class="nombre" x="840" y="236" text-anchor="middle">Veredicto</text>
+  <text class="sub" x="840" y="256" text-anchor="middle">una sola voz</text>
+
+  <rect x="1000" y="208" width="160" height="64" rx="8" fill="#1c2028" stroke="#363d4d"/>
+  <text class="nombre" x="1080" y="236" text-anchor="middle">Tu proyecto</text>
+  <text class="sub" x="1080" y="256" text-anchor="middle">cambia solo con tu sí</text>
+
+  <!-- Arriba: la memoria y tú. Abajo: las IAs que escriben (externas: borde punteado) -->
+  <rect x="280" y="64" width="160" height="64" rx="8" fill="#1c2028" stroke="#363d4d"/>
+  <text class="nombre" x="360" y="92" text-anchor="middle">Memoria</text>
+  <text class="sub" x="360" y="112" text-anchor="middle">tablero, decisiones, mapa</text>
+
+  <rect x="1000" y="64" width="160" height="64" rx="32" fill="#1c2028" stroke="#363d4d"/>
+  <text class="nombre" x="1080" y="92" text-anchor="middle">Tú</text>
+  <text class="sub" x="1080" y="112" text-anchor="middle">decides</text>
+
+  <rect x="280" y="352" width="160" height="64" rx="8" fill="#1c2028" stroke="#363d4d" stroke-dasharray="4 3"/>
+  <text class="nombre" x="360" y="380" text-anchor="middle">Escalera de IAs</text>
+  <text class="sub" x="360" y="400" text-anchor="middle">gratis, asesores, Go</text>
+
+  <!-- Flechas: en ángulo recto, etiqueta fuera de la línea -->
+  <path class="linea" d="M200 240 H276" marker-end="url(#punta)"/><text class="etq" x="240" y="228" text-anchor="middle">PIDE</text>
+  <path class="linea" d="M440 240 H516" marker-end="url(#punta)"/><text class="etq" x="480" y="228" text-anchor="middle">ENCARGO</text>
+  <path class="linea" d="M680 240 H756" marker-end="url(#punta)"/><text class="etq" x="720" y="228" text-anchor="middle">PRUEBAS</text>
+  <path class="linea" d="M920 240 H996" marker-end="url(#punta)"/><text class="etq" x="960" y="228" text-anchor="middle">TRAER</text>
+  <path class="linea" d="M360 132 V204" marker-start="url(#punta)" marker-end="url(#punta)"/><text class="etq" x="372" y="172">CONTEXTO</text>
+  <path class="linea" d="M360 272 V348" marker-end="url(#punta)"/><text class="etq" x="348" y="316" text-anchor="end">REPARTE</text>
+  <path class="linea" d="M440 384 H592 Q600 384 600 376 V276" marker-end="url(#punta)"/><text class="etq" x="516" y="372" text-anchor="middle">CÓDIGO</text>
+  <path class="linea" d="M840 208 V104 Q840 96 848 96 H996" marker-end="url(#punta)"/><text class="etq" x="920" y="84" text-anchor="middle">TE AVISA</text>
+  <path class="linea" d="M1080 128 V204" marker-end="url(#punta)"/><text class="etq" x="1092" y="172">APRUEBA</text>
+</svg>
+</div>
+<p style="margin-top:16px">En una frase: tu IA pide, Neutron reparte y prueba aparte, el veredicto te avisa y tú decides
+qué entra a tu proyecto.</p>
+</main></body></html>

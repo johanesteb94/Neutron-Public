@@ -44,6 +44,10 @@ opencode:
     # sus modelos quedan para resúmenes y consultas, y se pueden elegir a mano.
     - deepseek/deepseek-v4-pro                  # de pago (con tope de gasto)
   escalar_a: openai/gpt-5.3-codex   # el que propone el botón Reintentar
+  # 2026-12-30 (tablero #4): con 2 fallos DEL ENCARGO en una cadena (pruebas que fallan, nada cambiado, tiempo o leer
+  # sin avanzar) la escalera se detiene y deja la evidencia; los del proveedor (cupo, mudo) no cuentan. 0 = apagado.
+  # Medido con 210 pedidos reales: no habría perdido ninguno que saliera bien.
+  parar_tras_fallos: 2
   modelos:              # todos los que se pueden elegir a mano (probados el 2026-10-24)
     - opencode/deepseek-v4.1-flash-free
     - opencode/glm-5.3-flash-free

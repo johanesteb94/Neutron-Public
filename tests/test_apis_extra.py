@@ -131,7 +131,8 @@ def test_aviso_del_proveedor_como_respuesta_pausa_la_familia(monkeypatch, tmp_pa
 
 # ── 2026-12-29: OpenRouter, la llave en el mismo paso y el orden de la escalera ──
 
-def test_openrouter_conocida_sin_tokens_y_con_su_mejora(apis):
+def test_openrouter_conocida_sin_tokens_y_con_su_mejora(apis, monkeypatch):
+    monkeypatch.delenv("API_OPENROUTER_KEY", raising=False)
     api = apis_extra.agregar_conocida("openrouter")
     assert api["base"] == "https://openrouter.ai/api/v1" and api["gratis"] and api["escalera"]
     assert "mejora" not in api  # la mejora es solo para mostrar: no se guarda en apis.json
@@ -155,7 +156,10 @@ def panel_apis(apis, tmp_path, monkeypatch):
     for v in ("API_OPENROUTER_KEY", "API_MI_IA_GRATIS_KEY"):
         monkeypatch.delenv(v, raising=False)
     c = TestClient(panel.app)
-    return lambda cuerpo: c.post("/api/apis", json=cuerpo, headers={"X-Orq": "1"})
+    yield lambda cuerpo: c.post("/api/apis", json=cuerpo, headers={"X-Orq": "1"})
+    import os
+    for v in ("API_OPENROUTER_KEY", "API_MI_IA_GRATIS_KEY"):  # llaves.guardar las pone en el proceso: que no queden
+        os.environ.pop(v, None)
 
 
 def test_panel_agrega_la_conocida_con_su_llave_en_un_paso(panel_apis, tmp_path, monkeypatch):

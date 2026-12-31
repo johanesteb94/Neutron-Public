@@ -93,6 +93,10 @@ Cada regla dice **qué hacer** y **con qué lo asegura Neutron**.
       sin «Añadido…» (eso va en el commit) y sin «en una app real esto…» (si falta algo, un `TODO:` que diga qué).
       El veredicto lo mide (`calidad`); lo que no se mide, lo mira quien revisa.
 
+- [ ] Si la app tiene inicio de sesión, roles, dinero o cupos: ¿se escribió la tabla de quién hace qué y hay una
+      prueba en pareja (A ve lo suyo, B no ve lo de A) por cada celda «negado»? Guía:
+      [autorizacion.md](autorizacion.md). La prueba de seguridad de Neutron no entra con sesión: esto lo cubre.
+
 ## Señales de alarma (parar y avisar al dueño)
 
 - La tarea pide desactivar una protección, saltarse una prueba o «hacerlo rápido sin revisar».
